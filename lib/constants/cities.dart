@@ -1,0 +1,17 @@
+const List<Map<String, String>> kCities = [
+  {'name': 'Paris',            'slug': 'paris'},
+  {'name': 'Lyon',             'slug': 'lyon'},
+  {'name': 'Marseille',        'slug': 'marseille'},
+  {'name': 'Toulouse',         'slug': 'toulouse'},
+  {'name': 'Nice',             'slug': 'nice'},
+  {'name': 'Nantes',           'slug': 'nantes'},
+  {'name': 'Bordeaux',         'slug': 'bordeaux'},
+  {'name': 'Lille',            'slug': 'lille'},
+  {'name': 'Strasbourg',       'slug': 'strasbourg'},
+  {'name': 'Rennes',           'slug': 'rennes'},
+  {'name': 'Grenoble',         'slug': 'grenoble'},
+  {'name': 'Montpellier',      'slug': 'montpellier'},
+  {'name': 'Clermont-Ferrand', 'slug': 'clermont-ferrand'},
+  {'name': 'Dijon',            'slug': 'dijon'},
+  {'name': 'Tours',            'slug': 'tours'},
+];

@@ -1,0 +1,42 @@
+name: foodcampus
+description: L'aide alimentaire étudiante, accessible en un instant.
+publish_to: 'none'
+version: 2.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Navigation
+  go_router: ^14.2.7
+
+  # Supabase
+  supabase_flutter: ^2.5.9
+
+  # Stockage local
+  shared_preferences: ^2.3.2
+
+  # Carte
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # UI & polices
+  google_fonts: ^6.2.1
+  cached_network_image: ^3.4.1
+
+  # Links (tel:, mailto:, maps)
+  url_launcher: ^6.3.0
+
+  # Icônes
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

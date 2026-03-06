@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'router.dart';
 import 'constants/theme.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Remplacez ces valeurs par celles de votre projet Supabase
-// Tableau de bord → Settings → API
-// ─────────────────────────────────────────────────────────────────────────────
-const _supabaseUrl    = 'https://qjvagpzxpzayddkeadxx.supabase.co';
-const _supabaseAnonKey = 'sb_publishable_Nav8IfiXrgFcCaKBswem6A_UC_EcX3N';
-// ─────────────────────────────────────────────────────────────────────────────
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
 
   await Supabase.initialize(
-    url: _supabaseUrl,
-    anonKey: _supabaseAnonKey,
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
 
   runApp(const FoodCampusApp());

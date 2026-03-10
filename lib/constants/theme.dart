@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// ─── Couleurs (issues du prototype Figma) ────────────────────────────────────
-
+// Couleurs
 class AppColors {
-  static const terracotta     = Color(0xFFE07856);
+  static const terracotta     = Color.fromARGB(255, 18, 19, 18);
   static const terracottaDark = Color(0xFFC96542);
-  static const sage           = Color(0xFF9CA986);
-  static const sageLight      = Color(0xFFB8C8A8);
+  static const sage           = Color.fromARGB(255, 91, 134, 15);
+  static const sageLight      = Color.fromARGB(255, 42, 80, 4);
   static const cream          = Color(0xFFFAF8F5);
   static const white          = Color(0xFFFFFFFF);
   static const muted          = Color(0xFFF0EDE8);
   static const darkGray       = Color(0xFF2D2D2D);
-  static const warmGray       = Color(0xFF8A8A8A);
+  static const warmGray       = Color.fromARGB(255, 14, 13, 13);
   static const border         = Color(0x1A2D2D2D);
 }
 
-// ─── Typographie ─────────────────────────────────────────────────────────────
-
+// Typographie
 class AppTextStyles {
   static TextStyle fraunces({
     double size = 16,
@@ -34,8 +32,7 @@ class AppTextStyles {
       GoogleFonts.inter(fontSize: size, fontWeight: weight, color: color);
 }
 
-// ─── Thème Material ──────────────────────────────────────────────────────────
-
+// Thème Material
 ThemeData buildAppTheme() {
   return ThemeData(
     colorScheme: ColorScheme.fromSeed(
@@ -50,26 +47,13 @@ ThemeData buildAppTheme() {
   );
 }
 
-// ─── Fréquences ──────────────────────────────────────────────────────────────
-
+// Fréquences
 const Map<String, String> frequencyLabels = {
-  'daily':        'Quotidien',
-  'weekly':       'Hebdomadaire',
-  'biweekly':     'Bimensuel',
-  'monthly':      'Mensuel',
-  'hebdomadaire': 'Hebdomadaire',
-  'bimensuelle':  'Bimensuel',
-  'mensuelle':    'Mensuel',
-  'ponctuelle':   'Ponctuel',
+  'weekly':  'Par semaine',
+  'monthly': 'Par mois',
 };
 
 const Map<String, Color> frequencyColors = {
-  'daily':        AppColors.terracotta,
-  'weekly':       AppColors.sage,
-  'biweekly':     Color(0xFF5B8A8D),
-  'monthly':      Color(0xFF9E7BB5),
-  'hebdomadaire': AppColors.sage,
-  'bimensuelle':  Color(0xFF5B8A8D),
-  'mensuelle':    Color(0xFF9E7BB5),
-  'ponctuelle':   AppColors.warmGray,
+  'weekly':  Color.fromARGB(255, 91, 134, 15),
+  'monthly': Color(0xFFC96542),
 };

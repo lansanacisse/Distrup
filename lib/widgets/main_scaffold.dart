@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+
 
 class MainScaffold extends StatelessWidget {
   final Widget child;
   const MainScaffold({super.key, required this.child});
 
-  static const _tabs = [
-    _Tab(path: '/home',      emoji: '🏠', label: 'Accueil'),
-    _Tab(path: '/donations', emoji: '🎁', label: 'Dons'),
-    _Tab(path: '/favorites', emoji: '❤️', label: 'Favoris'),
-    _Tab(path: '/suggest',   emoji: '➕', label: 'Suggérer'),
-  ];
+static final _tabs = [
+    _Tab(path: '/home',      icon: MdiIcons.homeOutline,       iconActive: MdiIcons.home,          label: 'Accueil'),
+    _Tab(path: '/favorites', icon: MdiIcons.heartOutline,      iconActive: MdiIcons.heart,         label: 'Favoris'),
+    _Tab(path: '/suggest',   icon: MdiIcons.plusCircleOutline, iconActive: MdiIcons.plusCircle,    label: 'Suggérer'),
+    _Tab(path: '/reglages',  icon: MdiIcons.cogOutline,        iconActive: MdiIcons.cog,           label: 'Réglages'),
+];
 
   int _currentIndex(String location) {
     for (int i = 0; i < _tabs.length; i++) {
@@ -22,8 +24,12 @@ class MainScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.toString();
-    final current  = _currentIndex(location);
+    final location  = GoRouterState.of(context).uri.toString();
+    final current   = _currentIndex(location);
+    final screenW   = MediaQuery.of(context).size.width;
+    final iconSize  = screenW < 360 ? 20.0 : 22.0;
+    final fontSize  = screenW < 360 ?  9.0 : 10.0;
+    final barHeight = screenW < 360 ? 56.0 : 62.0;
 
     return Scaffold(
       body: child,
@@ -37,7 +43,7 @@ class MainScaffold extends StatelessWidget {
         ),
         child: SafeArea(
           child: SizedBox(
-            height: 62,
+            height: barHeight,
             child: Row(
               children: List.generate(_tabs.length, (i) {
                 final active = i == current;
@@ -56,12 +62,16 @@ class MainScaffold extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_tabs[i].emoji, style: const TextStyle(fontSize: 20)),
+                          Icon(
+                            active ? _tabs[i].iconActive : _tabs[i].icon,
+                            size: iconSize,
+                            color: active ? AppColors.white : AppColors.warmGray,
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             _tabs[i].label,
                             style: AppTextStyles.inter(
-                              size: 10,
+                              size: fontSize,
                               weight: active ? FontWeight.w700 : FontWeight.w400,
                               color: active ? AppColors.white : AppColors.warmGray,
                             ),
@@ -82,7 +92,8 @@ class MainScaffold extends StatelessWidget {
 
 class _Tab {
   final String path;
-  final String emoji;
+  final IconData icon;
+  final IconData iconActive;
   final String label;
-  const _Tab({required this.path, required this.emoji, required this.label});
+  _Tab({required this.path, required this.icon, required this.iconActive, required this.label});
 }

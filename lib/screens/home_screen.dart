@@ -5,8 +5,6 @@ import '../models/association.dart';
 import '../services/storage_service.dart';
 import '../services/supabase_service.dart';
 import '../widgets/association_card.dart';
-import '../widgets/app_logo.dart';
-import 'city_selector_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,21 +15,18 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Map<String, String>? _city;
-  List<Association> _associations = [];
-  List<String> _favorites = [];
-  bool _loading = true;
-  String _search = '';
-  String? _activeFilter;
-  bool _showFilters = false;
+  List<Association>    _associations = [];
+  List<String>         _favorites    = [];
+  bool                 _loading      = true;
+  String               _search       = '';
+  String?              _activeFilter;
 
   final _searchCtrl = TextEditingController();
 
   static const _filters = [
-    {'key': null,        'label': 'Tous'},
-    {'key': 'daily',     'label': 'Quotidien'},
-    {'key': 'weekly',    'label': 'Hebdomadaire'},
-    {'key': 'biweekly',  'label': 'Bimensuel'},
-    {'key': 'monthly',   'label': 'Mensuel'},
+    {'key': null,      'label': 'Tous'},
+    {'key': 'weekly',  'label': 'Par semaine'},
+    {'key': 'monthly', 'label': 'Par mois'},
   ];
 
   @override
@@ -58,8 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_city == null) return;
     setState(() => _loading = true);
     try {
-      // Récupérer l'id de la ville depuis Supabase
-      final cities = await SupabaseService.getCities();
+      final cities  = await SupabaseService.getCities();
       final cityRow = cities.firstWhere(
         (c) => c['slug'] == _city!['slug'],
         orElse: () => {},
@@ -95,13 +89,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: RefreshIndicator(
-        color: AppColors.terracotta,
+        color:    AppColors.terracotta,
         onRefresh: _fetchAssociations,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _buildHeader()),
             SliverToBoxAdapter(child: _buildSearchBar()),
-            SliverToBoxAdapter(child: _buildFilterSection()),
+            SliverToBoxAdapter(child: _buildFilterChips()),
             if (_loading)
               const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator(color: AppColors.terracotta)),
@@ -112,9 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (_, i) => AssociationCard(
-                    association: _filtered[i],
-                    isFavorite: _favorites.contains(_filtered[i].id),
-                    onTap: () => context.push('/association/${_filtered[i].id}'),
+                    association:      _filtered[i],
+                    isFavorite:       _favorites.contains(_filtered[i].id),
+                    onTap:            () => context.push('/association/${_filtered[i].id}'),
                     onToggleFavorite: () => _toggleFavorite(_filtered[i].id),
                   ),
                   childCount: _filtered.length,
@@ -128,61 +122,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHeader() {
     return SafeArea(
+      bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
         child: Column(
           children: [
-            const AppLogo(size: 64),
-            const SizedBox(height: 12),
             Text('FoodCampus',
-                style: AppTextStyles.fraunces(size: 32, weight: FontWeight.w700)),
-            const SizedBox(height: 4),
+                style: AppTextStyles.inter(size: 32, weight: FontWeight.w800)),
+            const SizedBox(height: 8),
             Text(
               "L'aide alimentaire étudiante,\naccessible en un instant.",
               textAlign: TextAlign.center,
               style: AppTextStyles.inter(size: 15, color: AppColors.warmGray),
-            ),
-            const SizedBox(height: 16),
-            // Pill ville
-            GestureDetector(
-              onTap: () async {
-                final selected = await Navigator.push<Map<String, String>>(
-                  context,
-                  MaterialPageRoute(builder: (_) => CitySelectorScreen(current: _city)),
-                );
-                if (selected != null) {
-                  await StorageService.saveCity(selected);
-                  setState(() { _city = selected; _associations = []; });
-                  _fetchAssociations();
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: AppColors.terracotta, width: 2),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.location_on, color: AppColors.terracotta, size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      _city?['name'] ?? '',
-                      style: AppTextStyles.inter(size: 14, weight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                '${_filtered.length} distribution${_filtered.length > 1 ? 's' : ''} disponible${_filtered.length > 1 ? 's' : ''} à ${_city?['name'] ?? ''}',
-                style: AppTextStyles.inter(size: 13, color: AppColors.warmGray),
-              ),
             ),
           ],
         ),
@@ -192,153 +143,84 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-          boxShadow: const [BoxShadow(color: Color(0x0A000000), blurRadius: 4)],
+          color:        AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border:       Border.all(color: AppColors.border),
+          boxShadow:    [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
         ),
         child: TextField(
           controller: _searchCtrl,
-          onChanged: (v) => setState(() => _search = v),
+          onChanged:  (v) => setState(() => _search = v),
           style: AppTextStyles.inter(size: 15),
           decoration: InputDecoration(
-            hintText: 'Rechercher une association...',
-            hintStyle: AppTextStyles.inter(size: 15, color: AppColors.warmGray),
-            prefixIcon: const Icon(Icons.search, color: AppColors.warmGray),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            hintText:        'Rechercher une association...',
+            hintStyle:       AppTextStyles.inter(size: 15, color: AppColors.warmGray),
+            prefixIcon:      const Icon(Icons.search, color: AppColors.warmGray),
+            border:          InputBorder.none,
+            contentPadding:  const EdgeInsets.symmetric(vertical: 16),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildFilterSection() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Bouton filtres
-          GestureDetector(
-            onTap: () => setState(() => _showFilters = !_showFilters),
+  Widget _buildFilterChips() {
+    return Container(
+      height: 60, // Hauteur ajustée pour ne pas couper les puces
+      padding: const EdgeInsets.only(top: 16, bottom: 4),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: _filters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final key    = _filters[i]['key'] as String?;
+          final label  = _filters[i]['label'] as String;
+          final active = _activeFilter == key;
+          return GestureDetector(
+            onTap: () => setState(() => _activeFilter = key),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
-                color: _showFilters ? AppColors.sage : AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _showFilters ? AppColors.sage : AppColors.border,
-                  width: 2,
+                color:        active ? AppColors.terracotta : AppColors.white,
+                borderRadius: BorderRadius.circular(99),
+                border:       Border.all(
+                  color: active ? AppColors.terracotta : AppColors.border,
+                  width: 1.5,
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.tune,
-                      color: _showFilters ? AppColors.white : AppColors.darkGray, size: 18),
-                  const SizedBox(width: 6),
-                  Text('Filtres',
-                      style: AppTextStyles.inter(
-                        size: 14,
-                        weight: FontWeight.w500,
-                        color: _showFilters ? AppColors.white : AppColors.darkGray,
-                      )),
-                  if (_activeFilter != null) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text('1',
-                          style: AppTextStyles.inter(
-                              size: 11, weight: FontWeight.w700, color: AppColors.sage)),
-                    ),
-                  ],
-                ],
+              child: Center(
+                child: Text(label,
+                    style: AppTextStyles.inter(
+                      size:   13,
+                      weight: active ? FontWeight.w600 : FontWeight.w500,
+                      color:  active ? AppColors.white : AppColors.darkGray,
+                    )),
               ),
             ),
-          ),
-          // Panel filtres
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
-            child: _showFilters
-                ? Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Fréquence',
-                            style: AppTextStyles.inter(size: 14, weight: FontWeight.w600)),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: _filters.map((f) {
-                            final key = f['key'];
-                            final active = _activeFilter == key;
-                            return GestureDetector(
-                              onTap: () => setState(() => _activeFilter = key as String?),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 150),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: active ? AppColors.terracotta : AppColors.muted,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  f['label'] as String,
-                                  style: AppTextStyles.inter(
-                                    size: 13,
-                                    weight: FontWeight.w500,
-                                    color: active ? AppColors.white : AppColors.darkGray,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildEmpty() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('🔍', style: TextStyle(fontSize: 48)),
-            const SizedBox(height: 12),
-            Text('Aucune association trouvée',
-                style: AppTextStyles.fraunces(size: 18, weight: FontWeight.w600),
-                textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text('Modifiez votre recherche ou vos filtres.',
-                style: AppTextStyles.inter(size: 14, color: AppColors.warmGray),
-                textAlign: TextAlign.center),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🔍', style: TextStyle(fontSize: 48)),
+          const SizedBox(height: 16),
+          Text('Aucune association trouvée',
+              style: AppTextStyles.inter(size: 18, weight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Text('Essayez de modifier vos filtres',
+              style: AppTextStyles.inter(size: 14, color: AppColors.warmGray)),
+        ],
       ),
     );
   }

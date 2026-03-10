@@ -5,7 +5,6 @@ const List<Map<String, String>> kCities = [
   {'name': 'Toulouse',         'slug': 'toulouse'},
   {'name': 'Nice',             'slug': 'nice'},
   {'name': 'Nantes',           'slug': 'nantes'},
-  {'name': 'Bordeaux',         'slug': 'bordeaux'},
   {'name': 'Lille',            'slug': 'lille'},
   {'name': 'Strasbourg',       'slug': 'strasbourg'},
   {'name': 'Rennes',           'slug': 'rennes'},

@@ -14,9 +14,9 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  List<Association> _favorites = [];
-  List<String> _favoriteIds = [];
-  bool _loading = true;
+  List<Association> _favorites   = [];
+  List<String>      _favoriteIds = [];
+  bool              _loading     = true;
 
   @override
   void initState() {
@@ -30,20 +30,25 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     _load();
   }
 
+  // ── Data ──────────────────────────────────────────────────────────────────
+
   Future<void> _load() async {
     setState(() => _loading = true);
     final ids  = await StorageService.getFavorites();
     final data = await SupabaseService.getAssociationsByIds(ids);
+    if (!mounted) return;
     setState(() { _favoriteIds = ids; _favorites = data; _loading = false; });
   }
 
-  Future<void> _toggleFavorite(String id) async {
+  Future<void> _remove(String id) async {
     await StorageService.removeFavorite(id);
     setState(() {
       _favoriteIds.remove(id);
       _favorites.removeWhere((a) => a.id == id);
     });
   }
+
+  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +65,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (_, i) => AssociationCard(
-                            association: _favorites[i],
-                            isFavorite: true,
-                            onTap: () => context.push('/association/${_favorites[i].id}'),
-                            onToggleFavorite: () => _toggleFavorite(_favorites[i].id),
+                            association:      _favorites[i],
+                            isFavorite:       true,
+                            onTap:            () => context.push('/association/${_favorites[i].id}'),
+                            onToggleFavorite: () => _remove(_favorites[i].id),
                           ),
                           childCount: _favorites.length,
                         ),
@@ -74,16 +79,21 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
+  // ── Widgets ───────────────────────────────────────────────────────────────
+
   Widget _buildHeader() {
+    final count = _favorites.length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Mes Favoris', style: AppTextStyles.fraunces(size: 28, weight: FontWeight.w600)),
+          Text('Mes Favoris',
+              style: AppTextStyles.inter(size: 28, weight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
-            '${_favorites.length} association${_favorites.length > 1 ? 's' : ''} enregistrée${_favorites.length > 1 ? 's' : ''}',
+            '$count association${count > 1 ? 's' : ''} '
+            'enregistrée${count > 1 ? 's' : ''}',
             style: AppTextStyles.inter(size: 14, color: AppColors.warmGray),
           ),
         ],
@@ -100,14 +110,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           children: [
             Container(
               width: 80, height: 80,
-              decoration: const BoxDecoration(color: AppColors.muted, shape: BoxShape.circle),
-              child: const Center(child: Text('🤍', style: TextStyle(fontSize: 32))),
+              decoration: const BoxDecoration(
+                  color: AppColors.muted, shape: BoxShape.circle),
+              child: const Center(
+                  child: Text('🫰', style: TextStyle(fontSize: 32))),
             ),
             const SizedBox(height: 16),
             Text('Aucun favori',
-                style: AppTextStyles.fraunces(size: 20, weight: FontWeight.w600)),
+                style: AppTextStyles.inter(size: 20, weight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text('Appuyez sur 🤍 pour enregistrer vos associations préférées',
+            Text('Retrouvez vos distributions préférées ici',
                 style: AppTextStyles.inter(size: 14, color: AppColors.warmGray),
                 textAlign: TextAlign.center),
           ],

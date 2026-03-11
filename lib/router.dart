@@ -7,7 +7,9 @@ import 'screens/reglages/reglages_screen.dart';
 import 'screens/association_detail_screen.dart';
 import 'widgets/main_scaffold.dart';
 
-final appRouter = GoRouter(
+// Q-04 : factory function plutôt que variable globale top-level
+// → permet la réinitialisation et simplifie les tests
+GoRouter createAppRouter() => GoRouter(
   initialLocation: '/',
   routes: [
     GoRoute(
@@ -20,7 +22,7 @@ final appRouter = GoRouter(
         GoRoute(path: '/home',      builder: (_, __) => const HomeScreen()),
         GoRoute(path: '/favorites', builder: (_, __) => const FavoritesScreen()),
         GoRoute(path: '/suggest',   builder: (_, __) => const SuggestScreen()),
-        GoRoute(path: '/reglages', builder: (_, __) => const ReglagesScreen())
+        GoRoute(path: '/reglages',  builder: (_, __) => const ReglagesScreen()),
       ],
     ),
     GoRoute(
@@ -29,4 +31,4 @@ final appRouter = GoRouter(
           AssociationDetailScreen(id: state.pathParameters['id']!),
     ),
   ],
-);
+); 

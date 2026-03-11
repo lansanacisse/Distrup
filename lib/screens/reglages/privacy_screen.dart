@@ -25,7 +25,7 @@ class PrivacyScreen extends StatelessWidget {
           children: [
             const _Section(
               title: 'Notre engagement',
-              body:  "FoodCampus a été conçu dans le respect de la vie privée de ses utilisateurs. "
+              body:  "foodCampus a été conçu dans le respect de la vie privée de ses utilisateurs. "
                      "Nous ne collectons, ne stockons et ne vendons aucune donnée personnelle.",
             ),
             const _Section(
@@ -35,7 +35,7 @@ class PrivacyScreen extends StatelessWidget {
             ),
             const _Section(
               title: "Données collectées par l'application",
-              body:  "FoodCampus ne collecte aucune donnée personnelle : pas de nom, "
+              body:  "foodCampus ne collecte aucune donnée personnelle : pas de nom, "
                      "pas d'adresse e-mail, pas de numéro de téléphone, pas de localisation GPS. "
                      "Nous ne savons pas qui vous êtes.",
             ),
@@ -54,7 +54,7 @@ class PrivacyScreen extends StatelessWidget {
             const _Section(
               title: 'Contact',
               body:  "Pour toute question relative à la confidentialité, contactez-nous via "
-                     "le dépôt GitHub : github.com/lansanacisse/foodcampus",
+                     "le dépôt GitHub : github.com/lansanacisse/foodCampus",
             ),
             const SizedBox(height: 8),
             Text('Dernière mise à jour : mars 2025',

@@ -26,14 +26,12 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
   }
 
   Future<void> _load() async {
-    final results = await Future.wait([
-      SupabaseService.getAssociationById(widget.id),
-      StorageService.isFavorite(widget.id),
-    ]);
+    final isFav       = StorageService.isFavorite(widget.id);
+    final association = await SupabaseService.getAssociationById(widget.id);
     if (!mounted) return;
     setState(() {
-      _association = results[0] as Association?;
-      _favorite    = results[1] as bool;
+      _association = association;
+      _favorite    = isFav;
       _loading     = false;
     });
   }
@@ -47,7 +45,17 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
 
   Future<void> _openUrl(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
+        );
+      }
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lien invalide')),
+      );
+    }
   }
 
   // ── Build ────────────────────────────────────────────────────────────────
@@ -101,8 +109,10 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
       flexibleSpace: FlexibleSpaceBar(
         background: a.image != null
             ? CachedNetworkImage(
-                imageUrl:    a.image!,
-                fit:         BoxFit.cover,
+                imageUrl:      a.image!,
+                fit:           BoxFit.cover,
+                memCacheWidth:  800,
+                memCacheHeight: 520,
                 placeholder: (_, __) => const ColoredBox(color: AppColors.muted),
                 errorWidget: (_, __, ___) => const ColoredBox(color: AppColors.muted),
               )
@@ -157,14 +167,14 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
       children: [
         Expanded(
           child: Text(a.name,
-              style: AppTextStyles.inter(size: 26, weight: FontWeight.w700)),
+              style: AppTextStyles.inter(size: 28, weight: FontWeight.w700)),
         ),
         if (a.isVerified)
           Container(
             margin:  const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color:        AppColors.sage.withOpacity(0.12),
+              color:        AppColors.sage.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text('Vérifié',

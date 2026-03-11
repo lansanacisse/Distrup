@@ -44,8 +44,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // ── Data ──────────────────────────────────────────────────────────────────
 
   Future<void> _init() async {
-    final seen = await StorageService.hasSeenOnboarding();
-    final city = await StorageService.getSavedCity();
+    final seen = StorageService.hasSeenOnboarding();
+    final city = StorageService.getSavedCity();
     if (seen && city != null && mounted) { context.go('/home'); return; }
     await _loadCities();
     _ctrl.forward();
@@ -113,10 +113,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
       child: Column(
         children: [
-          Image.asset('assets/Logo.png', width: 80, height: 80, fit: BoxFit.contain),
+          Image.asset('assets/foodCampus_logo.png', width: 250, height: 120, fit: BoxFit.contain),
           const SizedBox(height: 20),
           Text('Bienvenue',
-              style: AppTextStyles.inter(size: 32, weight: FontWeight.w700)),
+              style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),
           const SizedBox(height: 8),
           Text(
             'Trouvez les distributions alimentaires\nprès de votre campus',

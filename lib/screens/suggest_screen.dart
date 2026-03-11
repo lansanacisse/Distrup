@@ -40,26 +40,25 @@ class _SuggestScreenState extends State<SuggestScreen> {
   Future<void> _submit() async {
     if (!_isValid) return;
     setState(() => _loading = true);
-    try {
-      await SupabaseService.sendSuggestion({
-        'name':         _name.text.trim(),
-        'address':      _address.text.trim().isEmpty ? null : _address.text.trim(),
-        'city':         _city.text.trim(),
-        'frequency':    _frequency,
-        'day':          _day.text.trim().isEmpty  ? null : _day.text.trim(),
-        'time':         _time.text.trim().isEmpty ? null : _time.text.trim(),
-        'description':  _desc.text.trim().isEmpty ? null : _desc.text.trim(),
-        'status':       'pending',
-        'submitted_at': DateTime.now().toIso8601String(),
-      });
+    final ok = await SupabaseService.sendSuggestion({
+      'name':         _name.text.trim(),
+      'address':      _address.text.trim().isEmpty ? null : _address.text.trim(),
+      'city':         _city.text.trim(),
+      'frequency':    _frequency,
+      'day':          _day.text.trim().isEmpty  ? null : _day.text.trim(),
+      'time':         _time.text.trim().isEmpty ? null : _time.text.trim(),
+      'description':  _desc.text.trim().isEmpty ? null : _desc.text.trim(),
+      'status':       'pending',
+      'submitted_at': DateTime.now().toIso8601String(),
+    });
+    if (!mounted) return;
+    if (ok) {
       setState(() { _submitted = true; _loading = false; });
-    } catch (_) {
+    } else {
       setState(() => _loading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Une erreur est survenue. Réessayez.')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Une erreur est survenue. Réessayez.')),
+      );
     }
   }
 
@@ -82,7 +81,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Suggérer',
-                  style: AppTextStyles.inter(size: 28, weight: FontWeight.w700)),
+                  style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),
               const SizedBox(height: 4),
               Text('Enrichissez notre base de données',
                   style: AppTextStyles.inter(size: 14, color: AppColors.warmGray)),
@@ -214,12 +213,12 @@ class _SuggestScreenState extends State<SuggestScreen> {
                       style: TextStyle(
                           fontSize: 32,
                           color:    Colors.white,
-                          fontWeight: FontWeight.w700)),
+                          fontWeight: FontWeight.w800)),
                 ),
               ),
               const SizedBox(height: 20),
               Text('Merci !',
-                  style: AppTextStyles.inter(size: 26, weight: FontWeight.w700)),
+                  style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),
               const SizedBox(height: 8),
               Text(
                 "Votre suggestion a été envoyée.\nNous l'examinerons avant publication.",

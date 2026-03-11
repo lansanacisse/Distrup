@@ -17,24 +17,28 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   List<Association> _favorites   = [];
   List<String>      _favoriteIds = [];
   bool              _loading     = true;
+  bool              _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _load();
+    // Q-05 : flag pour éviter un rechargement réseau à chaque rebuild du parent
+    if (!_initialized) {
+      _initialized = true;
+      _load();
+    }
   }
 
   // ── Data ──────────────────────────────────────────────────────────────────
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final ids  = await StorageService.getFavorites();
+    final ids  = StorageService.getFavorites();
     final data = await SupabaseService.getAssociationsByIds(ids);
     if (!mounted) return;
     setState(() { _favoriteIds = ids; _favorites = data; _loading = false; });

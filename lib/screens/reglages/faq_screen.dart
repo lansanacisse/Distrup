@@ -6,8 +6,8 @@ class FaqScreen extends StatelessWidget {
 
   static const _items = [
     {
-      'q': "À qui s'adresse FoodCampus ?",
-      'a': "FoodCampus est destiné à tous les étudiants, en particulier ceux qui traversent "
+      'q': "À qui s'adresse foodCampus ?",
+      'a': "foodCampus est destiné à tous les étudiants, en particulier ceux qui traversent "
            "une période de précarité financière. L'application est gratuite, sans inscription "
            "et sans condition.",
     },
@@ -33,13 +33,13 @@ class FaqScreen extends StatelessWidget {
            "Une fois affichées, les informations restent visibles pendant votre session.",
     },
     {
-      'q': 'FoodCampus collecte-t-il mes données ?',
+      'q': 'foodCampus collecte-t-il mes données ?',
       'a': "Nous ne collectons aucune donnée personnelle. Votre ville est sauvegardée "
            "localement sur votre appareil et n'est jamais transmise à nos serveurs.",
     },
     {
       'q': "L'application est-elle gratuite ?",
-      'a': "Oui, FoodCampus est entièrement gratuite, sans publicité et sans abonnement. "
+      'a': "Oui, foodCampus est entièrement gratuite, sans publicité et sans abonnement. "
            "Elle le restera.",
     },
   ];

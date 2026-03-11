@@ -50,9 +50,9 @@ class Association {
       schedule:    json['schedule'] as String?,
       image:       json['image'] as String?,
       website:     json['website'] as String?, // Mapping ajouté
-      products:    json['products'] != null
-          ? List<String>.from(json['products'] as List)
-          : [],
+      products:    (json['products'] as List?)
+          ?.whereType<String>()
+          .toList() ?? [],
       isVerified:  (json['is_verified'] as bool?) ?? false,
       cityName:    json['cities']?['name'] as String?,
     );

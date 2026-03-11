@@ -72,7 +72,7 @@ class AssociationCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.sage.withOpacity(0.9),
+                color: AppColors.sage.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
@@ -97,7 +97,7 @@ class AssociationCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isFavorite
                       ? AppColors.terracotta
-                      : Colors.white.withOpacity(0.92),
+                      : Colors.white.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                   boxShadow: const [
                     BoxShadow(
@@ -130,7 +130,7 @@ class AssociationCard extends StatelessWidget {
             association.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.fraunces(size: 17, weight: FontWeight.w600),
+            style: AppTextStyles.inter(size: 17, weight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           // Description

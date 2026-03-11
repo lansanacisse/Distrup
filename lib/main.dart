@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'router.dart';
 import 'constants/theme.dart';
+import 'services/storage_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
 
-  await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
-  );
+  // Q-06 : SharedPreferences initialisé une seule fois au démarrage
+  await StorageService.init();
+
+  // S-01 : clés injectées via --dart-define, jamais dans le bundle
+  const supabaseUrl     = String.fromEnvironment('SUPABASE_URL');
+  const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  assert(supabaseUrl.isNotEmpty,     'SUPABASE_URL manquant — lance via run_dev.sh');
+  assert(supabaseAnonKey.isNotEmpty, 'SUPABASE_ANON_KEY manquant — lance via run_dev.sh');
+
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   runApp(const FoodCampusApp());
 }
@@ -22,10 +28,11 @@ class FoodCampusApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'FoodCampus',
+      title: 'foodCampus',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      routerConfig: appRouter,
+      // Q-04 : factory function plutôt que variable globale
+      routerConfig: createAppRouter(),
     );
   }
 }

@@ -1,4 +1,4 @@
-# FoodCampus - Documentation complète
+# foodCampus - Documentation complète
 
 ## Table des matières
 
@@ -19,7 +19,7 @@
 
 ## 1. Vue d'ensemble du projet
 
-FoodCampus est une application mobile Flutter qui permet aux étudiants de trouver des distributions alimentaires près de leur campus.
+foodCampus est une application mobile Flutter qui permet aux étudiants de trouver des distributions alimentaires près de leur campus.
 
 **Technologies utilisées :**
 
@@ -42,7 +42,7 @@ FoodCampus est une application mobile Flutter qui permet aux étudiants de trouv
 ## 2. Structure du projet
 
 ```
-/home/tandian/Bureau/dev/foodcampus/
+/home/tandian/Bureau/dev/foodCampus/
 |
 |-- lib/                          <- Tout le code Dart de l'application
 |   |-- main.dart                 <- Point d'entrée, configuration Supabase
@@ -88,7 +88,7 @@ FoodCampus est une application mobile Flutter qui permet aux étudiants de trouv
 
 ```bash
 # Aller dans le projet
-cd ~/Bureau/dev/foodcampus
+cd ~/Bureau/dev/foodCampus
 
 # Lancer sur le téléphone connecté (ou émulateur)
 flutter run
@@ -127,7 +127,7 @@ flutter devices
 1. Aller sur https://supabase.com
 2. Créer un compte gratuit
 3. Cliquer sur "New project"
-4. Choisir un nom (ex: foodcampus) et un mot de passe
+4. Choisir un nom (ex: foodCampus) et un mot de passe
 5. Attendre 2 minutes que le projet se crée
 
 ### Récupérer les clés d'API
@@ -639,7 +639,7 @@ Exemple d'identifiants utilisables :
 ### APK Android (pour partager ou installer manuellement)
 
 ```bash
-cd ~/Bureau/dev/foodcampus
+cd ~/Bureau/dev/foodCampus
 
 # Compiler l'APK en mode release (optimisé, plus petit, plus rapide)
 flutter build apk --release
@@ -675,11 +675,11 @@ Avant de publier, vous devez signer l'application avec une clé unique.
 
 ```bash
 keytool -genkey -v \
-  -keystore ~/foodcampus-keystore.jks \
+  -keystore ~/foodCampus-keystore.jks \
   -keyalg RSA \
   -keysize 2048 \
   -validity 10000 \
-  -alias foodcampus
+  -alias foodCampus
 ```
 
 Répondez aux questions (nom, organisation, pays). Retenez bien le mot de passe choisi.
@@ -691,8 +691,8 @@ Créer le fichier `android/key.properties` :
 ```properties
 storePassword=VOTRE_MOT_DE_PASSE
 keyPassword=VOTRE_MOT_DE_PASSE
-keyAlias=foodcampus
-storeFile=/home/tandian/foodcampus-keystore.jks
+keyAlias=foodCampus
+storeFile=/home/tandian/foodCampus-keystore.jks
 ```
 
 Modifier `android/app/build.gradle.kts` pour lire ce fichier (cette étape nécessite de suivre la documentation officielle Flutter sur la signature).
@@ -729,7 +729,7 @@ flutter build apk --release --split-per-abi
 Dans `android/app/src/main/AndroidManifest.xml`, modifier :
 
 ```xml
-android:label="FoodCampus"
+android:label="foodCampus"
 ```
 
 Pour changer l'icone, remplacer les fichiers dans :

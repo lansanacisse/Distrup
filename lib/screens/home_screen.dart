@@ -42,9 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _init() async {
-    final city = await StorageService.getSavedCity();
+    final city = StorageService.getSavedCity();
     if (city == null && mounted) { context.go('/'); return; }
-    final favs = await StorageService.getFavorites();
+    final favs = StorageService.getFavorites();
     setState(() { _city = city; _favorites = favs; });
     await _fetchAssociations();
   }
@@ -127,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
         child: Column(
           children: [
-            Text('FoodCampus',
+            Text('foodCampus',
                 style: AppTextStyles.inter(size: 32, weight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(
@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🔍', style: TextStyle(fontSize: 48)),
+          const Text('🔍', style: TextStyle(fontSize: 32)),
           const SizedBox(height: 16),
           Text('Aucune association trouvée',
               style: AppTextStyles.inter(size: 18, weight: FontWeight.w600)),

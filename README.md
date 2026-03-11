@@ -1,15 +1,15 @@
-# FoodCampus
+# foodCampus
 
 L'aide alimentaire étudiante, accessible en un instant.
 
 
-La précarité alimentaire touche aujourd'hui plus d'un étudiant sur cinq en France. Pourtant, les associations qui distribuent de la nourriture gratuitement sont souvent méconnues, dispersées, difficiles à trouver. FoodCampus est né d'une conviction simple : l'information doit circuler librement, et aucun étudiant ne devrait ignorer qu'une aide existe près de chez lui.
+La précarité alimentaire touche aujourd'hui plus d'un étudiant sur cinq en France. Pourtant, les associations qui distribuent de la nourriture gratuitement sont souvent méconnues, dispersées, difficiles à trouver. foodCampus est né d'une conviction simple : l'information doit circuler librement, et aucun étudiant ne devrait ignorer qu'une aide existe près de chez lui.
 
 L'application ne se substitue pas aux associations. Elle les rend visibles.
 
 
 
-## Ce que fait FoodCampus
+## Ce que fait foodCampus
 
 - Recenser les distributions alimentaires étudiantes par ville
 - Afficher les horaires, adresses et conditions d'accès

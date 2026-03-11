@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../constants/theme.dart';
 import '../../services/storage_service.dart';
 import '../city_selector_screen.dart';
@@ -15,17 +16,25 @@ class ReglagesScreen extends StatefulWidget {
 
 class _ReglagesScreenState extends State<ReglagesScreen> {
   Map<String, String>? _city;
+  String _version = '';
 
   @override
   void initState() {
     super.initState();
     _loadCity();
+    _loadVersion();
   }
 
   Future<void> _loadCity() async {
-    final city = await StorageService.getSavedCity();
+    final city = StorageService.getSavedCity();
     if (!mounted) return;
     setState(() => _city = city);
+  }
+
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    if (!mounted) return;
+    setState(() => _version = info.version);
   }
 
   Future<void> _changeCity() async {
@@ -38,14 +47,34 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
     setState(() => _city = selected);
   }
 
+  // B-02 : url_launcher avec await + try/catch
   Future<void> _openInApp(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri, mode: LaunchMode.inAppWebView);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.inAppWebView)) {
+        _showLaunchError();
+      }
+    } catch (_) {
+      _showLaunchError();
+    }
   }
 
   Future<void> _openExternal(String url) async {
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        _showLaunchError();
+      }
+    } catch (_) {
+      _showLaunchError();
+    }
+  }
+
+  void _showLaunchError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
+    );
   }
 
   void _pushScreen(Widget screen) => Navigator.push(
@@ -62,7 +91,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Réglages',
-                  style: AppTextStyles.inter(size: 28, weight: FontWeight.w700)),
+                  style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),
               const SizedBox(height: 28),
 
               // ── Localisation ──
@@ -93,20 +122,21 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               _SettingsTile(
                 icon:  Icons.help_outline,
                 label: 'Aide et FAQ',
-                onTap: () => _openExternal('https://lansanacisse.github.io/foodcampus/faq'),
+                onTap: () => _openExternal('https://lansanacisse.github.io/foodCampus/faq'),
               ),
               _SettingsTile(
                 icon:  Icons.lock_outline,
                 label: 'Confidentialité',
-                onTap: () => _openExternal('https://lansanacisse.github.io/foodcampus/confidentialite'),
+                onTap: () => _openExternal('https://lansanacisse.github.io/foodCampus/confidentialite'),
               ),
+              // S-05 : bouton désactivé jusqu'à publication sur les stores
               _SettingsTile(
                 icon:  Icons.star_outline,
                 label: "Noter l'application",
-                onTap: () => _openExternal(
-                  Theme.of(context).platform == TargetPlatform.iOS
-                      ? 'https://apps.apple.com/app/foodcampus/idXXXXXXXXXX'
-                      : 'https://play.google.com/store/apps/details?id=com.foodcampus.app',
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Disponible après publication sur les stores'),
+                  ),
                 ),
               ),
 
@@ -117,7 +147,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               _SettingsTile(
                 icon:  Icons.code,
                 label: 'Code source',
-                onTap: () => _openExternal('https://github.com/lansanacisse/foodcampus'),
+                onTap: () => _openExternal('https://github.com/lansanacisse/foodCampus'),
               ),
               _SettingsTile(
                 icon:      Icons.favorite_outline,
@@ -127,9 +157,12 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               ),
 
               const SizedBox(height: 32),
+              // Q-10 : version dynamique via package_info_plus
               Center(
-                child: Text('FoodCampus v2.0.0',
-                    style: AppTextStyles.inter(size: 12, color: AppColors.warmGray)),
+                child: Text(
+                  _version.isNotEmpty ? 'foodCampus v$_version' : 'foodCampus',
+                  style: AppTextStyles.inter(size: 12, color: AppColors.warmGray),
+                ),
               ),
             ],
           ),
@@ -186,7 +219,7 @@ class _SettingsTile extends StatelessWidget {
         leading: Container(
           width: 36, height: 36,
           decoration: BoxDecoration(
-            color:        iconColor.withOpacity(0.12),
+            color:        iconColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: iconColor, size: 20),

@@ -1,6 +1,6 @@
 {
-    "name": "foodcampus",
-    "short_name": "foodcampus",
+    "name": "foodCampus",
+    "short_name": "foodCampus",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

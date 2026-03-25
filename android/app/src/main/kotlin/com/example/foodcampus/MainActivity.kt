@@ -1,4 +1,4 @@
-package com.lansanacisse.foodcampus
+package com.example.foodcampus
 
 import io.flutter.embedding.android.FlutterActivity
 

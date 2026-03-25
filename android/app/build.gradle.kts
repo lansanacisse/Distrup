@@ -18,6 +18,15 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = "foodcampus"
+            keyPassword = "foodcampus2026"
+            storePassword = "foodcampus2026"
+            storeFile = file("/home/tandian/foodcampus.jks")
+        }
+    }
+
     defaultConfig {
         applicationId = "com.lansanacisse.foodcampus"
         minSdk = flutter.minSdkVersion
@@ -28,7 +37,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

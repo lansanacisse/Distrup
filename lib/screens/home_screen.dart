@@ -149,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
           color:        AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border:       Border.all(color: AppColors.border),
-          boxShadow:    [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
+          boxShadow:    [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2))],
         ),
         child: TextField(
           controller: _searchCtrl,

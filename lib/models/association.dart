@@ -11,7 +11,7 @@ class Association {
   final String? time;
   final String? schedule;
   final String? image;
-  final String? website; // Gardé en minuscule
+  final String? website; 
   final List<String> products;
   final bool isVerified;
   final String? cityName;
@@ -29,7 +29,7 @@ class Association {
     this.time,
     this.schedule,
     this.image,
-    this.website, // Corrigé ici
+    this.website, 
     this.products = const [],
     this.isVerified = false,
     this.cityName,
@@ -49,7 +49,7 @@ class Association {
       time:        json['time'] as String?,
       schedule:    json['schedule'] as String?,
       image:       json['image'] as String?,
-      website:     json['website'] as String?, // Mapping ajouté
+      website:     json['website'] as String?, 
       products:    (json['products'] as List?)
           ?.whereType<String>()
           .toList() ?? [],
@@ -70,7 +70,6 @@ class Association {
     final parts = <String>[];
     if (dayOfWeek != null) parts.add(dayOfWeek!);
     if (time != null) parts.add(time!);
-    // Si pas de jour/heure précis, on utilise le champ texte libre 'schedule'
     if (schedule != null && parts.isEmpty) parts.add(schedule!);
     return parts.join(' · ');
   }

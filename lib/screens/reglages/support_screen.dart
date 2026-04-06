@@ -121,7 +121,7 @@ class _SupportScreenState extends State<SupportScreen> {
           // ── Pourquoi nous soutenir ────────────────────────────────────────
           const SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

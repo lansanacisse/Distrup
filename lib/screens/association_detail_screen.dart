@@ -58,7 +58,7 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
     }
   }
 
-  // ── Build ────────────────────────────────────────────────────────────────
+
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +91,6 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
     );
   }
 
-  // ── Widgets ───────────────────────────────────────────────────────────────
 
   SliverAppBar _buildAppBar(Association a) {
     return SliverAppBar(
@@ -219,7 +218,6 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
   }
 }
 
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
 
 class _CircleButton extends StatelessWidget {
   final IconData   icon;

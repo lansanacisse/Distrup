@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Q-06 : SharedPreferences initialisé une seule fois via StorageService.init()
-// appelé dans main() — les méthodes de lecture deviennent synchrones.
+// SharedPreferences is initialized once at startup so reads can stay synchronous.
 class StorageService {
   static const _cityKey       = 'foodCampus_city';
   static const _favoritesKey  = 'foodCampus_favorites';
   static const _onboardingKey = 'foodCampus_onboarding';
+  static const _lastSuggestionAtKey = 'foodCampus_last_suggestion_at';
 
   static late SharedPreferences _prefs;
 
@@ -14,15 +14,11 @@ class StorageService {
     _prefs = await SharedPreferences.getInstance();
   }
 
-  // ─── Onboarding ────────────────────────────────────────────────────────────
-
   static bool hasSeenOnboarding() =>
       _prefs.getBool(_onboardingKey) ?? false;
 
   static Future<void> markOnboardingSeen() =>
       _prefs.setBool(_onboardingKey, true);
-
-  // ─── Ville ─────────────────────────────────────────────────────────────────
 
   static Map<String, String>? getSavedCity() {
     final raw = _prefs.getString(_cityKey);
@@ -34,8 +30,6 @@ class StorageService {
       _prefs.setString(_cityKey, jsonEncode(city));
 
   static Future<void> clearCity() => _prefs.remove(_cityKey);
-
-  // ─── Favoris ───────────────────────────────────────────────────────────────
 
   static List<String> getFavorites() =>
       _prefs.getStringList(_favoritesKey) ?? [];
@@ -53,4 +47,13 @@ class StorageService {
   }
 
   static bool isFavorite(String id) => getFavorites().contains(id);
+
+  static DateTime? getLastSuggestionAt() {
+    final raw = _prefs.getString(_lastSuggestionAtKey);
+    if (raw == null) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  static Future<void> setLastSuggestionAt(DateTime value) =>
+      _prefs.setString(_lastSuggestionAtKey, value.toIso8601String());
 }

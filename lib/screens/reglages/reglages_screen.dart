@@ -4,6 +4,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../constants/theme.dart';
 import '../../services/storage_service.dart';
 import '../city_selector_screen.dart';
+import 'faq_screen.dart';
+import 'privacy_screen.dart';
 import 'support_screen.dart';
 
 
@@ -47,20 +49,15 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
     setState(() => _city = selected);
   }
 
-  // B-02 : url_launcher avec await + try/catch
-  Future<void> _openInApp(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.inAppWebView)) {
-        _showLaunchError();
-      }
-    } catch (_) {
-      _showLaunchError();
-    }
-  }
-
   Future<void> _openExternal(String url) async {
-    final uri = Uri.parse(url);
+    final uri = Uri.tryParse(url.trim());
+    final isSafeLink = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+    if (!isSafeLink) {
+      _showLaunchError();
+      return;
+    }
     try {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         _showLaunchError();
@@ -94,7 +91,6 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
                   style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),
               const SizedBox(height: 28),
 
-              // ── Localisation ──
               const _SectionLabel(label: 'Localisation'),
               _SettingsTile(
                 icon:  Icons.location_on_outlined,
@@ -117,19 +113,17 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
 
               const SizedBox(height: 24),
 
-              // ── Support ──
               const _SectionLabel(label: 'Support'),
               _SettingsTile(
                 icon:  Icons.help_outline,
                 label: 'Aide et FAQ',
-                onTap: () => _openExternal('https://lansanacisse.github.io/foodCampus/faq'),
+                onTap: () => _pushScreen(const FaqScreen()),
               ),
               _SettingsTile(
                 icon:  Icons.lock_outline,
                 label: 'Confidentialité',
-                onTap: () => _openExternal('https://lansanacisse.github.io/foodCampus/confidentialite'),
+                onTap: () => _pushScreen(const PrivacyScreen()),
               ),
-              // S-05 : bouton désactivé jusqu'à publication sur les stores
               _SettingsTile(
                 icon:  Icons.star_outline,
                 label: "Noter l'application",
@@ -142,7 +136,6 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
 
               const SizedBox(height: 24),
 
-              // ── Projet ──
               const _SectionLabel(label: 'Projet'),
               _SettingsTile(
                 icon:  Icons.code,
@@ -157,7 +150,6 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               ),
 
               const SizedBox(height: 32),
-              // Q-10 : version dynamique via package_info_plus
               Center(
                 child: Text(
                   _version.isNotEmpty ? 'foodCampus v$_version' : 'foodCampus',
@@ -171,8 +163,6 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
     );
   }
 }
-
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
 
 class _SectionLabel extends StatelessWidget {
   final String label;

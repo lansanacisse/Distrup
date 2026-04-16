@@ -14,8 +14,8 @@ class FaqScreen extends StatelessWidget {
     {
       'q': 'Les informations sont-elles fiables ?',
       'a': "Nous vérifions chaque association avant publication. Les associations marquées "
-           "\"Vérifié\" ont été contrôlées par notre équipe. Les horaires peuvent évoluer — "
-           "vérifiez directement auprès de l'association avant de vous déplacer.",
+           "\"Vérifié\" ont été contrôlées par notre équipe. Les horaires peuvent évoluer. "
+           "Vérifiez directement auprès de l'association avant de vous déplacer.",
     },
     {
       'q': "Ma ville n'est pas disponible, que faire ?",

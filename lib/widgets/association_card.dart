@@ -39,9 +39,7 @@ class AssociationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Image header ──
             _buildImage(),
-            // ── Contenu ──
             _buildContent(),
           ],
         ),
@@ -54,7 +52,6 @@ class AssociationCard extends StatelessWidget {
       height: 160,
       child: Stack(
         children: [
-          // Image
           Positioned.fill(
             child: association.image != null
                 ? CachedNetworkImage(
@@ -65,7 +62,6 @@ class AssociationCard extends StatelessWidget {
                   )
                 : Container(color: AppColors.muted),
           ),
-          // Badge fréquence
           Positioned(
             bottom: 10,
             left: 12,
@@ -85,7 +81,6 @@ class AssociationCard extends StatelessWidget {
               ),
             ),
           ),
-          // Bouton favori
           Positioned(
             top: 12,
             right: 12,
@@ -125,7 +120,6 @@ class AssociationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Nom
           Text(
             association.name,
             maxLines: 1,
@@ -133,7 +127,6 @@ class AssociationCard extends StatelessWidget {
             style: AppTextStyles.inter(size: 17, weight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
-          // Description
           if (association.description != null)
             Text(
               association.description!,
@@ -142,18 +135,15 @@ class AssociationCard extends StatelessWidget {
               style: AppTextStyles.inter(size: 13, color: AppColors.warmGray),
             ),
           const SizedBox(height: 8),
-          // Adresse
           if (association.address != null)
             _infoRow(Icons.location_on_outlined, association.address!),
           const SizedBox(height: 4),
-          // Horaire
           _infoRow(
             Icons.access_time,
             association.scheduleDisplay.isNotEmpty
                 ? '${association.freqLabel} · ${association.scheduleDisplay}'
                 : association.freqLabel,
           ),
-          // Tags produits
           if (association.products.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(

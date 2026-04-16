@@ -28,8 +28,6 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
     super.dispose();
   }
 
-  // ── Data ──────────────────────────────────────────────────────────────────
-
   Future<void> _load() async {
     try {
       final data = await SupabaseService.getCities();
@@ -46,13 +44,9 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
     }
   }
 
-  // ── Computed ──────────────────────────────────────────────────────────────
-
   List<Map<String, String>> get _filtered => _cities
       .where((c) => c['name']!.toLowerCase().contains(_search.toLowerCase()))
       .toList();
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -76,8 +70,6 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
       ),
     );
   }
-
-  // ── Widgets ───────────────────────────────────────────────────────────────
 
   Widget _buildSearchBar() {
     return Padding(
@@ -113,7 +105,7 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
         final city     = _filtered[i];
         final selected = widget.current?['slug'] == city['slug'];
         return ListTile(
-          tileColor: selected ? AppColors.sage.withOpacity(0.1) : null,
+          tileColor: selected ? AppColors.sage.withValues(alpha: 0.1) : null,
           title: Text(
             city['name']!,
             style: AppTextStyles.inter(

@@ -44,17 +44,33 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
   }
 
   Future<void> _openUrl(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
+    final uri = Uri.tryParse(url.trim());
+    final isSafeScheme = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+    if (!isSafeScheme) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Lien invalide ou non securise')),
         );
       }
+      return;
+    }
+
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
+          );
+        }
+      }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lien invalide')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Lien invalide')),
+        );
+      }
     }
   }
 
@@ -238,7 +254,7 @@ class _CircleButton extends StatelessWidget {
         margin: const EdgeInsets.all(8),
         width: 40, height: 40,
         decoration: BoxDecoration(
-          color: filled ? AppColors.terracotta : Colors.white.withOpacity(0.9),
+          color: filled ? AppColors.terracotta : Colors.white.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(icon,

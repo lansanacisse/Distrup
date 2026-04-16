@@ -26,38 +26,34 @@ class PrivacyScreen extends StatelessWidget {
             const _Section(
               title: 'Notre engagement',
               body:  "foodCampus a été conçu dans le respect de la vie privée de ses utilisateurs. "
-                     "Nous ne collectons, ne stockons et ne vendons aucune donnée personnelle.",
+                     "Nous ne recueillons, ne stockons et ne vendons aucune donnée personnelle.",
             ),
             const _Section(
-              title: 'Données stockées localement',
-              body:  "La seule information conservée sur votre appareil est votre ville sélectionnée. "
-                     "Cette donnée reste sur votre téléphone et n'est jamais transmise à nos serveurs.",
+              title: 'Données personnelles',
+              body:  "foodCampus ne demande pas la création d'un compte et ne recueille aucune "
+                     "donnée personnelle. Nous ne connaissons ni votre identité, ni votre adresse "
+                     "e-mail, ni votre numéro de téléphone, ni votre position.",
             ),
             const _Section(
-              title: "Données collectées par l'application",
-              body:  "foodCampus ne collecte aucune donnée personnelle : pas de nom, "
-                     "pas d'adresse e-mail, pas de numéro de téléphone, pas de localisation GPS. "
-                     "Nous ne savons pas qui vous êtes.",
+              title: "Fonctionnement de l'application",
+              body:  "L'application peut mémoriser certains choix directement sur votre appareil, "
+                     "comme la ville sélectionnée ou vos favoris, afin d'améliorer votre expérience. "
+                     "Ces informations restent locales à votre téléphone.",
             ),
             const _Section(
               title: 'Suggestions envoyées',
               body:  "Si vous soumettez une suggestion d'association, les informations saisies "
-                     "(nom, ville, description) sont stockées dans notre base de données uniquement "
-                     "pour traitement interne. Aucune information sur l'auteur n'est enregistrée.",
-            ),
-            const _Section(
-              title: 'Services tiers',
-              body:  "L'application utilise Supabase pour stocker les données des associations. "
-                     "Ces données sont publiques et ne contiennent aucune information personnelle. "
-                     "Consultez la politique de Supabase sur supabase.com.",
+                     "(nom, ville, adresse éventuelle, fréquence, horaires, description) sont "
+                     "utilisées uniquement pour vérifier et enrichir la base d'information de "
+                     "l'application. Aucune donnée permettant de vous identifier n'est demandée.",
             ),
             const _Section(
               title: 'Contact',
               body:  "Pour toute question relative à la confidentialité, contactez-nous via "
-                     "le dépôt GitHub : github.com/lansanacisse/foodCampus",
+                     "foodcampus.dev@gmail.com",
             ),
             const SizedBox(height: 8),
-            Text('Dernière mise à jour : mars 2025',
+            Text('Dernière mise à jour : avril 2026',
                 style: AppTextStyles.inter(size: 12, color: AppColors.warmGray)),
           ],
         ),

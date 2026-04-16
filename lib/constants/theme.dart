@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// Couleurs
 class AppColors {
   static const terracotta = Color(0xFFE07856);
   static const sage       = Color(0xFF9CA986);
@@ -15,7 +14,6 @@ class AppColors {
   static const border         = Color(0x1A2D2D2D);
 }
 
-// Typographie
 class AppTextStyles {
   static TextStyle fraunces({
     double size = 16,
@@ -32,7 +30,6 @@ class AppTextStyles {
       GoogleFonts.inter(fontSize: size, fontWeight: weight, color: color);
 }
 
-// Thème Material
 ThemeData buildAppTheme() {
   return ThemeData(
     colorScheme: ColorScheme.fromSeed(
@@ -47,7 +44,6 @@ ThemeData buildAppTheme() {
   );
 }
 
-// Fréquences
 const Map<String, String> frequencyLabels = {
   'weekly':  'Par semaine',
   'monthly': 'Par mois',

@@ -27,14 +27,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Q-05 : flag pour éviter un rechargement réseau à chaque rebuild du parent
+    // Avoid reloading favorites every time the parent rebuilds.
     if (!_initialized) {
       _initialized = true;
       _load();
     }
   }
-
-  // ── Data ──────────────────────────────────────────────────────────────────
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -51,8 +49,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       _favorites.removeWhere((a) => a.id == id);
     });
   }
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -82,8 +78,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       ),
     );
   }
-
-  // ── Widgets ───────────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
     final count = _favorites.length;

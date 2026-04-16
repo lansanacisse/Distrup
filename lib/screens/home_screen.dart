@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildFilterChips() {
     return Container(
-      height: 60, // Hauteur ajustée pour ne pas couper les puces
+      height: 60,
       padding: const EdgeInsets.only(top: 16, bottom: 4),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
@@ -177,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: _filters.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
-          final key    = _filters[i]['key'] as String?;
+          final key    = _filters[i]['key'];
           final label  = _filters[i]['label'] as String;
           final active = _activeFilter == key;
           return GestureDetector(

@@ -41,8 +41,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     super.dispose();
   }
 
-  // ── Data ──────────────────────────────────────────────────────────────────
-
   Future<void> _init() async {
     final seen = StorageService.hasSeenOnboarding();
     final city = StorageService.getSavedCity();
@@ -78,8 +76,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     if (mounted) context.go('/home');
   }
 
-  // ── Build ─────────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,8 +101,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
     );
   }
-
-  // ── Widgets ───────────────────────────────────────────────────────────────
 
   Widget _buildHero() {
     return Padding(

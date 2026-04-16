@@ -5,22 +5,26 @@ import '../models/association.dart';
 class SupabaseService {
   static SupabaseClient get _client => Supabase.instance.client;
 
-  // ─── Villes ────────────────────────────────────────────────────────────────
+  static void _debugLog(String message) {
+    if (kDebugMode) {
+      debugPrint(message);
+    }
+  }
+
 
   static Future<List<Map<String, dynamic>>> getCities() async {
     try {
       final response = await _client.from('cities').select().order('name');
+      _debugLog('[Supabase] getCities OK: ${response.length} resultats');
       return List<Map<String, dynamic>>.from(response as List);
     } on PostgrestException catch (e) {
-      debugPrint('[Supabase] getCities error: ${e.message}');
+      _debugLog('[Supabase] getCities error: ${e.code}');
       return [];
     } catch (e) {
-      debugPrint('[Supabase] getCities network error: $e');
+      _debugLog('[Supabase] getCities network error');
       return [];
     }
   }
-
-  // ─── Associations ──────────────────────────────────────────────────────────
 
   static Future<List<Association>> getAssociationsByCity(String cityId) async {
     try {
@@ -30,14 +34,15 @@ class SupabaseService {
           .eq('city_id', cityId)
           .eq('is_verified', true)
           .order('name');
+      _debugLog('[Supabase] getAssociationsByCity OK: ${response.length} resultats');
       return (response as List)
           .map((e) => Association.fromJson(e as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      debugPrint('[Supabase] getAssociationsByCity error: ${e.message}');
+      _debugLog('[Supabase] getAssociationsByCity error: ${e.code}');
       return [];
     } catch (e) {
-      debugPrint('[Supabase] getAssociationsByCity network error: $e');
+      _debugLog('[Supabase] getAssociationsByCity network error');
       return [];
     }
   }
@@ -48,13 +53,15 @@ class SupabaseService {
           .from('associations')
           .select('*, cities(*)')
           .eq('id', id)
+          .eq('is_verified', true)
           .single();
-      return Association.fromJson(response as Map<String, dynamic>);
+      _debugLog('[Supabase] getAssociationById OK');
+      return Association.fromJson(response);
     } on PostgrestException catch (e) {
-      debugPrint('[Supabase] getAssociationById error: ${e.message}');
+      _debugLog('[Supabase] getAssociationById error: ${e.code}');
       return null;
     } catch (e) {
-      debugPrint('[Supabase] getAssociationById network error: $e');
+      _debugLog('[Supabase] getAssociationById network error');
       return null;
     }
   }
@@ -65,31 +72,39 @@ class SupabaseService {
       final response = await _client
           .from('associations')
           .select('*, cities(*)')
-          .inFilter('id', ids);
+          .inFilter('id', ids)
+          .eq('is_verified', true);
+      _debugLog('[Supabase] getAssociationsByIds OK: ${response.length} resultats');
       return (response as List)
           .map((e) => Association.fromJson(e as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      debugPrint('[Supabase] getAssociationsByIds error: ${e.message}');
+      _debugLog('[Supabase] getAssociationsByIds error: ${e.code}');
       return [];
     } catch (e) {
-      debugPrint('[Supabase] getAssociationsByIds network error: $e');
+      _debugLog('[Supabase] getAssociationsByIds network error');
       return [];
     }
   }
 
-  // ─── Suggestions ───────────────────────────────────────────────────────────
-
-  /// Retourne true si l'insertion a réussi, false sinon.
   static Future<bool> sendSuggestion(Map<String, dynamic> data) async {
     try {
-      await _client.from('suggestions').insert(data);
+      await _client.rpc('submit_suggestion', params: {
+        'name_input': data['name'],
+        'city_input': data['city'],
+        'frequency_input': data['frequency'],
+        'address_input': data['address'],
+        'day_input': data['day'],
+        'time_input': data['time'],
+        'description_input': data['description'],
+      });
+      _debugLog('[Supabase] sendSuggestion OK');
       return true;
     } on PostgrestException catch (e) {
-      debugPrint('[Supabase] sendSuggestion error: ${e.message}');
+      _debugLog('[Supabase] sendSuggestion error: ${e.code}');
       return false;
     } catch (e) {
-      debugPrint('[Supabase] sendSuggestion network error: $e');
+      _debugLog('[Supabase] sendSuggestion network error');
       return false;
     }
   }

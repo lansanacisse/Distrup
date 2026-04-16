@@ -7,8 +7,6 @@ import 'screens/reglages/reglages_screen.dart';
 import 'screens/association_detail_screen.dart';
 import 'widgets/main_scaffold.dart';
 
-// Q-04 : factory function plutôt que variable globale top-level
-// → permet la réinitialisation et simplifie les tests
 GoRouter createAppRouter() => GoRouter(
   initialLocation: '/',
   routes: [

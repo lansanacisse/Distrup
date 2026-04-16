@@ -47,3 +47,13 @@ app.*.map.json
 /android/app/release
 android/key.properties
 key.properties
+android/local.properties
+foodcampus.jks
+*.jks
+*.keystore
+*.pem
+*.p12
+*.der
+.env.*
+fichier_test.csv
+output.zip

@@ -1,5 +1,6 @@
-
 class SupabaseConfig {
-  static const String url = 'https://qjvagpzxpzayddkeadxx.supabase.co';
-  static const String anonKey = 'sb_publishable_Nav8IfiXrgFcCaKBswem6A_UC_EcX3N';
+  static const String url = String.fromEnvironment('SUPABASE_URL');
+  static const String anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
 }

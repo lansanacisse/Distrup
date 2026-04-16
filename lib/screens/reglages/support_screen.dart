@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../constants/theme.dart';
+import '../../utils/url_safety.dart';
 
 class SupportScreen extends StatefulWidget {
   const SupportScreen({super.key});
@@ -10,14 +11,12 @@ class SupportScreen extends StatefulWidget {
 }
 
 class _SupportScreenState extends State<SupportScreen> {
-  static const _paypalUrl = 'https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR';
+  static const _paypalUrl =
+      'https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR';
 
   Future<void> _openUrl(String url) async {
-    final uri = Uri.tryParse(url.trim());
-    final isSafeLink = uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
-        uri.host.isNotEmpty;
-    if (!isSafeLink) {
+    final uri = UrlSafety.parse(url);
+    if (uri == null || !UrlSafety.isWebUrl(url)) {
       _showMessage('Lien invalide');
       return;
     }

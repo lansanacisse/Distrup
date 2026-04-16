@@ -22,3 +22,16 @@ L'application ne se substitue pas aux associations. Elle les rend visibles.
 ## Contribuer
 
 Les suggestions d'associations manquantes peuvent être soumises directement depuis l'application. Pour contribuer au code, ouvrez une issue ou une pull request.
+
+
+## Configuration
+
+L'application lit maintenant la configuration Supabase au lancement via `dart-define`.
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://qjvagpzxpzayddkeadxx.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=your-anon-key
+```
+
+Le schéma Supabase du dépôt inclut aussi des garde-fous pour les suggestions et les URL d'associations.

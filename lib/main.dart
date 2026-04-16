@@ -10,8 +10,15 @@ void main() async {
 
   await StorageService.init();
 
+  if (!SupabaseConfig.isConfigured) {
+    throw StateError(
+      'Missing SUPABASE_URL or SUPABASE_ANON_KEY. '
+      'Pass them with --dart-define at build time.',
+    );
+  }
+
   await Supabase.initialize(
-    url:     SupabaseConfig.url,
+    url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
   );
 
@@ -24,10 +31,10 @@ class FoodCampusApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title:                  'foodCampus',
+      title: 'foodCampus',
       debugShowCheckedModeBanner: false,
-      theme:                  buildAppTheme(),
-      routerConfig:           createAppRouter(),
+      theme: buildAppTheme(),
+      routerConfig: createAppRouter(),
     );
   }
 }

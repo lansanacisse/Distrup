@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/association.dart';
 import '../constants/theme.dart';
+import '../utils/url_safety.dart';
 
 class AssociationCard extends StatelessWidget {
   final Association association;
@@ -53,12 +54,13 @@ class AssociationCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: association.image != null
+            child: UrlSafety.isSecureImageUrl(association.image)
                 ? CachedNetworkImage(
                     imageUrl: association.image!,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(color: AppColors.muted),
-                    errorWidget: (_, __, ___) => Container(color: AppColors.muted),
+                    errorWidget: (_, __, ___) =>
+                        Container(color: AppColors.muted),
                   )
                 : Container(color: AppColors.muted),
           ),
@@ -149,13 +151,16 @@ class AssociationCard extends StatelessWidget {
             Wrap(
               spacing: 6,
               runSpacing: 4,
-              children: association.products.take(3).map((p) => _tag(p)).toList()
-                ..addAll(
-                  association.products.length > 3
-                      ? [_tag('+${association.products.length - 3}',
-                              color: AppColors.warmGray)]
-                      : [],
-                ),
+              children:
+                  association.products.take(3).map((p) => _tag(p)).toList()
+                    ..addAll(
+                      association.products.length > 3
+                          ? [
+                              _tag('+${association.products.length - 3}',
+                                  color: AppColors.warmGray)
+                            ]
+                          : [],
+                    ),
             ),
           ],
         ],

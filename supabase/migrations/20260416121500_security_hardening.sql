@@ -1,5 +1,26 @@
 begin;
 
+drop function if exists public.submit_suggestion(
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  text
+);
+
+drop function if exists public.submit_suggestion(
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  text
+);
+
 create table if not exists public.suggestion_rate_limits (
   fingerprint text primary key,
   window_started_at timestamptz not null default to_timestamp(0),
@@ -63,19 +84,73 @@ as $$
 declare
   rate_row public.suggestion_rate_limits%rowtype;
   window_interval constant interval := interval '2 minutes';
+  normalized_name text;
+  normalized_city text;
+  normalized_frequency text;
+  normalized_address text;
+  normalized_day text;
+  normalized_time text;
+  normalized_description text;
+  normalized_fingerprint text;
 begin
-  if client_fingerprint is null or btrim(client_fingerprint) = '' then
+  normalized_name := btrim(regexp_replace(coalesce(name_input, ''), '\s+', ' ', 'g'));
+  normalized_city := btrim(regexp_replace(coalesce(city_input, ''), '\s+', ' ', 'g'));
+  normalized_frequency := lower(btrim(coalesce(frequency_input, '')));
+  normalized_address := nullif(btrim(regexp_replace(coalesce(address_input, ''), '\s+', ' ', 'g')), '');
+  normalized_day := nullif(btrim(regexp_replace(coalesce(day_input, ''), '\s+', ' ', 'g')), '');
+  normalized_time := nullif(btrim(regexp_replace(coalesce(time_input, ''), '\s+', ' ', 'g')), '');
+  normalized_description := nullif(
+    btrim(regexp_replace(coalesce(description_input, ''), '\s+', ' ', 'g')),
+    ''
+  );
+  normalized_fingerprint := btrim(coalesce(client_fingerprint, ''));
+
+  if normalized_name = '' then
+    raise exception 'invalid_name' using errcode = '22023';
+  end if;
+  if char_length(normalized_name) > 200 then
+    raise exception 'name_too_long' using errcode = '22001';
+  end if;
+
+  if normalized_city = '' then
+    raise exception 'invalid_city' using errcode = '22023';
+  end if;
+  if char_length(normalized_city) > 120 then
+    raise exception 'city_too_long' using errcode = '22001';
+  end if;
+
+  if normalized_frequency not in ('weekly', 'monthly') then
+    raise exception 'invalid_frequency' using errcode = '22023';
+  end if;
+
+  if normalized_address is not null and char_length(normalized_address) > 200 then
+    raise exception 'address_too_long' using errcode = '22001';
+  end if;
+  if normalized_day is not null and char_length(normalized_day) > 60 then
+    raise exception 'day_too_long' using errcode = '22001';
+  end if;
+  if normalized_time is not null and char_length(normalized_time) > 60 then
+    raise exception 'time_too_long' using errcode = '22001';
+  end if;
+  if normalized_description is not null and char_length(normalized_description) > 800 then
+    raise exception 'description_too_long' using errcode = '22001';
+  end if;
+
+  if normalized_fingerprint = '' then
     raise exception 'missing_client_fingerprint' using errcode = '22004';
+  end if;
+  if char_length(normalized_fingerprint) > 128 then
+    raise exception 'invalid_client_fingerprint' using errcode = '22023';
   end if;
 
   insert into public.suggestion_rate_limits (fingerprint)
-  values (client_fingerprint)
+  values (normalized_fingerprint)
   on conflict (fingerprint) do nothing;
 
   select *
   into rate_row
   from public.suggestion_rate_limits
-  where fingerprint = client_fingerprint
+  where fingerprint = normalized_fingerprint
   for update;
 
   if rate_row.last_submitted_at > now() - window_interval then
@@ -88,7 +163,7 @@ begin
         when rate_row.last_submitted_at <= now() - window_interval then now()
         else rate_row.window_started_at
       end
-  where fingerprint = client_fingerprint;
+  where fingerprint = normalized_fingerprint;
 
   insert into public.suggestions (
     name,
@@ -100,14 +175,14 @@ begin
     description,
     client_fingerprint
   ) values (
-    name_input,
-    city_input,
-    frequency_input,
-    address_input,
-    day_input,
-    time_input,
-    description_input,
-    client_fingerprint
+    normalized_name,
+    normalized_city,
+    normalized_frequency,
+    normalized_address,
+    normalized_day,
+    normalized_time,
+    normalized_description,
+    normalized_fingerprint
   );
 end;
 $$;

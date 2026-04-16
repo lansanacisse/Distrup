@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/association.dart';
+import 'storage_service.dart';
 
 class SupabaseService {
   static SupabaseClient get _client => Supabase.instance.client;
@@ -10,7 +11,6 @@ class SupabaseService {
       debugPrint(message);
     }
   }
-
 
   static Future<List<Map<String, dynamic>>> getCities() async {
     try {
@@ -34,7 +34,8 @@ class SupabaseService {
           .eq('city_id', cityId)
           .eq('is_verified', true)
           .order('name');
-      _debugLog('[Supabase] getAssociationsByCity OK: ${response.length} resultats');
+      _debugLog(
+          '[Supabase] getAssociationsByCity OK: ${response.length} resultats');
       return (response as List)
           .map((e) => Association.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -66,7 +67,8 @@ class SupabaseService {
     }
   }
 
-  static Future<List<Association>> getAssociationsByIds(List<String> ids) async {
+  static Future<List<Association>> getAssociationsByIds(
+      List<String> ids) async {
     if (ids.isEmpty) return [];
     try {
       final response = await _client
@@ -74,7 +76,8 @@ class SupabaseService {
           .select('*, cities(*)')
           .inFilter('id', ids)
           .eq('is_verified', true);
-      _debugLog('[Supabase] getAssociationsByIds OK: ${response.length} resultats');
+      _debugLog(
+          '[Supabase] getAssociationsByIds OK: ${response.length} resultats');
       return (response as List)
           .map((e) => Association.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -97,6 +100,8 @@ class SupabaseService {
         'day_input': data['day'],
         'time_input': data['time'],
         'description_input': data['description'],
+        'client_fingerprint':
+            data['client_fingerprint'] ?? StorageService.getClientFingerprint(),
       });
       _debugLog('[Supabase] sendSuggestion OK');
       return true;

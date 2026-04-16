@@ -102,7 +102,6 @@ class _SuggestScreenState extends State<SuggestScreen> {
       'day': day.isEmpty ? null : day,
       'time': time.isEmpty ? null : time,
       'description': description.isEmpty ? null : description,
-      'client_fingerprint': StorageService.getClientFingerprint(),
     });
     if (!mounted) return;
     if (ok) {

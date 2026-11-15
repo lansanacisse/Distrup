@@ -1,0 +1,85 @@
+{
+  "_comment": "Associations de Nancy. Import : npm run import -- --file=data/nancy.json --project=<id>. Les clés commençant par _ ne sont pas importées (sources, notes). Informations à vérifier auprès des associations avant publication définitive.",
+  "city": { "name": "Nancy", "slug": "nancy" },
+  "associations": {
+    "nancy-cop1": {
+      "name": "Cop1 Nancy",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": true,
+      "description": "Colis alimentaires gratuits pour les étudiants, sans critères sociaux. Inscription préalable obligatoire sur le site de Cop1 ou sur Instagram (@cop1.nancy).",
+      "address": "Atelier des solidarités, 32 rue Sainte-Anne, Nancy",
+      "schedule": "Toutes les deux semaines, sur inscription",
+      "website": "https://cop1.fr/ville/nancy/",
+      "_sources": [
+        "https://cop1.fr/ville/nancy/",
+        "https://factuel.univ-lorraine.fr/article/cop1-nancy-des-colis-alimentaires-gratuits-pour-les-etudiant%C2%B7es/"
+      ]
+    },
+    "nancy-bruits-du-coeur": {
+      "name": "Les Bruits du Cœur (food-truck solidaire)",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": true,
+      "description": "Food-truck solidaire : distributions et repas solidaires.",
+      "address": "Place Carnot, Nancy",
+      "frequency": "weekly",
+      "day_of_week": "Samedi",
+      "time": "16h30 - 18h30",
+      "_sources": [
+        "https://www.instagram.com/reel/DWgch7rEYKq/",
+        "https://www.nancy.fr/fileadmin/NAN/services/solidarite/PDF/guide-sans-abri.pdf"
+      ]
+    },
+    "nancy-croix-rouge": {
+      "name": "Croix-Rouge française",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": true,
+      "description": "Aide aux plus démunis. Deux adresses à Nancy : 1 rue de la Commanderie et 1339 avenue Raymond Pinchard. Horaires à confirmer auprès de l'association.",
+      "address": "1 rue de la Commanderie, Nancy",
+      "_sources": ["https://www.pagesjaunes.fr/annuaire/nancy-54/aide-alimentaire"]
+    },
+    "nancy-secours-populaire": {
+      "name": "Secours populaire français",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": true,
+      "description": "Acteur historique de l'aide alimentaire et de la solidarité. Horaires à confirmer auprès de l'association.",
+      "address": "100 avenue Général Leclerc, Nancy",
+      "_sources": ["https://www.pagesjaunes.fr/annuaire/nancy-54/aide-alimentaire"]
+    },
+    "nancy-secours-catholique": {
+      "name": "Secours catholique – Boutique pour tous",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": true,
+      "description": "Accueil et soutien. Horaires à confirmer auprès de l'association.",
+      "address": "47 rue de la Commanderie, Nancy",
+      "_sources": ["https://www.nancy.fr/fileadmin/NAN/services/solidarite/PDF/guide-sans-abri.pdf"]
+    },
+    "nancy-banque-alimentaire": {
+      "name": "Banque alimentaire de Meurthe-et-Moselle",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": false,
+      "_note": "Non publiée : la banque alimentaire approvisionne les associations partenaires, elle ne distribue pas directement aux particuliers.",
+      "description": "Centralise et fournit les denrées à un large réseau d'associations partenaires.",
+      "address": "36 rue Jean Mermoz, Vandœuvre-lès-Nancy",
+      "website": "https://ba54.banquealimentaire.org/",
+      "_sources": [
+        "https://ba54.banquealimentaire.org/",
+        "https://www.jeveuxaider.gouv.fr/organisations/5692-banque-alimentaire-de-nancy-et-de-meurthe-et-moselle"
+      ]
+    },
+    "nancy-ccas": {
+      "name": "CCAS de Nancy",
+      "city_slug": "nancy",
+      "city_name": "Nancy",
+      "is_verified": false,
+      "_note": "Non publiée : service municipal d'orientation (démarches d'aide alimentaire et financière), pas un point de distribution. Adresse non fournie par la source.",
+      "description": "Le Centre communal d'action sociale accompagne les Nancéiens dans leurs démarches d'aide alimentaire et financière. Téléphone : 03 83 39 03 30.",
+      "_sources": ["https://www.grandnancy.eu/fileadmin/fichiers/VIVRE_ET_HABITER/Solidarites/Fiches_Solidarite_difficultes_economiques.pdf"]
+    }
+  }
+}

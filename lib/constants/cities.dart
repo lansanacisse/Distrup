@@ -18,4 +18,5 @@ const List<City> kFallbackCities = [
   City(name: 'Clermont-Ferrand', slug: 'clermont-ferrand'),
   City(name: 'Dijon',            slug: 'dijon'),
   City(name: 'Tours',            slug: 'tours'),
+  City(name: 'Nancy',            slug: 'nancy'),
 ];

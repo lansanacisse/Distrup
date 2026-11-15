@@ -33,11 +33,21 @@ Les suggestions d'associations manquantes peuvent être soumises directement dep
 
 ## Configuration
 
-La configuration Firebase est injectée au build via `--dart-define`, sans `google-services.json` à versionner. Les valeurs se trouvent dans la console Firebase, sous *Paramètres du projet > Vos applications > Android* (package `com.lansanacisse.foodcampus`).
+La configuration Firebase est injectée au build par `--dart-define`. Aucun `google-services.json` n’est lu par l’app ni versionné.
+
+1. Téléchargez `google-services.json` depuis la console Firebase (*Paramètres du projet > Vos applications > Android*, package `com.lansanacisse.foodcampus`).
+2. Recopiez ses valeurs dans `firebase.env.json` à la racine, sur le modèle de `firebase.env.example.json`. Ce fichier est ignoré par git.
+   - `FIREBASE_API_KEY` = `client[0].api_key[0].current_key`
+   - `FIREBASE_APP_ID` = `client[0].client_info.mobilesdk_app_id`
+   - `FIREBASE_MESSAGING_SENDER_ID` = `project_info.project_number`
+   - `FIREBASE_PROJECT_ID` = `project_info.project_id`
+3. Lancez l’app :
 
 ```bash
-flutter run   --dart-define=FIREBASE_API_KEY=...   --dart-define=FIREBASE_APP_ID=1:...:android:...   --dart-define=FIREBASE_MESSAGING_SENDER_ID=...   --dart-define=FIREBASE_PROJECT_ID=...
+flutter run --dart-define-from-file=firebase.env.json
 ```
+
+Projet de développement actuel : `devfoodcampus` (projet par défaut dans `.firebaserc`).
 
 Sans ces valeurs, l’app affiche un écran « Configuration Firebase manquante ».
 

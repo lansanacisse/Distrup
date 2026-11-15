@@ -68,4 +68,8 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 .firebase/
-.firebaserc
+
+# Config Firebase locale (non secrète mais propre à chaque environnement)
+google-services.json
+**/google-services.json
+firebase.env.json

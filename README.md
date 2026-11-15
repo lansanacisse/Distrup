@@ -35,3 +35,21 @@ flutter run \
 ```
 
 Le schéma Supabase du dépôt inclut aussi des garde-fous pour les suggestions et les URL d'associations.
+
+## Base de données
+
+Le schéma complet est versionné dans `supabase/migrations/` :
+
+- `20260416120000_initial_schema.sql` : tables `cities`, `associations`, `suggestions`, contraintes et RLS
+- `20260416121500_security_hardening.sql` : RPC `submit_suggestion` limitée en débit, garde-fous sur les URL
+
+Les deux scripts sont idempotents. Pour les appliquer : `supabase db push` (ou les coller dans l'éditeur SQL dans cet ordre).
+
+## Tests
+
+```bash
+flutter analyze
+flutter test
+```
+
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance l'analyse et les tests à chaque push et pull request.

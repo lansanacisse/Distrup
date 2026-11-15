@@ -57,3 +57,7 @@ foodcampus.jks
 .env.*
 fichier_test.csv
 output.zip
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/

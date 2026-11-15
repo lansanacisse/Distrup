@@ -27,6 +27,11 @@ create table if not exists public.suggestion_rate_limits (
   last_submitted_at timestamptz not null default to_timestamp(0)
 );
 
+-- Table interne : uniquement manipulée par submit_suggestion (security definer).
+-- Sans RLS, PostgREST l'exposerait en lecture/écriture au rôle anon.
+alter table public.suggestion_rate_limits enable row level security;
+revoke all on table public.suggestion_rate_limits from anon, authenticated;
+
 do $$
 begin
   if to_regclass('public.suggestions') is not null then
@@ -74,7 +79,9 @@ create or replace function public.submit_suggestion(
   day_input text default null,
   time_input text default null,
   description_input text default null,
-  client_fingerprint text
+  -- Postgres exige un défaut après des paramètres optionnels ; la valeur
+  -- vide est rejetée plus bas (missing_client_fingerprint).
+  client_fingerprint text default null
 )
 returns void
 language plpgsql
@@ -186,6 +193,17 @@ begin
   );
 end;
 $$;
+
+revoke all on function public.submit_suggestion(
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  text
+) from public;
 
 grant execute on function public.submit_suggestion(
   text,

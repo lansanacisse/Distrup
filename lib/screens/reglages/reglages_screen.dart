@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../constants/theme.dart';
+import '../../models/city.dart';
 import '../../services/storage_service.dart';
+import '../../utils/external_links.dart';
 import '../city_selector_screen.dart';
 import 'faq_screen.dart';
 import 'privacy_screen.dart';
@@ -17,7 +18,7 @@ class ReglagesScreen extends StatefulWidget {
 }
 
 class _ReglagesScreenState extends State<ReglagesScreen> {
-  Map<String, String>? _city;
+  City? _city;
   String _version = '';
 
   @override
@@ -40,39 +41,17 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
   }
 
   Future<void> _changeCity() async {
-    final selected = await Navigator.push<Map<String, String>>(
+    final selected = await Navigator.push<City>(
       context,
       MaterialPageRoute(builder: (_) => CitySelectorScreen(current: _city)),
     );
     if (selected == null) return;
     await StorageService.saveCity(selected);
+    if (!mounted) return;
     setState(() => _city = selected);
   }
 
-  Future<void> _openExternal(String url) async {
-    final uri = Uri.tryParse(url.trim());
-    final isSafeLink = uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
-        uri.host.isNotEmpty;
-    if (!isSafeLink) {
-      _showLaunchError();
-      return;
-    }
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        _showLaunchError();
-      }
-    } catch (_) {
-      _showLaunchError();
-    }
-  }
-
-  void _showLaunchError() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
-    );
-  }
+  Future<void> _openExternal(String url) => openExternalUrl(context, url);
 
   void _pushScreen(Widget screen) => Navigator.push(
       context, MaterialPageRoute(builder: (_) => screen));
@@ -99,7 +78,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_city!['name']!,
+                          Text(_city!.name,
                               style: AppTextStyles.inter(
                                   size: 14, color: AppColors.warmGray)),
                           const SizedBox(width: 4),

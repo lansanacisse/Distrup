@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
 import '../services/data_service.dart';
 import '../services/storage_service.dart';
+import '../utils/external_links.dart';
 import '../utils/url_safety.dart';
+import '../widgets/error_state.dart';
 
 class AssociationDetailScreen extends StatefulWidget {
   final String id;
@@ -19,6 +20,7 @@ class AssociationDetailScreen extends StatefulWidget {
 class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
   Association? _association;
   bool _loading = true;
+  String? _error;
   bool _favorite = false;
 
   @override
@@ -28,50 +30,31 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
   }
 
   Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
     final isFav = StorageService.isFavorite(widget.id);
-    final association = await DataService.getAssociationById(widget.id);
-    if (!mounted) return;
-    setState(() {
-      _association = association;
-      _favorite = isFav;
-      _loading = false;
-    });
+    try {
+      final association = await DataService.getAssociationById(widget.id);
+      if (!mounted) return;
+      setState(() {
+        _association = association;
+        _favorite = isFav;
+        _loading = false;
+      });
+    } on DataException catch (e) {
+      if (!mounted) return;
+      setState(() { _error = e.message; _loading = false; });
+    }
   }
 
   Future<void> _toggleFavorite() async {
     _favorite
         ? await StorageService.removeFavorite(widget.id)
         : await StorageService.addFavorite(widget.id);
+    if (!mounted) return;
     setState(() => _favorite = !_favorite);
   }
 
-  Future<void> _openUrl(String url) async {
-    final uri = UrlSafety.parse(url);
-    if (!UrlSafety.isWebUrl(url) || uri == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Lien invalide ou non securise')),
-        );
-      }
-      return;
-    }
-
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Impossible d'ouvrir ce lien")),
-          );
-        }
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Lien invalide')),
-        );
-      }
-    }
-  }
+  Future<void> _openUrl(String url) => openExternalUrl(context, url);
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +63,13 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
         backgroundColor: AppColors.cream,
         body: Center(
             child: CircularProgressIndicator(color: AppColors.terracotta)),
+      );
+    }
+    if (_error != null) {
+      return Scaffold(
+        backgroundColor: AppColors.cream,
+        appBar: AppBar(backgroundColor: AppColors.cream, elevation: 0),
+        body: ErrorState(message: _error!, onRetry: _load),
       );
     }
     if (_association == null) {

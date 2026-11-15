@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foodcampus/models/association.dart';
 
 void main() {
-  group('Association.fromJson', () {
+  group('Association.tryFromFirestore', () {
     test('lit un document Firestore complet', () {
-      final a = Association.fromJson('a1', {
+      final a = Association.tryFromFirestore('a1', {
         'name': 'Restos du Campus',
         'description': 'Paniers gratuits',
         'address': '1 rue X',
@@ -19,23 +19,47 @@ void main() {
         'is_verified': true,
         'city_slug': 'paris',
         'city_name': 'Paris',
-      });
+      })!;
 
       expect(a.id, 'a1');
+      expect(a.citySlug, 'paris');
+      expect(a.cityName, 'Paris');
       expect(a.zipCode, '75005');
       expect(a.latitude, 48.0);
       expect(a.products, ['Fruits', 'Pâtes']);
       expect(a.isVerified, isTrue);
-      expect(a.cityName, 'Paris');
     });
 
     test('applique les valeurs par défaut quand les champs manquent', () {
-      final a = Association.fromJson('a2', {'name': 'Minimal'});
+      final a = Association.tryFromFirestore('a2', {'name': 'Minimal'})!;
 
       expect(a.products, isEmpty);
       expect(a.isVerified, isFalse);
       expect(a.cityName, isNull);
       expect(a.latitude, isNull);
+    });
+
+    test('ignore un document sans nom exploitable', () {
+      expect(Association.tryFromFirestore('x', {'is_verified': true}), isNull);
+      expect(Association.tryFromFirestore('x', {'name': '   '}), isNull);
+      expect(Association.tryFromFirestore('x', {'name': 42}), isNull);
+    });
+
+    test('ignore les champs du mauvais type (saisie console) sans planter', () {
+      final a = Association.tryFromFirestore('x', {
+        'name': 'Asso',
+        'latitude': '48.8',
+        'products': 'Fruits',
+        'is_verified': 'true',
+        'zip_code': 75005,
+        'website': 123,
+      })!;
+
+      expect(a.latitude, isNull);
+      expect(a.products, isEmpty);
+      expect(a.isVerified, isFalse);
+      expect(a.zipCode, '75005');
+      expect(a.website, isNull);
     });
   });
 

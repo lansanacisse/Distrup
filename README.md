@@ -24,32 +24,33 @@ L'application ne se substitue pas aux associations. Elle les rend visibles.
 Les suggestions d'associations manquantes peuvent être soumises directement depuis l'application. Pour contribuer au code, ouvrez une issue ou une pull request.
 
 
+## Architecture
+
+- **App** : Flutter (Android), `lib/`
+- **Données** : Cloud Firestore, avec un schéma documenté dans [`firebase/schema.md`](firebase/schema.md)
+- **Sécurité** : [`firestore.rules`](firestore.rules), Firebase Auth anonyme pour les suggestions, App Check (Play Integrity)
+- **Outils** : [`firebase/`](firebase/) contient l’émulateur, les tests des règles, l’initialisation des villes et le contrôle des données
+
 ## Configuration
 
-Les données sont stockées dans **Cloud Firestore**. La configuration Firebase est injectée au build via `dart-define` (pas de `google-services.json` à versionner). Les valeurs se trouvent dans la console Firebase, rubrique *Paramètres du projet > Vos applications > Android*.
+La configuration Firebase est injectée au build via `--dart-define`, sans `google-services.json` à versionner. Les valeurs se trouvent dans la console Firebase, sous *Paramètres du projet > Vos applications > Android* (package `com.lansanacisse.foodcampus`).
 
 ```bash
 flutter run   --dart-define=FIREBASE_API_KEY=...   --dart-define=FIREBASE_APP_ID=1:...:android:...   --dart-define=FIREBASE_MESSAGING_SENDER_ID=...   --dart-define=FIREBASE_PROJECT_ID=...
 ```
 
-## Base de données
+Sans ces valeurs, l’app affiche un écran « Configuration Firebase manquante ».
 
-| Collection | Contenu | Accès client |
-|---|---|---|
-| `cities/{slug}` | `name`, `slug` | lecture |
-| `associations/{id}` | `name`, `city_slug`, `city_name`, `is_verified`, `description`, `address`, `zip_code`, `latitude`, `longitude`, `frequency` (`weekly`/`monthly`), `day_of_week`, `time`, `schedule`, `image` (https), `website`, `products` (liste) | lecture si `is_verified == true` |
-| `suggestions/{id}` | formulaire « Suggérer » + `uid`, `status`, `submitted_at` | création seule |
-| `rate_limits/{uid}` | dernier envoi d’un utilisateur | écrit avec la suggestion |
+### Mise en place d’un projet Firebase
 
-Les villes et associations s’ajoutent depuis la console Firebase. Une association n’apparaît dans l’app que si `is_verified` vaut `true`. Sans ville en base, l’app affiche la liste de secours `lib/constants/cities.dart` (le `slug` doit correspondre à `city_slug`).
-
-L’envoi d’une suggestion connecte l’utilisateur **anonymement** (Firebase Auth). Les règles (`firestore.rules`) imposent 2 minutes entre deux envois par utilisateur et valident chaque champ.
-
-Déployer règles et index :
-
-```bash
-npx firebase-tools deploy --only firestore --project <id-du-projet>
-```
+1. Créez le projet, puis ajoutez une application Android (`com.lansanacisse.foodcampus`).
+2. Créez la base **Firestore** en mode production. Choisissez la région une fois pour toutes, par exemple `eur3` (Europe).
+3. Dans **Authentication**, activez le fournisseur **Anonyme**.
+4. Déployez les règles et l’index : `cd firebase && npm ci && npm run deploy:rules -- --project=<id>`.
+5. Créez les villes : `npm run seed -- --project=<id>`.
+6. Ajoutez les associations dans la console en suivant [`firebase/schema.md`](firebase/schema.md), puis vérifiez-les avec `npm run check-data -- --project=<id>`.
+7. Configurez **App Check** : fournisseur Play Integrity, avec l’empreinte SHA-256 de la clé de signature. Activez l’application stricte pour Firestore et Authentication une fois l’app publiée.
+   En debug, l’app utilise le fournisseur de débogage : enregistrez le jeton affiché dans les logs dans la console App Check.
 
 ## Tests
 
@@ -57,8 +58,8 @@ npx firebase-tools deploy --only firestore --project <id-du-projet>
 flutter analyze
 flutter test
 
-# Règles Firestore (émulateur, Java 21+ requis)
-cd firestore-tests && npm ci && npm test
+# Règles Firestore, cohérence du schéma, scripts (émulateur, Java 21+)
+cd firebase && npm ci && npm test
 ```
 
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance l’analyse, les tests Flutter et les tests des règles à chaque push et pull request.
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance tout cela à chaque push et pull request.

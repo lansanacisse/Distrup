@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
-import '../constants/cities.dart';
+import '../models/city.dart';
 import '../services/storage_service.dart';
 import '../services/data_service.dart';
 
@@ -14,9 +14,9 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen>
     with SingleTickerProviderStateMixin {
-  Map<String, String>?       _selectedCity;
-  List<Map<String, dynamic>> _cities  = [];
-  bool                       _loading = true;
+  City?      _selectedCity;
+  List<City> _cities  = [];
+  bool       _loading = true;
 
   late final AnimationController _ctrl;
   late final Animation<double>   _fadeAnim;
@@ -50,28 +50,20 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _loadCities() async {
-    try {
-      final data = await DataService.getCities();
-      setState(() {
-        _cities = data.isNotEmpty
-            ? data.map((c) => {
-                'name': c['name'] as String,
-                'slug': c['slug'] as String,
-              }).toList()
-            : kCities.map((c) => Map<String, dynamic>.from(c)).toList();
-        _loading = false;
-      });
-    } catch (_) {
-      setState(() {
-        _cities  = kCities.map((c) => Map<String, dynamic>.from(c)).toList();
-        _loading = false;
-      });
-    }
+    // getCities() renvoie la liste de secours en cas d'erreur.
+    final cities = await DataService.getCities();
+    if (!mounted) return;
+    setState(() {
+      _cities  = cities;
+      _loading = false;
+    });
   }
 
   Future<void> _continue() async {
     if (_selectedCity == null) return;
-    await StorageService.saveCity(_selectedCity!);
+    final city = _selectedCity;
+    if (city == null) return;
+    await StorageService.saveCity(city);
     await StorageService.markOnboardingSeen();
     if (mounted) context.go('/home');
   }
@@ -161,12 +153,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       itemCount: _cities.length,
       itemBuilder: (_, i) {
         final city     = _cities[i];
-        final selected = _selectedCity?['slug'] == city['slug'];
+        final selected = _selectedCity?.slug == city.slug;
         return GestureDetector(
-          onTap: () => setState(() => _selectedCity = {
-            'name': city['name'] as String,
-            'slug': city['slug'] as String,
-          }),
+          onTap: () => setState(() => _selectedCity = city),
           child: AnimatedContainer(
             duration:  const Duration(milliseconds: 200),
             alignment: Alignment.center,
@@ -179,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
             ),
             child: Text(
-              city['name'] as String,
+              city.name,
               style: AppTextStyles.inter(
                 size:   14,
                 weight: FontWeight.w500,

@@ -63,7 +63,7 @@ supabase/.temp/
 supabase/.branches/
 
 # Firebase
-firestore-tests/node_modules/
+firebase/node_modules/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log

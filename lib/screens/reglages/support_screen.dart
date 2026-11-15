@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../constants/theme.dart';
-import '../../utils/url_safety.dart';
+import '../../utils/external_links.dart';
 
 class SupportScreen extends StatefulWidget {
   const SupportScreen({super.key});
@@ -14,28 +13,7 @@ class _SupportScreenState extends State<SupportScreen> {
   static const _paypalUrl =
       'https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR';
 
-  Future<void> _openUrl(String url) async {
-    final uri = UrlSafety.parse(url);
-    if (uri == null || !UrlSafety.isWebUrl(url)) {
-      _showMessage('Lien invalide');
-      return;
-    }
-
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        _showMessage("Impossible d'ouvrir ce lien");
-      }
-    } catch (_) {
-      _showMessage('Lien invalide');
-    }
-  }
-
-  void _showMessage(String text) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
-  }
+  Future<void> _openUrl(String url) => openExternalUrl(context, url);
 
   @override
   Widget build(BuildContext context) {

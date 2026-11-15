@@ -1,5 +1,5 @@
 // Tests des règles Firestore (firestore.rules) sur l'émulateur.
-// Lancer : npm test (depuis firestore-tests/)
+// Lancer : npm test (depuis firebase/)
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {

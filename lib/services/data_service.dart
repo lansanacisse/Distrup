@@ -1,38 +1,55 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import '../constants/cities.dart';
 import '../models/association.dart';
+import '../models/city.dart';
+import '../models/suggestion.dart';
 
-/// Accès aux données Firestore.
+/// Erreur de chargement ou d'envoi, affichable à l'utilisateur.
+class DataException implements Exception {
+  final String message;
+  const DataException(this.message);
+
+  @override
+  String toString() => 'DataException: $message';
+}
+
+/// Envoi refusé car trop rapproché du précédent.
+class RateLimitedException extends DataException {
+  const RateLimitedException()
+      : super('Veuillez patienter avant une nouvelle suggestion.');
+}
+
+/// Accès aux données Firestore. Schéma : firebase/schema.md.
 ///
-/// Collections (voir firestore.rules) :
-/// - `cities/{slug}` : { name, slug }
-/// - `associations/{id}` : champs de [Association] + `city_slug`, `city_name`
-/// - `suggestions/{id}` : création seule, via [sendSuggestion]
-/// - `rate_limits/{uid}` : horodatage du dernier envoi, écrit avec la suggestion
+/// Les méthodes de lecture lèvent [DataException] en cas d'échec : les écrans
+/// distinguent ainsi « aucun résultat » d'une erreur réseau.
 class DataService {
   static FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   /// Limite de Firestore pour un filtre `whereIn`.
   static const _whereInLimit = 30;
 
+  static const _networkError =
+      DataException('Impossible de charger les données. Vérifiez votre connexion.');
+
   static void _debugLog(String message) {
-    if (kDebugMode) debugPrint(message);
+    if (kDebugMode) debugPrint('[Firestore] $message');
   }
 
-  static Future<List<Map<String, String>>> getCities() async {
+  /// Villes en base, ou la liste de secours si Firestore est injoignable
+  /// ou vide. Ne lève jamais d'exception.
+  static Future<List<City>> getCities() async {
     try {
       final snap = await _db.collection('cities').orderBy('name').get();
-      _debugLog('[Firestore] getCities OK: ${snap.size} resultats');
-      return snap.docs
-          .map((d) => {
-                'name': d.data()['name'] as String? ?? d.id,
-                'slug': d.data()['slug'] as String? ?? d.id,
-              })
-          .toList();
+      final cities =
+          snap.docs.map((d) => City.fromFirestore(d.id, d.data())).toList();
+      _debugLog('getCities: ${cities.length}');
+      return cities.isNotEmpty ? cities : kFallbackCities;
     } catch (e) {
-      _debugLog('[Firestore] getCities error: $e');
-      return [];
+      _debugLog('getCities error: $e');
+      return kFallbackCities;
     }
   }
 
@@ -44,24 +61,29 @@ class DataService {
           .where('is_verified', isEqualTo: true)
           .orderBy('name')
           .get();
-      _debugLog('[Firestore] getAssociationsByCity OK: ${snap.size} resultats');
-      return snap.docs.map((d) => Association.fromJson(d.id, d.data())).toList();
+      _debugLog('getAssociationsByCity: ${snap.size}');
+      return _parse(snap.docs);
     } catch (e) {
-      _debugLog('[Firestore] getAssociationsByCity error: $e');
-      return [];
+      _debugLog('getAssociationsByCity error: $e');
+      throw _networkError;
     }
   }
 
+  /// Renvoie null si l'association n'existe pas ou n'est pas vérifiée.
   static Future<Association?> getAssociationById(String id) async {
     try {
       final doc = await _db.collection('associations').doc(id).get();
       final data = doc.data();
       if (data == null || data['is_verified'] != true) return null;
-      return Association.fromJson(doc.id, data);
-    } catch (e) {
+      return Association.tryFromFirestore(doc.id, data);
+    } on FirebaseException catch (e) {
       // Les règles refusent la lecture d'une association non vérifiée.
-      _debugLog('[Firestore] getAssociationById error: $e');
-      return null;
+      if (e.code == 'permission-denied') return null;
+      _debugLog('getAssociationById error: ${e.code}');
+      throw _networkError;
+    } catch (e) {
+      _debugLog('getAssociationById error: $e');
+      throw _networkError;
     }
   }
 
@@ -70,63 +92,70 @@ class DataService {
     try {
       final results = <Association>[];
       for (var i = 0; i < ids.length; i += _whereInLimit) {
-        final chunk = ids.sublist(
-            i, i + _whereInLimit > ids.length ? ids.length : i + _whereInLimit);
+        final end = (i + _whereInLimit).clamp(0, ids.length);
         final snap = await _db
             .collection('associations')
-            .where(FieldPath.documentId, whereIn: chunk)
+            .where(FieldPath.documentId, whereIn: ids.sublist(i, end))
             .where('is_verified', isEqualTo: true)
             .get();
-        results.addAll(snap.docs.map((d) => Association.fromJson(d.id, d.data())));
+        results.addAll(_parse(snap.docs));
       }
-      _debugLog('[Firestore] getAssociationsByIds OK: ${results.length} resultats');
+      results.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      _debugLog('getAssociationsByIds: ${results.length}');
       return results;
     } catch (e) {
-      _debugLog('[Firestore] getAssociationsByIds error: $e');
-      return [];
+      _debugLog('getAssociationsByIds error: $e');
+      throw _networkError;
     }
   }
+
+  static List<Association> _parse(
+          List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) =>
+      docs
+          .map((d) => Association.tryFromFirestore(d.id, d.data()))
+          .whereType<Association>()
+          .toList();
 
   /// Envoie une suggestion. L'utilisateur est connecté anonymement à la
   /// demande ; la suggestion et `rate_limits/{uid}` sont écrits dans le même
-  /// lot pour que les règles Firestore imposent 2 minutes entre deux envois.
-  static Future<bool> sendSuggestion(Map<String, String?> fields) async {
+  /// lot pour que les règles imposent [Suggestion.minInterval] entre deux
+  /// envois et une seule suggestion par lot.
+  ///
+  /// Lève [RateLimitedException] ou [DataException].
+  static Future<void> sendSuggestion(Suggestion suggestion) async {
+    if (!suggestion.isValid) {
+      throw const DataException('Certains champs sont invalides ou trop longs.');
+    }
     try {
       final auth = FirebaseAuth.instance;
       final user = auth.currentUser ?? (await auth.signInAnonymously()).user;
-      if (user == null) return false;
+      if (user == null) throw const DataException('Connexion impossible.');
 
-      final suggestion = _db.collection('suggestions').doc();
-      final batch = _db.batch();
-      batch.set(suggestion, {
-        ...suggestionPayload(fields),
-        'uid': user.uid,
-        'status': 'pending',
-        'submitted_at': FieldValue.serverTimestamp(),
-      });
-      batch.set(_db.collection('rate_limits').doc(user.uid), {
-        'last_submitted_at': FieldValue.serverTimestamp(),
-        'last_suggestion_id': suggestion.id,
-      });
+      final ref = _db.collection('suggestions').doc();
+      final batch = _db.batch()
+        ..set(ref, {
+          ...suggestion.toFirestore(),
+          'uid': user.uid,
+          'status': 'pending',
+          'submitted_at': FieldValue.serverTimestamp(),
+        })
+        ..set(_db.collection('rate_limits').doc(user.uid), {
+          'last_submitted_at': FieldValue.serverTimestamp(),
+          'last_suggestion_id': ref.id,
+        });
       await batch.commit();
-      _debugLog('[Firestore] sendSuggestion OK');
-      return true;
+      _debugLog('sendSuggestion OK');
+    } on DataException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      _debugLog('sendSuggestion error: ${e.code}');
+      // Seule cause attendue d'un refus pour une suggestion valide : l'envoi
+      // précédent date de moins de 2 minutes.
+      if (e.code == 'permission-denied') throw const RateLimitedException();
+      throw const DataException('Une erreur est survenue. Réessayez.');
     } catch (e) {
-      _debugLog('[Firestore] sendSuggestion error: $e');
-      return false;
+      _debugLog('sendSuggestion error: $e');
+      throw const DataException('Une erreur est survenue. Réessayez.');
     }
-  }
-
-  /// Ne garde que les champs autorisés et non vides (les règles refusent
-  /// tout autre champ).
-  @visibleForTesting
-  static Map<String, String> suggestionPayload(Map<String, String?> fields) {
-    const allowed = [
-      'name', 'city', 'frequency', 'address', 'day', 'time', 'description',
-    ];
-    return {
-      for (final key in allowed)
-        if (fields[key] != null && fields[key]!.isNotEmpty) key: fields[key]!,
-    };
   }
 }

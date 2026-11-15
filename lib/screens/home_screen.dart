@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 import '../widgets/association_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -53,16 +53,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_city == null) return;
     setState(() => _loading = true);
     try {
-      final cities  = await SupabaseService.getCities();
-      final cityRow = cities.firstWhere(
-        (c) => c['slug'] == _city!['slug'],
-        orElse: () => {},
-      );
-      if (cityRow.isEmpty) { setState(() => _loading = false); return; }
-      final assocs = await SupabaseService.getAssociationsByCity(cityRow['id'] as String);
+      final assocs = await DataService.getAssociationsByCity(_city!['slug']!);
+      if (!mounted) return;
       setState(() { _associations = assocs; _loading = false; });
     } catch (_) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

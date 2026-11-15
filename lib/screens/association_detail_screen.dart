@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 import '../services/storage_service.dart';
 import '../utils/url_safety.dart';
 
@@ -29,7 +29,7 @@ class _AssociationDetailScreenState extends State<AssociationDetailScreen> {
 
   Future<void> _load() async {
     final isFav = StorageService.isFavorite(widget.id);
-    final association = await SupabaseService.getAssociationById(widget.id);
+    final association = await DataService.getAssociationById(widget.id);
     if (!mounted) return;
     setState(() {
       _association = association;

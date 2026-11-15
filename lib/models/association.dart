@@ -35,9 +35,9 @@ class Association {
     this.cityName,
   });
 
-  factory Association.fromJson(Map<String, dynamic> json) {
+  factory Association.fromJson(String id, Map<String, dynamic> json) {
     return Association(
-      id:          json['id'] as String,
+      id:          id,
       name:        json['name'] as String,
       description: json['description'] as String?,
       address:     json['address'] as String?,
@@ -54,7 +54,7 @@ class Association {
           ?.whereType<String>()
           .toList() ?? [],
       isVerified:  (json['is_verified'] as bool?) ?? false,
-      cityName:    json['cities']?['name'] as String?,
+      cityName:    json['city_name'] as String?,
     );
   }
 

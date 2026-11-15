@@ -40,14 +40,4 @@ void main() {
     await StorageService.setLastSuggestionAt(now);
     expect(StorageService.getLastSuggestionAt(), now);
   });
-
-  test("l'empreinte client est stable et de taille acceptée par la RPC", () {
-    final first = StorageService.getClientFingerprint();
-    final second = StorageService.getClientFingerprint();
-
-    expect(first, isNotEmpty);
-    expect(first.length, lessThanOrEqualTo(128));
-    expect(first.contains('='), isFalse);
-    expect(second, first);
-  });
 }

@@ -3,9 +3,8 @@ import 'package:foodcampus/models/association.dart';
 
 void main() {
   group('Association.fromJson', () {
-    test('lit une ligne Supabase complète avec la ville jointe', () {
-      final a = Association.fromJson({
-        'id': 'a1',
+    test('lit un document Firestore complet', () {
+      final a = Association.fromJson('a1', {
         'name': 'Restos du Campus',
         'description': 'Paniers gratuits',
         'address': '1 rue X',
@@ -18,7 +17,8 @@ void main() {
         'website': 'https://example.org',
         'products': ['Fruits', 42, 'Pâtes'],
         'is_verified': true,
-        'cities': {'name': 'Paris'},
+        'city_slug': 'paris',
+        'city_name': 'Paris',
       });
 
       expect(a.id, 'a1');
@@ -30,7 +30,7 @@ void main() {
     });
 
     test('applique les valeurs par défaut quand les champs manquent', () {
-      final a = Association.fromJson({'id': 'a2', 'name': 'Minimal'});
+      final a = Association.fromJson('a2', {'name': 'Minimal'});
 
       expect(a.products, isEmpty);
       expect(a.isVerified, isFalse);

@@ -45,7 +45,11 @@ class PrivacyScreen extends StatelessWidget {
               body:  "Si vous soumettez une suggestion d'association, les informations saisies "
                      "(nom, ville, adresse éventuelle, fréquence, horaires, description) sont "
                      "utilisées uniquement pour vérifier et enrichir la base d'information de "
-                     "l'application. Aucune donnée permettant de vous identifier n'est demandée.",
+                     "l'application. Aucune donnée permettant de vous identifier n'est demandée.\n\n"
+                     "Pour limiter les abus, l'envoi crée un identifiant anonyme aléatoire "
+                     "(Firebase Authentication, Google) associé à vos suggestions. Il ne contient "
+                     "ni nom, ni e-mail, ni numéro de téléphone, et sert uniquement à espacer "
+                     "les envois. Les données sont hébergées sur Google Cloud Firestore.",
             ),
             const _Section(
               title: 'Contact',
@@ -53,7 +57,7 @@ class PrivacyScreen extends StatelessWidget {
                      "foodcampus.dev@gmail.com",
             ),
             const SizedBox(height: 8),
-            Text('Dernière mise à jour : avril 2026',
+            Text('Dernière mise à jour : novembre 2026',
                 style: AppTextStyles.inter(size: 12, color: AppColors.warmGray)),
           ],
         ),

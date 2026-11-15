@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // SharedPreferences is initialized once at startup so reads can stay synchronous.
@@ -8,7 +7,6 @@ class StorageService {
   static const _favoritesKey = 'foodCampus_favorites';
   static const _onboardingKey = 'foodCampus_onboarding';
   static const _lastSuggestionAtKey = 'foodCampus_last_suggestion_at';
-  static const _clientFingerprintKey = 'foodCampus_client_fingerprint';
 
   static late SharedPreferences _prefs;
 
@@ -57,16 +55,4 @@ class StorageService {
 
   static Future<void> setLastSuggestionAt(DateTime value) =>
       _prefs.setString(_lastSuggestionAtKey, value.toIso8601String());
-
-  static String getClientFingerprint() {
-    final existing = _prefs.getString(_clientFingerprintKey);
-    if (existing != null && existing.isNotEmpty) {
-      return existing;
-    }
-
-    final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
-    final value = base64UrlEncode(bytes).replaceAll('=', '');
-    _prefs.setString(_clientFingerprintKey, value);
-    return value;
-  }
 }

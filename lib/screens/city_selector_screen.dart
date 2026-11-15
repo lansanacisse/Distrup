@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
 import '../constants/cities.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 
 class CitySelectorScreen extends StatefulWidget {
   final Map<String, String>? current;
@@ -30,7 +30,7 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
 
   Future<void> _load() async {
     try {
-      final data = await SupabaseService.getCities();
+      final data = await DataService.getCities();
       setState(() {
         _cities = data.isNotEmpty
             ? data.map((c) => {

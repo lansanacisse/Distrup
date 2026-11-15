@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 import '../widgets/association_card.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -37,7 +37,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final ids  = StorageService.getFavorites();
-    final data = await SupabaseService.getAssociationsByIds(ids);
+    final data = await DataService.getAssociationsByIds(ids);
     if (!mounted) return;
     setState(() { _favoriteIds = ids; _favorites = data; _loading = false; });
   }

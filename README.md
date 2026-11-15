@@ -26,30 +26,39 @@ Les suggestions d'associations manquantes peuvent être soumises directement dep
 
 ## Configuration
 
-L'application lit maintenant la configuration Supabase au lancement via `dart-define`.
+Les données sont stockées dans **Cloud Firestore**. La configuration Firebase est injectée au build via `dart-define` (pas de `google-services.json` à versionner). Les valeurs se trouvent dans la console Firebase, rubrique *Paramètres du projet > Vos applications > Android*.
 
 ```bash
-flutter run \
-  --dart-define=SUPABASE_URL=https://qjvagpzxpzayddkeadxx.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=your-anon-key
+flutter run   --dart-define=FIREBASE_API_KEY=...   --dart-define=FIREBASE_APP_ID=1:...:android:...   --dart-define=FIREBASE_MESSAGING_SENDER_ID=...   --dart-define=FIREBASE_PROJECT_ID=...
 ```
-
-Le schéma Supabase du dépôt inclut aussi des garde-fous pour les suggestions et les URL d'associations.
 
 ## Base de données
 
-Le schéma complet est versionné dans `supabase/migrations/` :
+| Collection | Contenu | Accès client |
+|---|---|---|
+| `cities/{slug}` | `name`, `slug` | lecture |
+| `associations/{id}` | `name`, `city_slug`, `city_name`, `is_verified`, `description`, `address`, `zip_code`, `latitude`, `longitude`, `frequency` (`weekly`/`monthly`), `day_of_week`, `time`, `schedule`, `image` (https), `website`, `products` (liste) | lecture si `is_verified == true` |
+| `suggestions/{id}` | formulaire « Suggérer » + `uid`, `status`, `submitted_at` | création seule |
+| `rate_limits/{uid}` | dernier envoi d’un utilisateur | écrit avec la suggestion |
 
-- `20260416120000_initial_schema.sql` : tables `cities`, `associations`, `suggestions`, contraintes et RLS
-- `20260416121500_security_hardening.sql` : RPC `submit_suggestion` limitée en débit, garde-fous sur les URL
+Les villes et associations s’ajoutent depuis la console Firebase. Une association n’apparaît dans l’app que si `is_verified` vaut `true`. Sans ville en base, l’app affiche la liste de secours `lib/constants/cities.dart` (le `slug` doit correspondre à `city_slug`).
 
-Les deux scripts sont idempotents. Pour les appliquer : `supabase db push` (ou les coller dans l'éditeur SQL dans cet ordre).
+L’envoi d’une suggestion connecte l’utilisateur **anonymement** (Firebase Auth). Les règles (`firestore.rules`) imposent 2 minutes entre deux envois par utilisateur et valident chaque champ.
+
+Déployer règles et index :
+
+```bash
+npx firebase-tools deploy --only firestore --project <id-du-projet>
+```
 
 ## Tests
 
 ```bash
 flutter analyze
 flutter test
+
+# Règles Firestore (émulateur, Java 21+ requis)
+cd firestore-tests && npm ci && npm test
 ```
 
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance l'analyse et les tests à chaque push et pull request.
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance l’analyse, les tests Flutter et les tests des règles à chaque push et pull request.

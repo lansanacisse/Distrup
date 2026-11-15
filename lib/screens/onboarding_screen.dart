@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
 import '../constants/cities.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -51,7 +51,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   Future<void> _loadCities() async {
     try {
-      final data = await SupabaseService.getCities();
+      final data = await DataService.getCities();
       setState(() {
         _cities = data.isNotEmpty
             ? data.map((c) => {

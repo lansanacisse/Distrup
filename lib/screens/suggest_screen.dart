@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 
 class SuggestScreen extends StatefulWidget {
   const SuggestScreen({super.key});
@@ -94,7 +94,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
     final description = _normalize(_desc.text);
 
     setState(() => _loading = true);
-    final ok = await SupabaseService.sendSuggestion({
+    final ok = await DataService.sendSuggestion({
       'name': name,
       'address': address.isEmpty ? null : address,
       'city': city,

@@ -1,5 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'router.dart';
 import 'constants/theme.dart';
 import 'services/storage_service.dart';
@@ -10,17 +10,14 @@ void main() async {
 
   await StorageService.init();
 
-  if (!SupabaseConfig.isConfigured) {
+  if (!FirebaseConfig.isConfigured) {
     throw StateError(
-      'Missing SUPABASE_URL or SUPABASE_ANON_KEY. '
-      'Pass them with --dart-define at build time.',
+      'Missing FIREBASE_* values. '
+      'Pass them with --dart-define at build time (see README).',
     );
   }
 
-  await Supabase.initialize(
-    url: SupabaseConfig.url,
-    anonKey: SupabaseConfig.anonKey,
-  );
+  await Firebase.initializeApp(options: FirebaseConfig.options);
 
   runApp(const FoodCampusApp());
 }

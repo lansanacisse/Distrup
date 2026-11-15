@@ -87,3 +87,15 @@ describe('validate()', () => {
     }), []);
   });
 });
+
+describe('fichiers data/*.json', () => {
+  test('tous conformes au schéma', async () => {
+    const { readdirSync } = await import('node:fs');
+    const { loadImportFile } = await import('./scripts/import-file.js');
+    const dir = new URL('./data/', import.meta.url);
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+      const { errors } = loadImportFile(new URL(f, dir));
+      assert.deepEqual(errors, [], f);
+    }
+  });
+});

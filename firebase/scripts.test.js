@@ -23,12 +23,12 @@ test('seed crée les villes puis check-data valide la base', async () => {
 
   const seed = run('seed.js', '--demo');
   assert.equal(seed.code, 0, seed.out);
-  assert.equal((await db.collection('cities').get()).size, 14);
+  assert.equal((await db.collection('cities').get()).size, 15);
   assert.equal((await db.doc('cities/clermont-ferrand').get()).data().name, 'Clermont-Ferrand');
 
   // Idempotent.
   assert.equal(run('seed.js').code, 0);
-  assert.equal((await db.collection('cities').get()).size, 14);
+  assert.equal((await db.collection('cities').get()).size, 15);
 
   const ok = run('check-data.js');
   assert.equal(ok.code, 0, ok.out);
@@ -52,4 +52,43 @@ test('check-data signale une saisie console incorrecte', async () => {
   assert.match(res.out, /« image » doit commencer par https:\/\//);
 
   await db.doc('associations/mauvaise').delete();
+});
+
+test('import : --dry-run valide sans écrire, puis import idempotent', async () => {
+  await db.recursiveDelete(db.collection('associations'));
+
+  const dry = run('import.js', '--file=data/nancy.json', '--dry-run');
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /rien n'a été écrit/);
+  assert.equal((await db.collection('associations').get()).size, 0);
+
+  for (let i = 0; i < 2; i++) {
+    const res = run('import.js', '--file=data/nancy.json');
+    assert.equal(res.code, 0, res.out);
+  }
+  const docs = await db.collection('associations').get();
+  assert.equal(docs.size, 7);
+  assert.equal(docs.docs.filter((d) => d.data().is_verified === true).length, 5);
+  const cop1 = (await db.doc('associations/nancy-cop1').get()).data();
+  assert.equal(cop1.city_slug, 'nancy');
+  assert.equal(cop1._sources, undefined, 'les clés _ ne doivent pas être importées');
+
+  const check = run('check-data.js');
+  assert.equal(check.code, 0, check.out);
+});
+
+test('import : un fichier invalide est refusé sans rien écrire', async () => {
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'fc-')), 'bad.json');
+  writeFileSync(file, JSON.stringify({
+    city: { name: 'Nancy', slug: 'nancy' },
+    associations: { 'nancy-bad': { name: 'X', city_slug: 'nancy', city_name: 'Nancy', is_verified: 'oui' } },
+  }));
+  const before = (await db.collection('associations').get()).size;
+  const res = run('import.js', `--file=${file}`);
+  assert.equal(res.code, 1, res.out);
+  assert.match(res.out, /rien n'a été écrit/);
+  assert.equal((await db.collection('associations').get()).size, before);
 });

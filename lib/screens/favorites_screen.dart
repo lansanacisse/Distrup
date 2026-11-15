@@ -3,8 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 import '../widgets/association_card.dart';
+import '../widgets/error_state.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -17,33 +18,30 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   List<Association> _favorites   = [];
   List<String>      _favoriteIds = [];
   bool              _loading     = true;
-  bool              _initialized = false;
+  String?           _error;
 
   @override
   void initState() {
     super.initState();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Avoid reloading favorites every time the parent rebuilds.
-    if (!_initialized) {
-      _initialized = true;
-      _load();
-    }
+    _load();
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
-    final ids  = StorageService.getFavorites();
-    final data = await SupabaseService.getAssociationsByIds(ids);
-    if (!mounted) return;
-    setState(() { _favoriteIds = ids; _favorites = data; _loading = false; });
+    setState(() { _loading = true; _error = null; });
+    final ids = StorageService.getFavorites();
+    try {
+      final data = await DataService.getAssociationsByIds(ids);
+      if (!mounted) return;
+      setState(() { _favoriteIds = ids; _favorites = data; _loading = false; });
+    } on DataException catch (e) {
+      if (!mounted) return;
+      setState(() { _error = e.message; _loading = false; });
+    }
   }
 
   Future<void> _remove(String id) async {
     await StorageService.removeFavorite(id);
+    if (!mounted) return;
     setState(() {
       _favoriteIds.remove(id);
       _favorites.removeWhere((a) => a.id == id);
@@ -57,7 +55,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator(color: AppColors.terracotta))
-            : _favorites.isEmpty
+            : _error != null
+                ? ErrorState(message: _error!, onRetry: _load)
+                : _favorites.isEmpty
                 ? _buildEmpty()
                 : CustomScrollView(
                     slivers: [

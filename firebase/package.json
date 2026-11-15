@@ -1,0 +1,21 @@
+{
+  "name": "foodcampus-firebase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-foodcampus --config ../firebase.json \"node --test --test-concurrency=1\"",
+    "test:schema": "node --test schema.test.js",
+    "emulator": "firebase emulators:start --only firestore --project demo-foodcampus --config ../firebase.json",
+    "seed": "node scripts/seed.js",
+    "check-data": "node scripts/check-data.js",
+    "deploy:rules": "firebase deploy --only firestore --config ../firebase.json"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@google-cloud/firestore": "^9.4.1",
+    "firebase": "^13.3.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.36.0"
+  },
+  "description": "Schéma, règles, scripts d’administration et tests Firestore de foodCampus"
+}

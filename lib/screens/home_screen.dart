@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/theme.dart';
 import '../models/association.dart';
+import '../models/city.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 import '../widgets/association_card.dart';
+import '../widgets/error_state.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,12 +16,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Map<String, String>? _city;
-  List<Association>    _associations = [];
-  List<String>         _favorites    = [];
-  bool                 _loading      = true;
-  String               _search       = '';
-  String?              _activeFilter;
+  City?             _city;
+  List<Association> _associations = [];
+  List<String>      _favorites    = [];
+  bool              _loading      = true;
+  String?           _error;
+  String            _search       = '';
+  String?           _activeFilter;
 
   final _searchCtrl = TextEditingController();
 
@@ -43,49 +46,55 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _init() async {
     final city = StorageService.getSavedCity();
-    if (city == null && mounted) { context.go('/'); return; }
-    final favs = StorageService.getFavorites();
-    setState(() { _city = city; _favorites = favs; });
+    if (city == null) {
+      // Ville absente ou illisible : retour au choix de la ville.
+      if (mounted) context.go('/');
+      return;
+    }
+    setState(() {
+      _city = city;
+      _favorites = StorageService.getFavorites();
+    });
     await _fetchAssociations();
   }
 
   Future<void> _fetchAssociations() async {
-    if (_city == null) return;
-    setState(() => _loading = true);
+    final city = _city;
+    if (city == null) return;
+    setState(() { _loading = true; _error = null; });
     try {
-      final cities  = await SupabaseService.getCities();
-      final cityRow = cities.firstWhere(
-        (c) => c['slug'] == _city!['slug'],
-        orElse: () => {},
-      );
-      if (cityRow.isEmpty) { setState(() => _loading = false); return; }
-      final assocs = await SupabaseService.getAssociationsByCity(cityRow['id'] as String);
+      final assocs = await DataService.getAssociationsByCity(city.slug);
+      if (!mounted) return;
       setState(() { _associations = assocs; _loading = false; });
-    } catch (_) {
-      setState(() => _loading = false);
+    } on DataException catch (e) {
+      if (!mounted) return;
+      setState(() { _error = e.message; _loading = false; });
     }
   }
 
   Future<void> _toggleFavorite(String id) async {
-    if (_favorites.contains(id)) {
-      await StorageService.removeFavorite(id);
-      setState(() => _favorites.remove(id));
-    } else {
-      await StorageService.addFavorite(id);
-      setState(() => _favorites.add(id));
-    }
+    final wasFavorite = _favorites.contains(id);
+    wasFavorite
+        ? await StorageService.removeFavorite(id)
+        : await StorageService.addFavorite(id);
+    if (!mounted) return;
+    setState(() => _favorites = StorageService.getFavorites());
   }
 
-  List<Association> get _filtered => _associations.where((a) {
-    final matchSearch = _search.isEmpty ||
-        a.name.toLowerCase().contains(_search.toLowerCase()) ||
-        (a.description ?? '').toLowerCase().contains(_search.toLowerCase());
-    final matchFilter = _activeFilter == null || a.frequency == _activeFilter;
-    return matchSearch && matchFilter;
-  }).toList();
+  List<Association> _applyFilters() {
+    final q = _search.toLowerCase();
+    return _associations.where((a) {
+      final matchSearch = q.isEmpty ||
+          a.name.toLowerCase().contains(q) ||
+          (a.description ?? '').toLowerCase().contains(q);
+      final matchFilter = _activeFilter == null || a.frequency == _activeFilter;
+      return matchSearch && matchFilter;
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final filtered = _applyFilters();
     return Scaffold(
       backgroundColor: AppColors.cream,
       body: RefreshIndicator(
@@ -100,18 +109,22 @@ class _HomeScreenState extends State<HomeScreen> {
               const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator(color: AppColors.terracotta)),
               )
-            else if (_filtered.isEmpty)
+            else if (_error != null)
+              SliverFillRemaining(
+                child: ErrorState(message: _error!, onRetry: _fetchAssociations),
+              )
+            else if (filtered.isEmpty)
               SliverFillRemaining(child: _buildEmpty())
             else
               SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (_, i) => AssociationCard(
-                    association:      _filtered[i],
-                    isFavorite:       _favorites.contains(_filtered[i].id),
-                    onTap:            () => context.push('/association/${_filtered[i].id}'),
-                    onToggleFavorite: () => _toggleFavorite(_filtered[i].id),
+                    association:      filtered[i],
+                    isFavorite:       _favorites.contains(filtered[i].id),
+                    onTap:            () => context.push('/association/${filtered[i].id}'),
+                    onToggleFavorite: () => _toggleFavorite(filtered[i].id),
                   ),
-                  childCount: _filtered.length,
+                  childCount: filtered.length,
                 ),
               ),
           ],
@@ -119,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
 
   Widget _buildHeader() {
     return SafeArea(

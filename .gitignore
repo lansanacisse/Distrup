@@ -61,3 +61,15 @@ output.zip
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Firebase
+firebase/node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Config Firebase locale (non secrète mais propre à chaque environnement)
+google-services.json
+**/google-services.json
+firebase.env.json

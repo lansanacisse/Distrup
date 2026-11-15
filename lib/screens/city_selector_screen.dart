@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
-import '../constants/cities.dart';
-import '../services/supabase_service.dart';
+import '../models/city.dart';
+import '../services/data_service.dart';
 
 class CitySelectorScreen extends StatefulWidget {
-  final Map<String, String>? current;
+  final City? current;
   const CitySelectorScreen({super.key, this.current});
 
   @override
@@ -12,7 +12,7 @@ class CitySelectorScreen extends StatefulWidget {
 }
 
 class _CitySelectorScreenState extends State<CitySelectorScreen> {
-  List<Map<String, String>> _cities = [];
+  List<City> _cities = [];
   String                    _search = '';
   final _ctrl = TextEditingController();
 
@@ -29,23 +29,14 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
   }
 
   Future<void> _load() async {
-    try {
-      final data = await SupabaseService.getCities();
-      setState(() {
-        _cities = data.isNotEmpty
-            ? data.map((c) => {
-                'name': c['name'] as String,
-                'slug': c['slug'] as String,
-              }).toList()
-            : List<Map<String, String>>.from(kCities);
-      });
-    } catch (_) {
-      setState(() => _cities = List<Map<String, String>>.from(kCities));
-    }
+    // getCities() renvoie la liste de secours en cas d'erreur.
+    final cities = await DataService.getCities();
+    if (!mounted) return;
+    setState(() => _cities = cities);
   }
 
-  List<Map<String, String>> get _filtered => _cities
-      .where((c) => c['name']!.toLowerCase().contains(_search.toLowerCase()))
+  List<City> get _filtered => _cities
+      .where((c) => c.name.toLowerCase().contains(_search.toLowerCase()))
       .toList();
 
   @override
@@ -103,11 +94,11 @@ class _CitySelectorScreenState extends State<CitySelectorScreen> {
       separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
       itemBuilder: (_, i) {
         final city     = _filtered[i];
-        final selected = widget.current?['slug'] == city['slug'];
+        final selected = widget.current?.slug == city.slug;
         return ListTile(
           tileColor: selected ? AppColors.sage.withValues(alpha: 0.1) : null,
           title: Text(
-            city['name']!,
+            city.name,
             style: AppTextStyles.inter(
               size:   16,
               weight: selected ? FontWeight.w600 : FontWeight.w400,

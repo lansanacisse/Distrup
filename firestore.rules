@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// Règles Firestore de foodCampus.
+// - Les villes et associations vérifiées sont lisibles par tous ; seule la
+//   console Firebase (ou l'Admin SDK) peut les modifier.
+// - Les suggestions sont en création seule, par un utilisateur connecté
+//   (anonymement suffit), au plus une toutes les 2 minutes par utilisateur.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /cities/{slug} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /associations/{id} {
+      // Les requêtes doivent filtrer sur is_verified == true.
+      allow read: if resource.data.is_verified == true;
+      allow write: if false;
+    }
+
+    function rateLimitPath(uid) {
+      return /databases/$(database)/documents/rate_limits/$(uid);
+    }
+
+    function optionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function requiredString(data, field, maxLen) {
+      return data[field] is string
+        && data[field].trim().size() > 0
+        && data[field].size() <= maxLen;
+    }
+
+    match /suggestions/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+             'name', 'city', 'frequency', 'address', 'day', 'time',
+             'description', 'uid', 'status', 'submitted_at'])
+        && request.resource.data.keys().hasAll([
+             'name', 'city', 'frequency', 'uid', 'status', 'submitted_at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submitted_at == request.time
+        && requiredString(request.resource.data, 'name', 200)
+        && requiredString(request.resource.data, 'city', 120)
+        && request.resource.data.frequency in ['weekly', 'monthly']
+        && optionalString(request.resource.data, 'address', 200)
+        && optionalString(request.resource.data, 'day', 60)
+        && optionalString(request.resource.data, 'time', 60)
+        && optionalString(request.resource.data, 'description', 800)
+        // Le compteur doit être mis à jour dans le même lot et désigner CETTE
+        // suggestion : un lot ne peut donc créer qu'une seule suggestion.
+        && getAfter(rateLimitPath(request.auth.uid)).data.last_submitted_at == request.time
+        && getAfter(rateLimitPath(request.auth.uid)).data.last_suggestion_id == id;
+    }
+
+    match /rate_limits/{uid} {
+      function validWrite() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['last_submitted_at', 'last_suggestion_id'])
+          && request.resource.data.last_submitted_at == request.time
+          && request.resource.data.last_suggestion_id is string
+          && request.resource.data.last_suggestion_id.size() <= 64;
+      }
+
+      allow read, delete: if false;
+      allow create: if validWrite();
+      allow update: if validWrite()
+        && request.time > resource.data.last_submitted_at + duration.value(2, 'm');
+    }
+  }
+}

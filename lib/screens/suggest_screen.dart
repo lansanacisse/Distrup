@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
+import '../models/suggestion.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
+import '../services/data_service.dart';
 
 class SuggestScreen extends StatefulWidget {
   const SuggestScreen({super.key});
@@ -11,10 +12,6 @@ class SuggestScreen extends StatefulWidget {
 }
 
 class _SuggestScreenState extends State<SuggestScreen> {
-  static const _minSuggestionInterval = Duration(minutes: 2);
-  static const _maxFieldLength = 200;
-  static const _maxDescriptionLength = 800;
-
   final _name = TextEditingController();
   final _address = TextEditingController();
   final _city = TextEditingController();
@@ -31,34 +28,27 @@ class _SuggestScreenState extends State<SuggestScreen> {
     {'value': 'monthly', 'label': 'Par mois'},
   ];
 
-  bool get _isValid => _isValidName(_name.text) && _isValidCity(_city.text);
+  /// Suggestion normalisée à partir du formulaire. Les limites de champs
+  /// vivent dans [Suggestion] et sont reprises par firestore.rules.
+  Suggestion get _suggestion => Suggestion(
+        name: _name.text,
+        city: _city.text,
+        frequency: _frequency,
+        address: _address.text,
+        day: _day.text,
+        time: _time.text,
+        description: _desc.text,
+      );
 
-  String _normalize(String value) =>
-      value.trim().replaceAll(RegExp(r'\s+'), ' ');
-
-  bool _isValidName(String value) {
-    final normalized = _normalize(value);
-    return normalized.isNotEmpty && normalized.length <= _maxFieldLength;
+  bool get _isValid {
+    final s = _suggestion;
+    return s.hasValidName && s.hasValidCity;
   }
-
-  bool _isValidCity(String value) {
-    final normalized = _normalize(value);
-    return normalized.isNotEmpty && normalized.length <= 120;
-  }
-
-  bool _isValidOptionalField(String value, int maxLength) =>
-      _normalize(value).length <= maxLength;
-
-  bool get _hasValidOptionalFields =>
-      _isValidOptionalField(_address.text, _maxFieldLength) &&
-      _isValidOptionalField(_day.text, 60) &&
-      _isValidOptionalField(_time.text, 60) &&
-      _isValidOptionalField(_desc.text, _maxDescriptionLength);
 
   bool get _isRateLimited {
     final last = StorageService.getLastSuggestionAt();
     if (last == null) return false;
-    return DateTime.now().difference(last) < _minSuggestionInterval;
+    return DateTime.now().difference(last) < Suggestion.minInterval;
   }
 
   @override
@@ -69,53 +59,35 @@ class _SuggestScreenState extends State<SuggestScreen> {
     super.dispose();
   }
 
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
   Future<void> _submit() async {
-    if (!_isValid) return;
-    if (!_hasValidOptionalFields) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Certains champs sont invalides ou trop longs.')),
-      );
+    final suggestion = _suggestion;
+    if (!suggestion.isValid) {
+      _showMessage('Certains champs sont invalides ou trop longs.');
       return;
     }
     if (_isRateLimited) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Veuillez patienter avant une nouvelle suggestion.')),
-      );
+      _showMessage(const RateLimitedException().message);
       return;
     }
 
-    final name = _normalize(_name.text);
-    final city = _normalize(_city.text);
-    final address = _normalize(_address.text);
-    final day = _normalize(_day.text);
-    final time = _normalize(_time.text);
-    final description = _normalize(_desc.text);
-
     setState(() => _loading = true);
-    final ok = await SupabaseService.sendSuggestion({
-      'name': name,
-      'address': address.isEmpty ? null : address,
-      'city': city,
-      'frequency': _frequency,
-      'day': day.isEmpty ? null : day,
-      'time': time.isEmpty ? null : time,
-      'description': description.isEmpty ? null : description,
-    });
-    if (!mounted) return;
-    if (ok) {
+    try {
+      await DataService.sendSuggestion(suggestion);
       await StorageService.setLastSuggestionAt(DateTime.now());
       if (!mounted) return;
       setState(() {
         _submitted = true;
         _loading = false;
       });
-    } else {
+    } on DataException catch (e) {
+      if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Une erreur est survenue. Réessayez.')),
-      );
+      _showMessage(e.message);
     }
   }
 
@@ -151,18 +123,21 @@ class _SuggestScreenState extends State<SuggestScreen> {
               _Field(
                   label: "Nom de l'association *",
                   ctrl: _name,
+                  maxLength: Suggestion.maxName,
                   hint: 'Ex: Les Restos du Cœur',
                   onChanged: () => setState(() {})),
               const SizedBox(height: 14),
               _Field(
                   label: 'Adresse',
                   ctrl: _address,
+                  maxLength: Suggestion.maxAddress,
                   hint: '12 rue de Belleville',
                   onChanged: () => setState(() {})),
               const SizedBox(height: 14),
               _Field(
                   label: 'Ville *',
                   ctrl: _city,
+                  maxLength: Suggestion.maxCity,
                   hint: 'Paris',
                   onChanged: () => setState(() {})),
               const SizedBox(height: 14),
@@ -173,6 +148,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
                     child: _Field(
                         label: 'Jour',
                         ctrl: _day,
+                        maxLength: Suggestion.maxDay,
                         hint: 'Mercredi',
                         onChanged: () => setState(() {}))),
                 const SizedBox(width: 12),
@@ -180,6 +156,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
                     child: _Field(
                         label: 'Horaires',
                         ctrl: _time,
+                        maxLength: Suggestion.maxTime,
                         hint: '14h–17h',
                         onChanged: () => setState(() {}))),
               ]),
@@ -187,6 +164,7 @@ class _SuggestScreenState extends State<SuggestScreen> {
               _Field(
                   label: 'Description',
                   ctrl: _desc,
+                  maxLength: Suggestion.maxDescription,
                   hint: "Décrivez brièvement l'association...",
                   maxLines: 3,
                   onChanged: () => setState(() {})),
@@ -335,12 +313,14 @@ class _Field extends StatelessWidget {
   final TextEditingController ctrl;
   final String? hint;
   final int maxLines;
+  final int maxLength;
   final VoidCallback onChanged;
 
   const _Field({
     required this.label,
     required this.ctrl,
     required this.onChanged,
+    required this.maxLength,
     this.hint,
     this.maxLines = 1,
   });
@@ -356,9 +336,7 @@ class _Field extends StatelessWidget {
         TextField(
           controller: ctrl,
           maxLines: maxLines,
-          maxLength: maxLines > 1
-              ? _SuggestScreenState._maxDescriptionLength
-              : _SuggestScreenState._maxFieldLength,
+          maxLength: maxLength,
           style: AppTextStyles.inter(size: 15),
           onChanged: (_) => onChanged(),
           decoration: InputDecoration(

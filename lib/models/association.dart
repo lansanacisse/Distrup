@@ -1,6 +1,15 @@
+/// Distribution alimentaire affichée dans l'application.
+///
+/// Firestore : `associations/{id}` (schéma complet dans firebase/schema.md).
+/// Les documents sont saisis à la main dans la console : la lecture est
+/// tolérante (un champ du mauvais type est ignoré au lieu de tout casser).
 class Association {
+  static const frequencies = ['weekly', 'monthly'];
+
   final String id;
   final String name;
+  final String? citySlug;
+  final String? cityName;
   final String? description;
   final String? address;
   final String? zipCode;
@@ -11,14 +20,15 @@ class Association {
   final String? time;
   final String? schedule;
   final String? image;
-  final String? website; 
+  final String? website;
   final List<String> products;
   final bool isVerified;
-  final String? cityName;
 
   const Association({
     required this.id,
     required this.name,
+    this.citySlug,
+    this.cityName,
     this.description,
     this.address,
     this.zipCode,
@@ -29,34 +39,48 @@ class Association {
     this.time,
     this.schedule,
     this.image,
-    this.website, 
+    this.website,
     this.products = const [],
     this.isVerified = false,
-    this.cityName,
   });
 
-  factory Association.fromJson(Map<String, dynamic> json) {
+  /// Construit une association depuis un document Firestore, ou renvoie null
+  /// si le document n'a pas de nom exploitable.
+  static Association? tryFromFirestore(String id, Map<String, dynamic> data) {
+    final name = _str(data['name']);
+    if (name == null) return null;
     return Association(
-      id:          json['id'] as String,
-      name:        json['name'] as String,
-      description: json['description'] as String?,
-      address:     json['address'] as String?,
-      zipCode:     json['zip_code'] as String?,
-      latitude:    (json['latitude'] as num?)?.toDouble(),
-      longitude:   (json['longitude'] as num?)?.toDouble(),
-      frequency:   json['frequency'] as String?,
-      dayOfWeek:   json['day_of_week'] as String?,
-      time:        json['time'] as String?,
-      schedule:    json['schedule'] as String?,
-      image:       json['image'] as String?,
-      website:     json['website'] as String?, 
-      products:    (json['products'] as List?)
-          ?.whereType<String>()
-          .toList() ?? [],
-      isVerified:  (json['is_verified'] as bool?) ?? false,
-      cityName:    json['cities']?['name'] as String?,
+      id:          id,
+      name:        name,
+      citySlug:    _str(data['city_slug']),
+      cityName:    _str(data['city_name']),
+      description: _str(data['description']),
+      address:     _str(data['address']),
+      zipCode:     _str(data['zip_code']) ?? _numAsString(data['zip_code']),
+      latitude:    _double(data['latitude']),
+      longitude:   _double(data['longitude']),
+      frequency:   _str(data['frequency']),
+      dayOfWeek:   _str(data['day_of_week']),
+      time:        _str(data['time']),
+      schedule:    _str(data['schedule']),
+      image:       _str(data['image']),
+      website:     _str(data['website']),
+      products:    (data['products'] is List)
+          ? (data['products'] as List).whereType<String>().toList()
+          : const [],
+      isVerified:  data['is_verified'] == true,
     );
   }
+
+  static String? _str(Object? v) {
+    if (v is! String) return null;
+    final t = v.trim();
+    return t.isEmpty ? null : t;
+  }
+
+  static String? _numAsString(Object? v) => v is int ? v.toString() : null;
+
+  static double? _double(Object? v) => v is num ? v.toDouble() : null;
 
   String get freqLabel {
     const labels = {

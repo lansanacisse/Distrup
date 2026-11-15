@@ -13,10 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
+          # Même version que le poste de dev (.metadata) : la dernière stable
+          # exige Gradle 9.3+, non encore migré dans android/.
+          flutter-version: 3.41.4
           channel: stable
           cache: true
 
@@ -28,3 +31,29 @@ jobs:
 
       - name: Tests
         run: flutter test
+
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Règles, schéma et scripts (émulateur)
+        run: npm test

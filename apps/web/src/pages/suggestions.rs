@@ -19,7 +19,7 @@ pub fn Suggest() -> impl IntoView {
         <PageTitle text="Proposer une association" />
         <PageHeader
             title="Proposer une association"
-            text="Chaque proposition est vérifiée par un administrateur avant d'apparaître dans l'annuaire."
+            text="Une structure existante, dont les distributions alimentaires sont gratuites. Chaque proposition est vérifiée par un administrateur avant d'apparaître dans l'annuaire."
         />
         <div class="wrap max-w-3xl">
             {move || match sent.get() {

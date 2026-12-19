@@ -3,9 +3,9 @@ pub mod admin;
 pub mod association_detail;
 pub mod associations;
 pub mod cities;
-pub mod collections;
 pub mod favorites;
 pub mod home;
+pub mod registrations;
 pub mod reports;
 pub mod suggestions;
 

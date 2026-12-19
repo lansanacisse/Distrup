@@ -2,10 +2,13 @@ use crate::{
     components::base_path,
     layouts::{AdminLayout, PublicLayout},
     pages::{
-        NotFound, about, admin, association_detail, associations, cities, collections, favorites,
-        home, reports, suggestions,
+        NotFound, about, admin, association_detail, associations, cities, favorites, home,
+        registrations, reports, suggestions,
     },
-    services::favorites::{BrowserStore, Favorites},
+    services::{
+        favorites::{BrowserStore, Favorites},
+        registrations::Registrations,
+    },
 };
 use leptos::prelude::*;
 use leptos_meta::provide_meta_context;
@@ -18,6 +21,7 @@ use leptos_router::{
 pub fn App() -> impl IntoView {
     provide_meta_context();
     Favorites::provide(BrowserStore);
+    Registrations::provide();
 
     view! {
         <Router base=base_path()>
@@ -41,7 +45,7 @@ pub fn App() -> impl IntoView {
                     />
                     <Route path=path!("villes") view=cities::Cities />
                     <Route path=path!("villes/:slug") view=cities::CityDetail />
-                    <Route path=path!("collectes") view=collections::Collections />
+                    <Route path=path!("inscriptions") view=registrations::RegistrationsPage />
                     <Route path=path!("favoris") view=favorites::FavoritesPage />
                     <Route path=path!("proposer") view=suggestions::Suggest />
                     <Route path=path!("signaler") view=reports::ReportPage />

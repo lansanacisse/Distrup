@@ -2,15 +2,15 @@
 
 L'aide alimentaire étudiante, accessible en un instant.
 
-Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles.
+Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles. Il s'appuie uniquement sur des structures existantes dont les distributions sont gratuites.
 
 **Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Les associations y sont fictives.
 
 ## Fonctionnalités
 
-- Recherche par ville ou code postal, annuaire filtrable, fiches détaillées
-- Distributions habituelles jour par jour
-- Carte et liste des points de collecte pour les dons
+- Annuaire filtrable, recherche par nom ou code postal, fiches détaillées
+- Prochaines distributions de sa ville, dès l'accueil
+- Inscriptions notées dans le navigateur, sans prévenir l'association
 - Favoris sans compte, conservés dans le navigateur
 - Proposition d'association et signalement d'erreur, toujours vérifiés avant publication
 - Administration : fiches, villes, suggestions, signalements, historique

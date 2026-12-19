@@ -1,6 +1,6 @@
 use crate::{
     components::{Icon, Logo, base_path, url},
-    services::{favorites::Favorites, is_demo},
+    services::{favorites::Favorites, is_demo, registrations::Registrations},
 };
 use leptos::{html::Main, prelude::*};
 use leptos_router::{components::Outlet, hooks::use_location};
@@ -9,7 +9,7 @@ use leptos_router::{components::Outlet, hooks::use_location};
 const LINKS: [(&str, &str); 4] = [
     ("/associations", "Annuaire"),
     ("/villes", "Villes"),
-    ("/collectes", "Collectes"),
+    ("/inscriptions", "Mes inscriptions"),
     ("/a-propos", "À propos"),
 ];
 
@@ -17,7 +17,7 @@ const LINKS: [(&str, &str); 4] = [
 const TABS: [(&str, &str, &str); 5] = [
     ("/", "home", "Accueil"),
     ("/associations", "store", "Annuaire"),
-    ("/collectes", "pin", "Collectes"),
+    ("/inscriptions", "calendar", "Inscriptions"),
     ("/favoris", "heart", "Favoris"),
     ("/reglages", "settings", "Réglages"),
 ];
@@ -81,19 +81,19 @@ fn is_at(pathname: Memo<String>, test: impl Fn(&str) -> bool) -> Option<&'static
 }
 
 #[component]
-fn FavoriteCount(class: &'static str) -> impl IntoView {
-    let favorites = Favorites::expect();
+fn Count(#[prop(into)] value: Signal<usize>, class: &'static str) -> impl IntoView {
     view! {
-        <Show when=move || { favorites.count() > 0 }>
+        <Show when=move || { value.get() > 0 }>
             <span class=format!(
                 "min-w-5 rounded-full px-1 text-center text-xs leading-5 {class}",
-            )>{move || favorites.count()}</span>
+            )>{value}</span>
         </Show>
     }
 }
 
 #[component]
 fn Header() -> impl IntoView {
+    let favorites = Favorites::expect();
     let pathname = use_location().pathname;
     view! {
         <header class="border-b border-line bg-white max-md:sticky max-md:top-0 max-md:z-30">
@@ -111,6 +111,7 @@ fn Header() -> impl IntoView {
                                 <a
                                     href=url(path)
                                     aria-current=move || is_at(pathname, |now| now.starts_with(path))
+                                    class=("max-lg:hidden", path == "/a-propos")
                                     class="rounded-full px-3 py-2.5 font-medium whitespace-nowrap hover:bg-mist aria-[current]:underline aria-[current]:decoration-mirabelle aria-[current]:decoration-4 aria-[current]:underline-offset-8 lg:px-4"
                                 >
                                     {label}
@@ -125,7 +126,7 @@ fn Header() -> impl IntoView {
                     >
                         <Icon name="heart" />
                         "Favoris"
-                        <FavoriteCount class="bg-mirabelle" />
+                        <Count value=Signal::derive(move || favorites.count()) class="bg-mirabelle" />
                     </a>
                 </nav>
                 <a href=url("/proposer") class="btn-primary max-md:px-4 max-md:py-2">
@@ -141,6 +142,7 @@ fn Header() -> impl IntoView {
 /// Barre d'onglets du téléphone, comme dans une application.
 #[component]
 fn TabBar() -> impl IntoView {
+    let (favorites, registrations) = (Favorites::expect(), Registrations::expect());
     let pathname = use_location().pathname;
     let current = move |path: &'static str| {
         is_at(pathname, |now| match path {
@@ -165,17 +167,19 @@ fn TabBar() -> impl IntoView {
                                 <a
                                     href=url(path)
                                     aria-current=move || current(path)
-                                    class="relative flex flex-col items-center gap-0.5 rounded-full py-1.5 text-xs font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
-                                    class=("[&_svg]:fill-none!", path == "/reglages")
+                                    class="relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-xs max-[359px]:text-[0.6875rem] max-[359px]:tracking-tight font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
+                                    class=("[&_svg]:fill-none!", matches!(path, "/reglages" | "/inscriptions"))
                                 >
                                     <Icon name=icon class="size-6" />
                                     {label}
-                                    {(path == "/favoris")
-                                        .then(|| {
-                                            view! {
-                                                <FavoriteCount class="absolute top-0.5 left-1/2 ml-2 bg-white text-plum" />
-                                            }
-                                        })}
+                                    <Count
+                                        value=Signal::derive(move || match path {
+                                            "/favoris" => favorites.count(),
+                                            "/inscriptions" => registrations.count(),
+                                            _ => 0,
+                                        })
+                                        class="absolute top-0.5 left-1/2 ml-2 bg-white text-plum"
+                                    />
                                 </a>
                             </li>
                         }
@@ -191,6 +195,9 @@ fn TabBar() -> impl IntoView {
 #[component]
 fn Footer() -> impl IntoView {
     let links = [
+        // Absente du menu sur tablette, faute de place.
+        ("/a-propos", "À propos"),
+        ("/reglages", "Réglages"),
         ("/aide", "Aide"),
         ("/signaler", "Signaler une erreur"),
         ("/confidentialite", "Confidentialité"),
@@ -209,7 +216,7 @@ fn Footer() -> impl IntoView {
                     {links
                         .map(|(path, label)| {
                             view! {
-                                <li>
+                                <li class=("lg:hidden", path == "/a-propos")>
                                     <a
                                         class="inline-flex min-h-11 items-center text-white/80 hover:text-white hover:underline focus-visible:outline-mirabelle"
                                         href=url(path)

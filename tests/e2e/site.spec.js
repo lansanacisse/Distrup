@@ -25,8 +25,8 @@ const pages = [
   ['associations/le-panier-lorrain', 'Le Panier Lorrain'],
   ['villes', 'Villes'],
   ['villes/nancy', 'Aide alimentaire à Nancy'],
-  ['collectes', 'Points de collecte'],
   ['favoris', 'Favoris'],
+  ['inscriptions', 'Mes inscriptions'],
   ['proposer', 'Proposer une association'],
   ['signaler', 'Signaler une erreur'],
   ['a-propos', 'Rendre l\'aide visible'],
@@ -70,7 +70,7 @@ test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour',
   await expect(isMobile ? menu : tabs).toBeHidden();
   const nav = isMobile ? tabs : menu;
   if (isMobile) {
-    await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Annuaire', 'Collectes', 'Favoris', 'Réglages']);
+    await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Annuaire', 'Inscriptions', 'Favoris', 'Réglages']);
     await expect(nav.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
   }
   await nav.getByRole('link', { name: 'Annuaire' }).click();
@@ -90,7 +90,7 @@ test('réglages : pages secondaires sur téléphone, sans doublon', async ({ pag
   test.skip(!isMobile, 'Sur ordinateur, ces pages sont dans le pied de page.');
   await page.goto('');
   await expect(page.getByRole('contentinfo')).toBeHidden();
-  for (const path of ['associations', 'collectes', 'favoris']) {
+  for (const path of ['associations', 'inscriptions', 'favoris']) {
     await expect(page.getByRole('main').locator(`a[href="/Distrup/${path}"]`)).toHaveCount(0);
   }
   const tab = page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: 'Réglages' });
@@ -104,19 +104,68 @@ test('réglages : pages secondaires sur téléphone, sans doublon', async ({ pag
   await expect(page.getByRole('link', { name: 'Administration' })).toBeVisible();
 });
 
-test('recherche par code postal, ville mémorisée, recherche libre', async ({ page }) => {
-  await page.goto('');
-  const search = page.getByLabel('Votre ville ou votre code postal');
-  await search.fill('54000');
-  await expect(page.getByRole('link', { name: /Nancy/ }).first()).toBeVisible();
-  await search.press('Enter');
-  await expect(page).toHaveURL(/villes\/nancy$/);
-  await page.goto('');
-  await expect(page.getByText('Dernière ville consultée : Nancy')).toBeVisible();
+test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ page }) => {
+  for (const path of ['', 'villes', 'reglages']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+  }
+  await page.goto('associations');
+  const search = page.getByRole('searchbox');
   await search.fill('marmite');
-  await search.press('Enter');
   await expect(page).toHaveURL(/associations\?q=marmite$/);
   await expect(page.getByRole('article')).toHaveCount(1);
+  await search.fill('54000');
+  await expect(page).toHaveURL(/associations\?city=nancy$/);
+  await expect(page.getByLabel('Ville')).toHaveValue('nancy');
+  await expect(search).toHaveValue('');
+});
+
+test('la ville se change dans les réglages', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  await page.goto('reglages');
+  const city = page.getByLabel('Ma ville');
+  await expect(city).toHaveValue('nancy');
+  await city.selectOption('Lyon');
+  await expect(page.getByRole('status')).toHaveText('Ville enregistrée.');
+  await page.getByRole('link', { name: 'Distrup, accueil' }).click();
+  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Lyon' })).toBeVisible();
+  // Consulter une autre ville ne change pas le réglage.
+  await page.goto('villes/paris');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Paris');
+  await page.goto('reglages');
+  await expect(city).toHaveValue('lyon');
+});
+
+test('distributions de la ville : date, inscription, annulation, date passée', async ({ page }) => {
+  // Jeudi 17 décembre 2026, pendant la distribution du Panier Lorrain.
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 19, 0));
+  await page.goto('');
+  await expect(page.getByRole('heading', { name: 'Où êtes-vous ?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
+  await expect(rows).toHaveText([
+    /^Ouvert maintenantColis de la semaine/,
+    /^DemainCourses en libre choix/,
+    /^Mardi 22 décembreRepas partagé du mardi/,
+    /^Date à confirmerPanier de saison/,
+  ]);
+  await rows.nth(0).getByRole('button', { name: /^M'inscrire/ }).click();
+  await rows.nth(2).getByRole('button', { name: /^M'inscrire/ }).click();
+  await expect(rows.nth(0).getByRole('button', { name: /^Annuler mon inscription/ })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+
+  await page.goto('inscriptions');
+  const mine = page.getByRole('main').getByRole('listitem');
+  await expect(mine).toHaveText([/^Aujourd'hui.*Colis de la semaine/, /^Mardi 22 décembre.*Repas partagé/]);
+  // Le lendemain, la date passée disparaît.
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 9, 0));
+  await page.reload();
+  await expect(mine).toHaveText([/Repas partagé/]);
+  await mine.getByRole('button', { name: /^Annuler mon inscription/ }).click();
+  await expect(page.getByText('Aucune inscription')).toBeVisible();
 });
 
 test('filtres, partage par adresse, état vide, pagination', async ({ page }) => {
@@ -162,15 +211,11 @@ test('favoris : ajout, persistance, retrait', async ({ page }) => {
   await expect(page.getByText('Pas encore de favori')).toBeVisible();
 });
 
-test('carte et liste des points de collecte', async ({ page }) => {
-  await page.goto('collectes');
-  await expect(page.locator('.map-pin')).toHaveCount(9);
-  await page.getByLabel('Ville').selectOption('Nancy');
-  await expect(page.locator('.map-pin')).toHaveCount(2);
-  await expect(page.getByRole('list', { name: 'Liste des points de collecte' }).getByRole('listitem')).toHaveCount(2);
-  await page.locator('.map-pin').first().click({ force: true });
-  await page.getByRole('link', { name: 'Voir l\'association' }).click();
-  await expect(page).toHaveURL(/associations\//);
+test('la carte de la fiche et l\'absence de collecte', async ({ page }) => {
+  await page.goto('associations/le-panier-lorrain');
+  await expect(page.locator('.map-pin')).toHaveCount(1);
+  await expect(page.getByText(/collecte|où donner/i)).toHaveCount(0);
+  expect((await page.goto('collectes')).status()).toBe(404);
 });
 
 test('proposition : contrôle, confirmation honnête, examen en administration', async ({ page }) => {

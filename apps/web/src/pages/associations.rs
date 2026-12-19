@@ -4,7 +4,7 @@ use crate::{
     services::directory::{associations, categories, cities, query_string},
 };
 use distrup_domain::{DistributionKind, Frequency};
-use distrup_shared::{AssociationQuery, Page};
+use distrup_shared::{AssociationQuery, Page, search_cities};
 use leptos::{leptos_dom::helpers::TimeoutHandle, prelude::*};
 use leptos_router::{
     NavigateOptions,
@@ -41,7 +41,7 @@ pub fn Associations() -> impl IntoView {
         <PageTitle text="Annuaire des associations" />
         <PageHeader
             title="Annuaire"
-            text="Colis, repas chauds, épiceries solidaires : filtrez selon votre ville et vos besoins."
+            text="Colis, repas chauds, épiceries gratuites : filtrez selon votre ville et vos besoins."
         >
             <a class="link mt-3 inline-block md:hidden" href=url("/villes")>
                 "Parcourir par ville"
@@ -82,6 +82,19 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
     };
     let search = move || {
         let value = text.get_untracked().trim().to_owned();
+        // Un code postal complet choisit la ville.
+        if value.len() == 5
+            && let Some(Ok(list)) = all_cities.get_untracked()
+            && value.bytes().all(|b| b.is_ascii_digit())
+            && let Some(city) = search_cities(&list, &value).first()
+        {
+            text.set(String::new());
+            change(&|q| {
+                q.q = None;
+                q.city = Some(city.slug.clone());
+            });
+            return;
+        }
         change(&|q| q.q = Some(value.clone()).filter(|v| !v.is_empty()));
     };
     on_cleanup(cancel);
@@ -120,7 +133,7 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
         <form
             role="search"
             aria-label="Filtrer l'annuaire"
-            class="mb-5 gap-4 md:card md:mb-8 md:grid md:grid-cols-2 md:p-4 xl:grid-cols-[1fr_1fr_1fr_1.2fr_1.2fr]"
+            class="mb-5 gap-4 md:card md:mb-8 md:grid md:grid-cols-2 md:p-4 xl:grid-cols-[1.4fr_1fr_1fr_1.2fr_1.2fr]"
             on:submit=move |ev| {
                 ev.prevent_default();
                 cancel();
@@ -138,7 +151,7 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
                     <input
                         id="nom"
                         type="search"
-                        placeholder="Nom ou mot-clé"
+                        placeholder="Nom ou code postal"
                         class="input pl-10"
                         prop:value=move || text.get()
                         on:input:target=move |ev| {

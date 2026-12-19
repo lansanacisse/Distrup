@@ -220,7 +220,7 @@
     },
     {
       "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
-      "name": "Épicerie solidaire",
+      "name": "Épicerie gratuite",
       "slug": "epicerie-solidaire"
     },
     {
@@ -381,7 +381,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Épicerie où les étudiants choisissent leurs produits à petit prix, environ 10 % du prix habituel.",
+      "description": "Épicerie où les étudiants choisissent leurs produits, gratuitement.",
       "address": "5 avenue de l'Exemple",
       "postal_code": "54000",
       "latitude": 48.7011,
@@ -397,7 +397,7 @@
       "categories": [
         {
           "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
-          "name": "Épicerie solidaire",
+          "name": "Épicerie gratuite",
           "slug": "epicerie-solidaire"
         }
       ],
@@ -547,7 +547,7 @@
           "frequency": "daily",
           "description": null,
           "schedule": "Lundi, mercredi et jeudi, 19h - 21h30",
-          "access_conditions": "Sans condition. Prix libre, gratuit si besoin.",
+          "access_conditions": "Sans condition. Gratuit.",
           "products": [
             "Soupe",
             "Plat chaud",
@@ -583,7 +583,7 @@
         "name": "Paris",
         "slug": "paris"
       },
-      "description": "Épicerie solidaire gérée par des étudiants, avec un coin café pour souffler entre deux cours.",
+      "description": "Épicerie gratuite gérée par des étudiants, avec un coin café pour souffler entre deux cours.",
       "address": "8 boulevard de l'Exemple",
       "postal_code": "75013",
       "latitude": 48.8296,
@@ -599,7 +599,7 @@
       "categories": [
         {
           "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
-          "name": "Épicerie solidaire",
+          "name": "Épicerie gratuite",
           "slug": "epicerie-solidaire"
         },
         {
@@ -861,7 +861,7 @@
         "name": "Lyon",
         "slug": "lyon"
       },
-      "description": "Des courses à prix réduit et des ateliers cuisine pour apprendre à composer avec un petit budget.",
+      "description": "Des courses gratuites et des ateliers cuisine pour apprendre à composer avec un petit budget.",
       "address": "7 quai de l'Exemple",
       "postal_code": "69007",
       "latitude": 45.7478,
@@ -877,7 +877,7 @@
       "categories": [
         {
           "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
-          "name": "Épicerie solidaire",
+          "name": "Épicerie gratuite",
           "slug": "epicerie-solidaire"
         }
       ],
@@ -1086,7 +1086,7 @@
         },
         {
           "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
-          "name": "Épicerie solidaire",
+          "name": "Épicerie gratuite",
           "slug": "epicerie-solidaire"
         }
       ],

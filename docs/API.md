@@ -12,7 +12,7 @@ Préfixe `/api/v1`, JSON uniquement. Les types sont dans [`crates/shared`](../cr
 | GET | `/associations` | fiches publiées, filtrées et paginées |
 | GET | `/associations/{slug}` | une fiche publiée |
 | GET | `/distributions` | distributions des fiches publiées |
-| GET | `/collections` | points de collecte des fiches publiées |
+| GET | `/collections` | points de collecte des fiches publiées ; le site ne l'utilise plus |
 | POST | `/suggestions` | proposer une association |
 | POST | `/reports` | signaler une erreur |
 

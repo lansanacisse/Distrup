@@ -8,6 +8,7 @@ pub mod favorites;
 mod http;
 pub mod local;
 pub mod map;
+pub mod registrations;
 pub mod time;
 
 /// Adresse de l'API, fixée à la compilation par `DISTRUP_API_URL` (par exemple

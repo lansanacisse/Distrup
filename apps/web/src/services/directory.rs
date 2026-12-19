@@ -3,8 +3,8 @@
 use super::{API_URL, Reply, http, local, not_found, time};
 use distrup_domain::{ReportStatus, SuggestionStatus};
 use distrup_shared::{
-    ApiError, Association, AssociationQuery, Category, City, CollectionPointEntry, Fixtures,
-    MAX_PER_PAGE, Page, Report, ReportInput, Suggestion, SuggestionInput,
+    ApiError, Association, AssociationQuery, Category, City, Fixtures, MAX_PER_PAGE, Page, Report,
+    ReportInput, Suggestion, SuggestionInput,
 };
 use gloo_net::http::Method;
 use std::sync::LazyLock;
@@ -74,28 +74,6 @@ pub async fn association(slug: String) -> Reply<Association> {
             .find(|a| a.slug == slug && a.status.is_public())
             .cloned()
             .ok_or_else(not_found),
-    }
-}
-
-pub async fn collection_points() -> Reply<Vec<CollectionPointEntry>> {
-    match API_URL {
-        Some(api) => http::get(api, "/collections").await,
-        None => Ok(DEMO
-            .associations
-            .iter()
-            .filter(|a| a.status.is_public())
-            .flat_map(|a| {
-                a.collection_points
-                    .iter()
-                    .map(move |point| CollectionPointEntry {
-                        point: point.clone(),
-                        association_name: a.name.clone(),
-                        association_slug: a.slug.clone(),
-                        city: a.city.clone(),
-                        is_demo: a.is_demo,
-                    })
-            })
-            .collect()),
     }
 }
 

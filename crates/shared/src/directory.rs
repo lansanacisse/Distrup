@@ -1,6 +1,6 @@
 //! Données de l'annuaire, telles que lues par les clients.
 
-use chrono::{DateTime, NaiveTime, Utc};
+use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use distrup_domain::{AssociationStatus, DistributionKind, Frequency};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -93,6 +93,19 @@ fn time_label(time: NaiveTime) -> String {
     match text.strip_suffix("00") {
         Some(hour) => hour.to_owned(),
         None => text,
+    }
+}
+
+/// Prochaine ouverture d'une distribution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Slot {
+    pub date: NaiveDate,
+    pub hour: OpeningHour,
+}
+
+impl Slot {
+    pub fn is_open(&self, now: NaiveDateTime) -> bool {
+        self.date == now.date() && self.hour.opening_time <= now.time()
     }
 }
 
@@ -199,6 +212,42 @@ impl Association {
             .collect()
     }
 
+    /// Prochain créneau pas encore terminé. `None` si la distribution n'a pas
+    /// lieu chaque semaine : sa date exacte n'est pas connue.
+    pub fn next_slot(&self, distribution: &Distribution, now: NaiveDateTime) -> Option<Slot> {
+        if !matches!(
+            distribution.frequency,
+            Some(Frequency::Daily | Frequency::Weekly)
+        ) {
+            return None;
+        }
+        // Les créneaux appartiennent à l'association. Si elle organise
+        // plusieurs distributions, le texte dit lesquels les concernent.
+        let schedule = distribution
+            .schedule
+            .as_deref()
+            .filter(|text| self.distributions.len() > 1 && !text.contains(" au "))
+            .map(str::to_lowercase);
+        (0..=7).find_map(|days| {
+            let date = now.date().checked_add_days(Days::new(days))?;
+            let weekday = date.weekday().number_from_monday() as i16;
+            self.opening_hours
+                .iter()
+                .filter(|hour| hour.weekday == weekday)
+                .filter(|hour| days > 0 || hour.closing_time > now.time())
+                .filter(|hour| {
+                    schedule
+                        .as_ref()
+                        .is_none_or(|text| text.contains(&hour.weekday_label().to_lowercase()))
+                })
+                .min_by_key(|hour| hour.opening_time)
+                .map(|hour| Slot {
+                    date,
+                    hour: hour.clone(),
+                })
+        })
+    }
+
     /// Résumé des horaires pour les cartes de l'annuaire.
     pub fn schedule_summary(&self) -> Option<String> {
         self.distributions
@@ -214,6 +263,38 @@ impl Association {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn next_slot_skips_what_is_over() {
+        let data = crate::Fixtures::demo();
+        let find = |slug: &str| data.associations.iter().find(|a| a.slug == slug).unwrap();
+        // 2026-12-17 est un jeudi.
+        let at = |day, hour| {
+            NaiveDate::from_ymd_opt(2026, 12, day)
+                .unwrap()
+                .and_hms_opt(hour, 0, 0)
+                .unwrap()
+        };
+        let a = find("le-panier-lorrain");
+        let weekly = &a.distributions[0];
+        let slot = a.next_slot(weekly, at(17, 19)).unwrap();
+        assert_eq!(slot.date, at(17, 0).date());
+        assert!(slot.is_open(at(17, 19)));
+        assert!(!slot.is_open(at(17, 9)));
+        // Terminée : la semaine suivante, et non le samedi de l'autre distribution.
+        let slot = a.next_slot(weekly, at(17, 20)).unwrap();
+        assert_eq!(slot.date, at(24, 0).date());
+        // Un samedi sur deux : date inconnue.
+        assert_eq!(a.next_slot(&a.distributions[1], at(17, 9)), None);
+        // « Du lundi au vendredi » couvre aussi le jeudi.
+        let a = find("table-ouverte-guillotiere");
+        let slot = a.next_slot(&a.distributions[0], at(17, 9)).unwrap();
+        assert_eq!(slot.date, at(17, 0).date());
+        assert_eq!(
+            a.next_slot(&a.distributions[0], at(18, 14)).unwrap().date,
+            at(21, 0).date()
+        );
+    }
 
     #[test]
     fn hour_labels() {

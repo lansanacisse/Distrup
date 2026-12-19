@@ -90,7 +90,7 @@ text_enum! {
     DistributionKind {
         Parcel => "parcel", "Colis alimentaire";
         Meal => "meal", "Repas chaud";
-        Grocery => "grocery", "Épicerie solidaire";
+        Grocery => "grocery", "Épicerie gratuite";
         Produce => "produce", "Fruits et légumes";
     }
 }

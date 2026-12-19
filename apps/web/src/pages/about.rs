@@ -1,7 +1,7 @@
 use super::PageHeader;
 use crate::{
     components::{Icon, PageTitle, url},
-    services::is_demo,
+    services::{directory::cities, is_demo, local},
 };
 use leptos::prelude::*;
 
@@ -35,6 +35,8 @@ pub fn About() -> impl IntoView {
             </Section>
             <Section title="Nos règles">
                 <ul class="list-disc space-y-2 pl-5">
+                    <li>"Nous nous appuyons sur des structures qui existent déjà."</li>
+                    <li>"Leurs distributions alimentaires sont gratuites."</li>
                     <li>"La consultation est publique et gratuite, sans compte ni publicité."</li>
                     <li>"Chaque fiche est vérifiée par une personne avant publication."</li>
                     <li>"Chacun peut proposer une association ou signaler une erreur."</li>
@@ -60,11 +62,15 @@ pub fn Help() -> impl IntoView {
     let questions = [
         (
             "Comment ça marche ?",
-            "Cherchez votre ville, lisez les horaires et les conditions sur la fiche, puis allez-y. Gardez l'adresse dans vos favoris pour la retrouver.",
+            "Choisissez votre ville, lisez les horaires et les conditions, inscrivez-vous, puis allez-y. Gardez l'adresse dans vos favoris pour la retrouver.",
+        ),
+        (
+            "Que fait le bouton « M'inscrire » ?",
+            "Il note la distribution dans Mes inscriptions, sur cet appareil. L'association n'est pas prévenue : si elle demande une réservation, contactez-la aussi.",
         ),
         (
             "À qui s'adresse Distrup ?",
-            "À tous les étudiants, en particulier ceux qui traversent une période difficile. Le site est gratuit et sans inscription.",
+            "À tous les étudiants, en particulier ceux qui traversent une période difficile. Le site est gratuit et sans compte.",
         ),
         (
             "Les informations sont-elles fiables ?",
@@ -113,7 +119,62 @@ pub fn Help() -> impl IntoView {
     }
 }
 
-/// Pages secondaires, réunies pour alléger les autres écrans du téléphone.
+#[component]
+fn CitySetting() -> impl IntoView {
+    let all = LocalResource::new(cities);
+    let saved = RwSignal::new(local::last_city().map(|(slug, _)| slug));
+    let changed = RwSignal::new(false);
+    let pick = move |slug: String| {
+        if let Some(Ok(list)) = all.get_untracked()
+            && let Some(city) = list.iter().find(|city| city.slug == slug)
+        {
+            local::remember_city(&city.slug, &city.name);
+            saved.set(Some(slug));
+            changed.set(true);
+        }
+    };
+    view! {
+        <div class="mb-8 max-w-3xl rounded-3xl bg-mist p-5 md:p-8">
+            <label for="ma-ville" class="block text-2xl font-medium tracking-[-0.04em]">
+                "Ma ville"
+            </label>
+            <p id="ma-ville-aide" class="mt-1 mb-4 text-muted">
+                "L'accueil affiche les distributions de cette ville."
+            </p>
+            <select
+                id="ma-ville"
+                class="input max-w-sm"
+                aria-describedby="ma-ville-aide"
+                on:change:target=move |ev| pick(ev.target().value())
+            >
+                <option value="" disabled=true selected=move || saved.get().is_none()>
+                    "Choisir une ville"
+                </option>
+                {move || {
+                    all.get()
+                        .and_then(Result::ok)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|city| {
+                            let slug = city.slug.clone();
+                            let selected = move || saved.with(|s| s.as_ref() == Some(&slug));
+                            view! {
+                                <option value=city.slug selected=selected>
+                                    {city.name}
+                                </option>
+                            }
+                        })
+                        .collect_view()
+                }}
+            </select>
+            <p role="status" class="mt-3 empty:hidden">
+                {move || changed.get().then_some("Ville enregistrée.")}
+            </p>
+        </div>
+    }
+}
+
+/// Réglage de la ville et pages secondaires, réunies pour alléger les autres écrans du téléphone.
 #[component]
 pub fn Settings() -> impl IntoView {
     let links = [
@@ -140,8 +201,9 @@ pub fn Settings() -> impl IntoView {
     ];
     view! {
         <PageTitle text="Réglages" />
-        <PageHeader title="Réglages" text="Aide, confidentialité et informations sur Distrup." />
+        <PageHeader title="Réglages" text="Votre ville, l'aide et les informations sur Distrup." />
         <div class="wrap">
+            <CitySetting />
             <ul class="max-w-3xl divide-y divide-line border-y border-line">
                 {links
                     .map(|(path, icon, title, text)| {
@@ -176,7 +238,7 @@ pub fn Privacy() -> impl IntoView {
         <div class="wrap space-y-12">
             <Section title="Dans votre navigateur">
                 <p>
-                    "Vos favoris et la dernière ville consultée sont enregistrés sur votre appareil. Ils ne nous sont jamais transmis."
+                    "Vos favoris, vos inscriptions et votre ville sont enregistrés sur votre appareil. Ils ne nous sont jamais transmis."
                 </p>
             </Section>
             <Section title="Propositions et signalements">

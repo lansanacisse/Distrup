@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foodcampus/constants/cities.dart';
-import 'package:foodcampus/models/city.dart';
+import 'package:distrup/constants/cities.dart';
+import 'package:distrup/models/city.dart';
 
 void main() {
   test("fromFirestore utilise l'id du document en secours", () {

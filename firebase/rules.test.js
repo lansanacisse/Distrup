@@ -16,7 +16,7 @@ let env;
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'demo-foodcampus',
+    projectId: 'demo-distrup',
     firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
   });
 });

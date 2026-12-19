@@ -1,4 +1,4 @@
-// Schéma de la base Firestore de foodCampus : source de vérité exécutable.
+// Schéma de la base Firestore de Distrup : source de vérité exécutable.
 //
 // Utilisé par :
 //   - scripts/check-data.js : contrôle les documents saisis dans la console

@@ -33,12 +33,12 @@ class _SupportScreenState extends State<SupportScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Soutenir foodCampus',
+              'Soutenir Distrup',
               style: AppTextStyles.fraunces(size: 30, weight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
             Text(
-              "Votre soutien aide à faire vivre un projet gratuit, indépendant et utile aux étudiants. J'ai créé foodCampus parce que je sais ce que représente la précarité étudiante et le fait de ne pas savoir vers qui se tourner. Les dons servent uniquement au développement, à la maintenance et à l'hébergement de l'application.",
+              "Votre soutien aide à faire vivre un projet gratuit, indépendant et utile aux étudiants. J'ai créé Distrup parce que je sais ce que représente la précarité étudiante et le fait de ne pas savoir vers qui se tourner. Les dons servent uniquement au développement, à la maintenance et à l'hébergement de l'application.",
               style: AppTextStyles.inter(size: 15, color: AppColors.warmGray),
             ),
             const SizedBox(height: 20),

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-const project = '--project=demo-foodcampus';
+const project = '--project=demo-distrup';
 const run = (script, ...args) => {
   try {
     return { code: 0, out: execFileSync('node', [`scripts/${script}`, project, ...args], { encoding: 'utf8' }) };
@@ -14,7 +14,7 @@ const run = (script, ...args) => {
   }
 };
 
-const db = getFirestore(initializeApp({ projectId: 'demo-foodcampus' }, 'scripts-test'));
+const db = getFirestore(initializeApp({ projectId: 'demo-distrup' }, 'scripts-test'));
 
 test('seed crée les villes puis check-data valide la base', async () => {
   for (const c of ['cities', 'associations', 'suggestions']) {

@@ -119,7 +119,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               _SettingsTile(
                 icon:  Icons.code,
                 label: 'Code source',
-                onTap: () => _openExternal('https://github.com/lansanacisse/foodCampus'),
+                onTap: () => _openExternal('https://github.com/tandian7/Distrup'),
               ),
               _SettingsTile(
                 icon:      Icons.favorite_outline,
@@ -131,7 +131,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               const SizedBox(height: 32),
               Center(
                 child: Text(
-                  _version.isNotEmpty ? 'foodCampus v$_version' : 'foodCampus',
+                  _version.isNotEmpty ? 'Distrup v$_version' : 'Distrup',
                   style: AppTextStyles.inter(size: 12, color: AppColors.warmGray),
                 ),
               ),

@@ -42,7 +42,11 @@ pub fn Associations() -> impl IntoView {
         <PageHeader
             title="Annuaire"
             text="Colis, repas chauds, épiceries solidaires : filtrez selon votre ville et vos besoins."
-        />
+        >
+            <a class="link mt-3 inline-block md:hidden" href=url("/villes")>
+                "Parcourir par ville"
+            </a>
+        </PageHeader>
         <div class="wrap">
             <Filters query go />
             {loaded(results, move |page| view! { <Results page query go /> })}

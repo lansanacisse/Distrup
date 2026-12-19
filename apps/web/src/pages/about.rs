@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{PageTitle, url},
+    components::{Icon, PageTitle, url},
     services::is_demo,
 };
 use leptos::prelude::*;
@@ -59,6 +59,10 @@ pub fn About() -> impl IntoView {
 pub fn Help() -> impl IntoView {
     let questions = [
         (
+            "Comment ça marche ?",
+            "Cherchez votre ville, lisez les horaires et les conditions sur la fiche, puis allez-y. Gardez l'adresse dans vos favoris pour la retrouver.",
+        ),
+        (
             "À qui s'adresse Distrup ?",
             "À tous les étudiants, en particulier ceux qui traversent une période difficile. Le site est gratuit et sans inscription.",
         ),
@@ -105,6 +109,58 @@ pub fn Help() -> impl IntoView {
                     })
                     .collect_view()}
             </div>
+        </div>
+    }
+}
+
+/// Pages secondaires, réunies pour alléger les autres écrans du téléphone.
+#[component]
+pub fn Settings() -> impl IntoView {
+    let links = [
+        ("/aide", "help", "Aide", "Les questions fréquentes"),
+        (
+            "/signaler",
+            "flag",
+            "Signaler une erreur",
+            "Horaire, adresse ou fermeture",
+        ),
+        (
+            "/confidentialite",
+            "lock",
+            "Confidentialité",
+            "Ce qui est enregistré, et où",
+        ),
+        (
+            "/a-propos",
+            "info",
+            "À propos",
+            "Le projet et comment le soutenir",
+        ),
+        ("/admin", "key", "Administration", "Réservé à l'équipe"),
+    ];
+    view! {
+        <PageTitle text="Réglages" />
+        <PageHeader title="Réglages" text="Aide, confidentialité et informations sur Distrup." />
+        <div class="wrap">
+            <ul class="max-w-3xl divide-y divide-line border-y border-line">
+                {links
+                    .map(|(path, icon, title, text)| {
+                        view! {
+                            <li>
+                                <a href=url(path) class="group flex items-center gap-4 py-4">
+                                    <span class="grid size-11 shrink-0 place-items-center rounded-full bg-mist group-hover:bg-mirabelle">
+                                        <Icon name=icon />
+                                    </span>
+                                    <span>
+                                        <span class="block text-lg font-medium">{title}</span>
+                                        <span class="text-muted">{text}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    })
+                    .collect_view()}
+            </ul>
         </div>
     }
 }

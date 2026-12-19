@@ -14,11 +14,12 @@ const LINKS: [(&str, &str); 4] = [
 ];
 
 /// Onglets du bas, sur téléphone : adresse, icône, libellé.
-const TABS: [(&str, &str, &str); 4] = [
+const TABS: [(&str, &str, &str); 5] = [
     ("/", "home", "Accueil"),
     ("/associations", "store", "Annuaire"),
     ("/collectes", "pin", "Collectes"),
     ("/favoris", "heart", "Favoris"),
+    ("/reglages", "settings", "Réglages"),
 ];
 
 #[component]
@@ -52,7 +53,7 @@ pub fn PublicLayout() -> impl IntoView {
         </a>
         <div class="flex min-h-dvh flex-col">
             {is_demo().then(|| view! { <DemoBanner /> })} <Header />
-            <main id="contenu" node_ref=main tabindex="-1" class="flex-1 outline-none">
+            <main id="contenu" node_ref=main tabindex="-1" class="flex-1 outline-none max-md:pb-32">
                 <Outlet />
             </main>
             <Footer />
@@ -145,6 +146,9 @@ fn TabBar() -> impl IntoView {
         is_at(pathname, |now| match path {
             "/" => now.trim_end_matches('/').is_empty(),
             "/associations" => now.starts_with(path) || now.starts_with("/villes"),
+            "/reglages" => [path, "/aide", "/signaler", "/confidentialite", "/a-propos"]
+                .iter()
+                .any(|page| now.starts_with(page)),
             _ => now.starts_with(path),
         })
     };
@@ -153,7 +157,7 @@ fn TabBar() -> impl IntoView {
             aria-label="Onglets"
             class="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-            <ul class="grid grid-cols-4 gap-1 p-2">
+            <ul class="grid grid-cols-5 p-2">
                 {TABS
                     .map(|(path, icon, label)| {
                         view! {
@@ -161,7 +165,8 @@ fn TabBar() -> impl IntoView {
                                 <a
                                     href=url(path)
                                     aria-current=move || current(path)
-                                    class="relative flex flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-sm font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
+                                    class="relative flex flex-col items-center gap-0.5 rounded-full py-1.5 text-xs font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
+                                    class=("[&_svg]:fill-none!", path == "/reglages")
                                 >
                                     <Icon name=icon class="size-6" />
                                     {label}
@@ -181,75 +186,42 @@ fn TabBar() -> impl IntoView {
     }
 }
 
+/// Pied de page de l'ordinateur : seulement ce que le menu ne montre pas. Sur
+/// téléphone, ces pages sont dans l'onglet Réglages.
 #[component]
 fn Footer() -> impl IntoView {
-    let columns = [
-        (
-            "Trouver",
-            vec![
-                ("/associations", "Annuaire"),
-                ("/villes", "Toutes les villes"),
-                ("/favoris", "Favoris"),
-            ],
-        ),
-        (
-            "Contribuer",
-            vec![
-                ("/proposer", "Proposer une association"),
-                ("/signaler", "Signaler une erreur"),
-                ("/collectes", "Donner des denrées"),
-            ],
-        ),
-        (
-            "Distrup",
-            vec![
-                ("/a-propos", "À propos"),
-                ("/aide", "Aide"),
-                ("/confidentialite", "Confidentialité"),
-                ("/admin", "Administration"),
-            ],
-        ),
+    let links = [
+        ("/aide", "Aide"),
+        ("/signaler", "Signaler une erreur"),
+        ("/confidentialite", "Confidentialité"),
+        ("/admin", "Administration"),
     ];
     view! {
-            // Sur téléphone, la marge du bas laisse la place aux onglets.
-            <footer class="mt-16 max-md:pb-28 md:mt-24 md:bg-plum md:text-white">
-                <div class="wrap grid gap-10 max-md:gap-0 md:grid-cols-3 md:py-16 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-                    <p class="border-t border-line py-5 md:hidden">
-    "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
-    </p>
-    <div class="max-lg:hidden">
-                        <Logo inverted=true />
-                        <p class="mt-4 max-w-sm text-white/80">
-                            "L'aide alimentaire étudiante, accessible en un instant. Distrup ne remplace pas les associations : il les rend visibles."
-                        </p>
-                    </div>
-                    {columns
-                        .map(|(title, links)| {
+        <footer class="mt-24 bg-plum text-white max-md:hidden">
+            <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 py-12">
+                <div>
+                    <Logo inverted=true />
+                    <p class="mt-4 max-w-sm text-white/80">
+                        "Distrup ne remplace pas les associations : il les rend visibles."
+                    </p>
+                </div>
+                <ul class="flex flex-wrap gap-x-6">
+                    {links
+                        .map(|(path, label)| {
                             view! {
-                                <div class="max-md:border-t max-md:border-line max-md:py-5">
-                                    <h2 class="text-lg">{title}</h2>
-                                    <ul class="mt-1 max-md:flex max-md:flex-wrap max-md:gap-x-5">
-                                        {links
-                                            .into_iter()
-                                            .map(|(path, label)| {
-                                                view! {
-                                                    <li>
-                                                        <a
-                                                            class="inline-flex min-h-11 items-center text-muted hover:underline md:min-h-9 md:text-white/80 md:hover:text-white md:focus-visible:outline-mirabelle"
-                                                            href=url(path)
-                                                        >
-                                                            {label}
-                                                        </a>
-                                                    </li>
-                                                }
-                                            })
-                                            .collect_view()}
-                                    </ul>
-                                </div>
+                                <li>
+                                    <a
+                                        class="inline-flex min-h-11 items-center text-white/80 hover:text-white hover:underline focus-visible:outline-mirabelle"
+                                        href=url(path)
+                                    >
+                                        {label}
+                                    </a>
+                                </li>
                             }
                         })
                         .collect_view()}
-                </div>
-            </footer>
-        }
+                </ul>
+            </div>
+        </footer>
+    }
 }

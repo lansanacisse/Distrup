@@ -31,6 +31,7 @@ const pages = [
   ['signaler', 'Signaler une erreur'],
   ['a-propos', 'Rendre l\'aide visible'],
   ['aide', 'Aide'],
+  ['reglages', 'Réglages'],
   ['confidentialite', 'Confidentialité'],
   ['admin', 'Tableau de bord'],
   ['admin/associations', 'Associations'],
@@ -69,7 +70,7 @@ test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour',
   await expect(isMobile ? menu : tabs).toBeHidden();
   const nav = isMobile ? tabs : menu;
   if (isMobile) {
-    await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Annuaire', 'Collectes', 'Favoris']);
+    await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Annuaire', 'Collectes', 'Favoris', 'Réglages']);
     await expect(nav.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
   }
   await nav.getByRole('link', { name: 'Annuaire' }).click();
@@ -77,12 +78,30 @@ test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour',
   await expect(page).toHaveTitle('Annuaire des associations | Distrup');
   await expect(nav.locator('[aria-current]')).toHaveText('Annuaire');
   if (isMobile) await expect(tabs).toBeInViewport({ ratio: 1 });
-  await page.getByRole('link', { name: 'Toutes les villes' }).click();
+  await (isMobile ? page.getByRole('link', { name: 'Parcourir par ville' }) : menu.getByRole('link', { name: 'Villes' })).click();
   await page.getByRole('main').getByRole('link', { name: /Nancy/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aide alimentaire à Nancy');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Villes');
   expect(await page.evaluate(() => window.garde)).toBe(true);
+});
+
+test('réglages : pages secondaires sur téléphone, sans doublon', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Sur ordinateur, ces pages sont dans le pied de page.');
+  await page.goto('');
+  await expect(page.getByRole('contentinfo')).toBeHidden();
+  for (const path of ['associations', 'collectes', 'favoris']) {
+    await expect(page.getByRole('main').locator(`a[href="/Distrup/${path}"]`)).toHaveCount(0);
+  }
+  const tab = page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: 'Réglages' });
+  for (const name of ['Aide', 'Signaler une erreur', 'Confidentialité', 'À propos']) {
+    await tab.click();
+    await page.getByRole('main').getByRole('link', { name }).click();
+    await expect(page).not.toHaveURL(/reglages/);
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+  }
+  await tab.click();
+  await expect(page.getByRole('link', { name: 'Administration' })).toBeVisible();
 });
 
 test('recherche par code postal, ville mémorisée, recherche libre', async ({ page }) => {

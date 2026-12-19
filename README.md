@@ -2,74 +2,111 @@
 
 L'aide alimentaire étudiante, accessible en un instant.
 
+Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles.
 
-La précarité alimentaire touche aujourd'hui plus d'un étudiant sur cinq en France. Pourtant, les associations qui distribuent de la nourriture gratuitement sont souvent méconnues, dispersées, difficiles à trouver. Distrup est né d'une conviction simple : l'information doit circuler librement, et aucun étudiant ne devrait ignorer qu'une aide existe près de chez lui.
+**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Les associations y sont fictives.
 
-L'application ne se substitue pas aux associations. Elle les rend visibles.
+## Fonctionnalités
 
+- Recherche par ville ou code postal, annuaire filtrable, fiches détaillées
+- Distributions habituelles jour par jour
+- Carte et liste des points de collecte pour les dons
+- Favoris sans compte, conservés dans le navigateur
+- Proposition d'association et signalement d'erreur, toujours vérifiés avant publication
+- Administration : fiches, villes, suggestions, signalements, historique
 
+## Démonstration et version complète
 
-## Ce que fait Distrup
+Le même frontend se compile de deux façons.
 
-- Recenser les distributions alimentaires étudiantes par ville
-- Afficher les horaires, adresses et conditions d'accès
-- Permettre à chacun de sauvegarder ses associations favorites
-- Indiquer les points de collecte pour ceux qui souhaitent donner
-- Offrir un formulaire simple pour signaler une association manquante
+| | Démonstration (par défaut) | Avec l'API |
+|---|---|---|
+| Données | associations **fictives** incluses dans le site | PostgreSQL |
+| Propositions et signalements | restent dans le navigateur | envoyés et modérés |
+| Administration | aperçu sans connexion, effacé au rechargement | compte, rôles, historique |
+| Hébergement | fichiers statiques (GitHub Pages) | Docker sur un serveur |
 
+## Technologies
 
+Rust partout : [Leptos](https://leptos.dev) et WebAssembly, Tailwind CSS et Trunk pour le site ; Axum, SQLx et PostgreSQL pour l'API. Les règles de validation sont écrites une seule fois et partagées. Voir [l'architecture](docs/ARCHITECTURE.md).
 
-## Contribuer
+## Installation
 
-Les suggestions d'associations manquantes peuvent être soumises directement depuis l'application. Pour contribuer au code, ouvrez une issue ou une pull request.
+- [Rust](https://rustup.rs) stable (1.94 ou plus), puis `rustup target add wasm32-unknown-unknown`
+- [Trunk](https://trunkrs.dev) 0.22.2 ; il télécharge lui-même Tailwind et `wasm-opt`
+- Node.js 22 ou plus, pour les pages statiques et les tests de bout en bout
+- Docker, pour PostgreSQL et le déploiement complet
 
+## Développement
 
-## Architecture
-
-- **App** : Flutter (Android), `lib/`
-- **Données** : Cloud Firestore, avec un schéma documenté dans [`firebase/schema.md`](firebase/schema.md)
-- **Sécurité** : [`firestore.rules`](firestore.rules), Firebase Auth anonyme pour les suggestions, App Check (Play Integrity)
-- **Outils** : [`firebase/`](firebase/) contient l’émulateur, les tests des règles, l’initialisation des villes et le contrôle des données
-
-## Configuration
-
-La configuration Firebase est injectée au build par `--dart-define`. Aucun `google-services.json` n’est lu par l’app ni versionné.
-
-1. Téléchargez `google-services.json` depuis la console Firebase (*Paramètres du projet > Vos applications > Android*, package `com.lansanacisse.foodcampus`).
-2. Recopiez ses valeurs dans `firebase.env.json` à la racine, sur le modèle de `firebase.env.example.json`. Ce fichier est ignoré par git.
-   - `FIREBASE_API_KEY` = `client[0].api_key[0].current_key`
-   - `FIREBASE_APP_ID` = `client[0].client_info.mobilesdk_app_id`
-   - `FIREBASE_MESSAGING_SENDER_ID` = `project_info.project_number`
-   - `FIREBASE_PROJECT_ID` = `project_info.project_id`
-3. Lancez l’app :
+### Le site seul
 
 ```bash
-flutter run --dart-define-from-file=firebase.env.json
+cd apps/web
+trunk serve          # http://localhost:8080, en démonstration
 ```
 
-Projet de développement actuel : `devfoodcampus` (projet par défaut dans `.firebaserc`).
+### Avec l'API et PostgreSQL
 
-Sans ces valeurs, l’app affiche un écran « Configuration Firebase manquante ».
+```bash
+cp .env.example .env               # puis définir POSTGRES_PASSWORD
+docker compose up -d db
 
-### Mise en place d’un projet Firebase
+export DATABASE_URL=postgres://distrup:<mot de passe>@127.0.0.1:5432/distrup
+export ALLOWED_ORIGINS=http://localhost:8080 SECURE_COOKIES=false
+cargo run -p distrup-api -- create-admin vous@example.org
+cargo run -p distrup-api -- seed-demo      # facultatif : associations fictives
+cargo run -p distrup-api -- serve          # http://127.0.0.1:3000
 
-1. Créez le projet, puis ajoutez une application Android (`com.lansanacisse.foodcampus`).
-2. Créez la base **Firestore** en mode production. Choisissez la région une fois pour toutes, par exemple `eur3` (Europe).
-3. Dans **Authentication**, activez le fournisseur **Anonyme**.
-4. Déployez les règles et l’index : `cd firebase && npm ci && npm run deploy:rules -- --project=<id>`.
-5. Créez les villes : `npm run seed -- --project=<id>`.
-6. Ajoutez les associations dans la console en suivant [`firebase/schema.md`](firebase/schema.md), puis vérifiez-les avec `npm run check-data -- --project=<id>`.
-7. Configurez **App Check** : fournisseur Play Integrity, avec l’empreinte SHA-256 de la clé de signature. Activez l’application stricte pour Firestore et Authentication une fois l’app publiée.
-   En debug, l’app utilise le fournisseur de débogage : enregistrez le jeton affiché dans les logs dans la console App Check.
+# Dans un autre terminal
+cd apps/web && DISTRUP_API_URL=/api/v1 trunk serve
+```
+
+Les migrations s'appliquent toutes seules à chaque commande de `distrup-api`.
+
+### Tout dans Docker
+
+```bash
+docker compose up -d --build       # http://localhost
+```
 
 ## Tests
 
 ```bash
-flutter analyze
-flutter test
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features
+cargo test --workspace                          # sans base de données
+cargo test --workspace --all-features           # avec DATABASE_URL
 
-# Règles Firestore, cohérence du schéma, scripts (émulateur, Java 21+)
-cd firebase && npm ci && npm test
+# Parcours dans un vrai navigateur, sur le site tel que publié
+(cd apps/web && trunk build --release --public-url /Distrup/)
+node scripts/prerender.mjs
+cd tests/e2e && npm ci && npx playwright install chromium && npm test
 ```
 
-La CI GitHub Actions (`.github/workflows/ci.yml`) lance tout cela à chaque push et pull request.
+Chaque test de base de données crée puis supprime sa propre base temporaire.
+
+## Organisation
+
+```
+apps/web/          site et administration (Leptos)
+crates/domain      vocabulaire métier, validation, texte
+crates/shared      types et formulaires échangés entre le site et l'API
+crates/config      variables d'environnement
+crates/database    migrations et requêtes SQL
+crates/api         serveur Axum
+crates/importer    reprise des données Firestore
+fixtures/          associations fictives
+migrations/        schéma PostgreSQL
+scripts/           préparation et service du site statique
+tests/e2e/         parcours Playwright
+legacy/foodcampus/ ancienne application Flutter et Firebase
+```
+
+## Documentation
+
+[Audit de l'existant](docs/AUDIT_EXISTANT.md) · [Architecture](docs/ARCHITECTURE.md) · [Base de données](docs/DATABASE.md) · [API](docs/API.md) · [Sécurité](docs/SECURITY.md) · [Déploiement](docs/DEPLOYMENT.md) · [GitHub Pages](docs/GITHUB_PAGES.md) · [Migration Firebase](docs/MIGRATION_FIREBASE_POSTGRESQL.md) · [Feuille de route](docs/ROADMAP.md)
+
+## Licence
+
+Aucune licence n'a encore été choisie : le code reste sous droit d'auteur. Les composants tiers inclus (Leaflet, polices Figtree et Bricolage Grotesque) gardent leur licence, placée à côté de leurs fichiers.

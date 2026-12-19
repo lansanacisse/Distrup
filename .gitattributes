@@ -1,0 +1,7 @@
+# Les sommes de contrôle des migrations SQLx dépendent des fins de ligne.
+*.sql  text eol=lf
+*.rs   text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.sh   text eol=lf
+*.mjs  text eol=lf

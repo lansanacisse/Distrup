@@ -1,0 +1,18 @@
+[package]
+name = "distrup-shared"
+description = "Contrat JSON entre l'API et les clients (DTO, validation, filtres)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+distrup-domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+validator.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,44 @@
+[package]
+name = "distrup-api"
+description = "API HTTP de Distrup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+tls = ["distrup-database/tls"]
+# Tests exigeant un serveur PostgreSQL (variable DATABASE_URL).
+postgres-tests = []
+
+[dependencies]
+anyhow.workspace = true
+argon2.workspace = true
+axum.workspace = true
+axum-extra.workspace = true
+chrono = { workspace = true, features = ["clock"] }
+distrup-config.workspace = true
+distrup-database.workspace = true
+distrup-domain.workspace = true
+distrup-shared.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+sqlx.workspace = true
+tower.workspace = true
+
+[[test]]
+name = "http"
+required-features = ["postgres-tests"]
+
+[lints]
+workspace = true

@@ -1,0 +1,30 @@
+# Démonstration sur GitHub Pages
+
+Le workflow [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) construit et publie le site à chaque push sur `main`.
+
+## Publier
+
+Le dépôt est public et Pages est activé avec la source **GitHub Actions** (**Settings > Pages**). Il suffit de fusionner dans `main`, ou de lancer le workflow à la main depuis l'onglet **Actions**. L'adresse est <https://tandian7.github.io/Distrup/>.
+
+Si le dépôt redevient privé, Pages exige une offre GitHub payante et le site reste visible par tous.
+
+## Fonctionnement
+
+- **Chemin public** : `configure-pages` fournit `/<dépôt>` (ou rien avec un domaine personnalisé), Trunk l'écrit dans `<base href>`, l'application le lit. Rien n'est codé en dur.
+- **Adresses directes** : `scripts/prerender.mjs` crée une page par adresse connue. Les autres passent par `404.html`, qui démarre aussi l'application.
+- **Aucun secret, aucun serveur** : les données viennent de `fixtures/demo.json`.
+- **Moteurs de recherche** : les pages portent `noindex`, pour que des associations fictives n'y apparaissent pas.
+
+## Essayer en local
+
+```bash
+(cd apps/web && trunk build --release --public-url /Distrup/)
+node scripts/prerender.mjs
+node scripts/serve-static.mjs --base=/Distrup/     # http://127.0.0.1:4173/Distrup/
+```
+
+## Limites
+
+- Les associations sont fictives et le site l'affiche partout.
+- Propositions et signalements restent dans le navigateur.
+- L'administration est un aperçu, effacé au rechargement.

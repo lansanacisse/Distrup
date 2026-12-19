@@ -109,6 +109,26 @@ impl Slot {
     }
 }
 
+/// Jours fériés en France, hors particularités locales.
+fn is_public_holiday(date: NaiveDate) -> bool {
+    matches!(
+        (date.month(), date.day()),
+        (1, 1) | (5, 1) | (5, 8) | (7, 14) | (8, 15) | (11, 1) | (11, 11) | (12, 25)
+    ) || easter(date.year()).is_some_and(|easter| {
+        // Lundi de Pâques, Ascension, lundi de Pentecôte.
+        matches!((date - easter).num_days(), 1 | 39 | 50)
+    })
+}
+
+/// Dimanche de Pâques (calendrier grégorien, algorithme de Butcher).
+fn easter(year: i32) -> Option<NaiveDate> {
+    let (a, b, c) = (year % 19, year / 100, year % 100);
+    let h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30;
+    let l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7;
+    let n = h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114;
+    NaiveDate::from_ymd_opt(year, (n / 31) as u32, (n % 31 + 1) as u32)
+}
+
 /// Lieu où déposer des dons alimentaires.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CollectionPoint {
@@ -212,7 +232,8 @@ impl Association {
             .collect()
     }
 
-    /// Prochain créneau pas encore terminé. `None` si la distribution n'a pas
+    /// Prochain créneau pas encore terminé, hors jours fériés : beaucoup de
+    /// structures ferment, mieux vaut ne rien annoncer. `None` si la distribution n'a pas
     /// lieu chaque semaine : sa date exacte n'est pas connue.
     pub fn next_slot(&self, distribution: &Distribution, now: NaiveDateTime) -> Option<Slot> {
         if !matches!(
@@ -228,8 +249,11 @@ impl Association {
             .as_deref()
             .filter(|text| self.distributions.len() > 1 && !text.contains(" au "))
             .map(str::to_lowercase);
-        (0..=7).find_map(|days| {
+        (0..=14).find_map(|days| {
             let date = now.date().checked_add_days(Days::new(days))?;
+            if is_public_holiday(date) {
+                return None;
+            }
             let weekday = date.weekday().number_from_monday() as i16;
             self.opening_hours
                 .iter()
@@ -294,6 +318,28 @@ mod tests {
             a.next_slot(&a.distributions[0], at(18, 14)).unwrap().date,
             at(21, 0).date()
         );
+    }
+
+    #[test]
+    fn next_slot_skips_public_holidays() {
+        let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        assert_eq!(easter(2026), Some(day(2026, 4, 5)));
+        assert_eq!(easter(2027), Some(day(2027, 3, 28)));
+        assert!(is_public_holiday(day(2027, 3, 29)));
+        assert!(is_public_holiday(day(2027, 5, 6)));
+        assert!(is_public_holiday(day(2027, 5, 17)));
+        assert!(!is_public_holiday(day(2026, 12, 24)));
+
+        let data = crate::Fixtures::directory();
+        let a = data
+            .associations
+            .iter()
+            .find(|a| a.slug == "convives-repas-du-soir")
+            .unwrap();
+        // Jeudi 24 décembre après le service : ni Noël, ni le week-end.
+        let now = day(2026, 12, 24).and_hms_opt(21, 0, 0).unwrap();
+        let slot = a.next_slot(&a.distributions[0], now).unwrap();
+        assert_eq!(slot.date, day(2026, 12, 28));
     }
 
     #[test]

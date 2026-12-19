@@ -10,7 +10,13 @@ use gloo_net::http::Method;
 use std::sync::LazyLock;
 use uuid::Uuid;
 
-pub(super) static DEMO: LazyLock<Fixtures> = LazyLock::new(Fixtures::demo);
+pub(super) static DIRECTORY: LazyLock<Fixtures> = LazyLock::new(Fixtures::directory);
+
+/// Écarte ce qui a été gardé sur l'appareil pour une fiche disparue. Avec
+/// l'API, seul le serveur le sait.
+pub fn may_exist(id: Uuid) -> bool {
+    API_URL.is_some() || DIRECTORY.associations.iter().any(|a| a.id == id)
+}
 
 pub fn query_string(query: &AssociationQuery) -> String {
     serde_urlencoded::to_string(query).unwrap_or_default()
@@ -19,14 +25,14 @@ pub fn query_string(query: &AssociationQuery) -> String {
 pub async fn cities() -> Reply<Vec<City>> {
     match API_URL {
         Some(api) => http::get(api, "/cities").await,
-        None => Ok(DEMO.cities.clone()),
+        None => Ok(DIRECTORY.cities.clone()),
     }
 }
 
 pub async fn city(slug: String) -> Reply<City> {
     match API_URL {
         Some(api) => http::get(api, &format!("/cities/{slug}")).await,
-        None => DEMO
+        None => DIRECTORY
             .cities
             .iter()
             .find(|city| city.slug == slug)
@@ -38,14 +44,14 @@ pub async fn city(slug: String) -> Reply<City> {
 pub async fn categories() -> Reply<Vec<Category>> {
     match API_URL {
         Some(api) => http::get(api, "/categories").await,
-        None => Ok(DEMO.categories.clone()),
+        None => Ok(DIRECTORY.categories.clone()),
     }
 }
 
 pub async fn associations(query: AssociationQuery) -> Reply<Page<Association>> {
     match API_URL {
         Some(api) => http::get(api, &format!("/associations?{}", query_string(&query))).await,
-        None => Ok(query.apply(&DEMO.associations)),
+        None => Ok(query.apply(&DIRECTORY.associations)),
     }
 }
 
@@ -68,7 +74,7 @@ pub async fn all_associations(mut query: AssociationQuery) -> Reply<Vec<Associat
 pub async fn association(slug: String) -> Reply<Association> {
     match API_URL {
         Some(api) => http::get(api, &format!("/associations/{slug}")).await,
-        None => DEMO
+        None => DIRECTORY
             .associations
             .iter()
             .find(|a| a.slug == slug && a.status.is_public())
@@ -95,7 +101,11 @@ pub async fn suggest(input: SuggestionInput) -> Reply<()> {
         0,
         Suggestion {
             id: Uuid::new_v4(),
-            city_id: DEMO.cities.iter().find(|c| c.slug == city).map(|c| c.id),
+            city_id: DIRECTORY
+                .cities
+                .iter()
+                .find(|c| c.slug == city)
+                .map(|c| c.id),
             name: input.name,
             city_name: input.city,
             address: input.address,

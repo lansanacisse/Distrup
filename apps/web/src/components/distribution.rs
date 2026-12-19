@@ -13,6 +13,7 @@ pub fn RegisterButton(registration: Registration, #[prop(into)] title: String) -
     let registration = StoredValue::new(registration);
     let active = move || registration.with_value(|r| registrations.contains(r));
     view! {
+        <div>
         <button
             type="button"
             class="btn shrink-0 border border-plum bg-plum text-white hover:bg-plum/85 aria-pressed:bg-white aria-pressed:text-plum"
@@ -25,6 +26,10 @@ pub fn RegisterButton(registration: Registration, #[prop(into)] title: String) -
         >
             {move || if active() { "Annuler mon inscription" } else { "M'inscrire" }}
         </button>
+        <p role="status" class="mt-2 max-w-60 text-sm empty:hidden">
+            {move || active().then_some("Noté sur cet appareil. L'association n'est pas prévenue.")}
+        </p>
+        </div>
     }
 }
 
@@ -46,7 +51,8 @@ pub fn DistributionRow(
         Some(date) => time::day_label(date),
         None => "Date à confirmer".to_owned(),
     };
-    let place = format!("{}, {}", association.name, association.city.name);
+    let address = association.full_address();
+    let button = format!("{}, {}", distribution.title, association.name);
     view! {
         <li class="grid items-center gap-x-10 gap-y-3 border-b border-plum/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
             <p class="text-lg font-medium md:text-2xl">{when}</p>
@@ -56,15 +62,16 @@ pub fn DistributionRow(
                         class="underline-offset-4 hover:underline"
                         href=url(&format!("/associations/{}", association.slug))
                     >
-                        {distribution.title.clone()}
+                        {association.name}
                     </a>
                 </h3>
-                <p>{place}</p>
+                <p class="font-medium">{distribution.title}</p>
+                <p>{address}</p>
                 {distribution.schedule.map(|text| view! { <p>{text}</p> })}
                 {distribution.access_conditions.map(|text| view! { <p class="mt-1">{text}</p> })}
             </div>
             <div>
-                <RegisterButton registration title=distribution.title />
+                <RegisterButton registration title=button />
             </div>
         </li>
     }

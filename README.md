@@ -4,7 +4,7 @@ L'aide alimentaire étudiante, accessible en un instant.
 
 Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles. Il s'appuie uniquement sur des structures existantes dont les distributions sont gratuites.
 
-**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Les associations y sont fictives.
+**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Elle présente de vraies structures de Nancy, dont les sources sont dans `fixtures/annuaire.json`.
 
 ## Fonctionnalités
 
@@ -21,7 +21,7 @@ Le même frontend se compile de deux façons.
 
 | | Démonstration (par défaut) | Avec l'API |
 |---|---|---|
-| Données | associations **fictives** incluses dans le site | PostgreSQL |
+| Données | structures réelles incluses dans le site (`fixtures/annuaire.json`) | PostgreSQL |
 | Propositions et signalements | restent dans le navigateur | envoyés et modérés |
 | Administration | aperçu sans connexion, effacé au rechargement | compte, rôles, historique |
 | Hébergement | fichiers statiques (GitHub Pages) | Docker sur un serveur |
@@ -96,7 +96,7 @@ crates/config      variables d'environnement
 crates/database    migrations et requêtes SQL
 crates/api         serveur Axum
 crates/importer    reprise des données Firestore
-fixtures/          associations fictives
+fixtures/          annuaire réel du site, associations fictives de test
 migrations/        schéma PostgreSQL
 scripts/           préparation et service du site statique
 tests/e2e/         parcours Playwright

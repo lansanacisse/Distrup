@@ -6,7 +6,7 @@ use crate::{
 use leptos::prelude::*;
 
 /// Adresse et page de dons reprises de l'application foodCampus.
-const CONTACT: &str = "foodcampus.dev@gmail.com";
+pub const CONTACT: &str = "foodcampus.dev@gmail.com";
 const DONATE: &str = "https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR";
 
 #[component]
@@ -245,7 +245,7 @@ pub fn Privacy() -> impl IntoView {
                 {if is_demo() {
                     view! {
                         <p>
-                            "Cette version de démonstration n'envoie rien : vos saisies restent dans votre navigateur et vous pouvez les effacer."
+                            "Cette version n'envoie rien : vos saisies restent dans votre navigateur et vous pouvez les effacer."
                         </p>
                     }
                 } else {

@@ -5,7 +5,7 @@ flowchart LR
   subgraph Navigateur
     web["apps/web<br/>Leptos, WebAssembly"]
   end
-  web -- démonstration --> fixtures["fixtures/demo.json<br/>inclus dans le .wasm"]
+  web -- démonstration --> fixtures["fixtures/annuaire.json<br/>inclus dans le .wasm"]
   web -- "DISTRUP_API_URL" --> caddy[Caddy]
   caddy --> api["crates/api<br/>Axum"]
   api --> db[("PostgreSQL")]

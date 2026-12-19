@@ -3,7 +3,7 @@
 //! Rien n'est persistant et rien n'apparaît sur le site public. Un
 //! rechargement de la page rétablit l'état initial.
 
-use super::{Reply, directory::DEMO, local, not_found, time};
+use super::{Reply, directory::DIRECTORY, local, not_found, time};
 use distrup_domain::{AssociationStatus, ReportStatus, SuggestionStatus, text::search_key};
 use distrup_shared::{
     ApiError, Association, AssociationInput, AssociationQuery, AuditEntry, City, CityInput,
@@ -18,7 +18,7 @@ struct Store {
 }
 
 thread_local! {
-    static STORE: RefCell<Store> = RefCell::new(Store { data: DEMO.clone(), audit: Vec::new() });
+    static STORE: RefCell<Store> = RefCell::new(Store { data: DIRECTORY.clone(), audit: Vec::new() });
 }
 
 impl Store {

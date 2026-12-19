@@ -1,7 +1,7 @@
 //! Distributions auxquelles la personne s'est inscrite, sans compte. Rien
 //! n'est envoyé : l'association n'est pas prévenue.
 
-use super::{local, time};
+use super::{directory::may_exist, local, time};
 use chrono::NaiveDate;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -22,11 +22,11 @@ pub struct Registration {
 pub struct Registrations(RwSignal<Vec<Registration>>);
 
 impl Registrations {
-    /// Les dates passées ne sont pas reprises.
+    /// Les dates passées et les fiches disparues ne sont pas reprises.
     pub fn provide() {
         let today = time::local_now().date();
         let mut list: Vec<Registration> = local::read(KEY).unwrap_or_default();
-        list.retain(|r| r.date.is_none_or(|date| date >= today));
+        list.retain(|r| may_exist(r.association) && r.date.is_none_or(|date| date >= today));
         provide_context(Self(RwSignal::new(list)));
     }
 

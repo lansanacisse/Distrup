@@ -1,6 +1,6 @@
 //! Associations favorites, sans compte.
 
-use super::local;
+use super::{directory::may_exist, local};
 use leptos::prelude::*;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -18,7 +18,9 @@ const KEY: &str = "distrup.favorites";
 
 impl FavoritesStore for BrowserStore {
     fn load(&self) -> Vec<Uuid> {
-        local::read(KEY).unwrap_or_default()
+        let mut ids: Vec<Uuid> = local::read(KEY).unwrap_or_default();
+        ids.retain(|id| may_exist(*id));
+        ids
     }
 
     fn save(&self, ids: &[Uuid]) {

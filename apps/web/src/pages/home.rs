@@ -1,7 +1,7 @@
 use crate::{
-    components::{AssociationList, Icon, loaded, url},
+    components::{Icon, url},
     services::{
-        directory::{all_associations, associations, cities},
+        directory::{all_associations, cities},
         local, time,
     },
 };
@@ -13,12 +13,6 @@ use leptos_router::hooks::use_navigate;
 
 #[component]
 pub fn Home() -> impl IntoView {
-    let featured = LocalResource::new(|| {
-        associations(AssociationQuery {
-            per_page: Some(3),
-            ..Default::default()
-        })
-    });
     view! {
         <Title text="Distrup, l'aide alimentaire étudiante" />
         <section class="wrap pt-6 pb-8 md:pt-20 md:pb-12">
@@ -38,21 +32,14 @@ pub fn Home() -> impl IntoView {
             <Today />
         </section>
 
-        <section class="py-10 md:py-20">
-            <div class="wrap">
-                <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-                    <h2 class="text-3xl md:text-5xl">"Dans l'annuaire"</h2>
-                    <a class="link" href=url("/associations")>
-                        "Voir toutes les associations"
-                    </a>
-                </div>
-                {loaded(featured, |page| view! { <AssociationList associations=page.items /> })}
-            </div>
-        </section>
+        <p class="wrap pt-6 text-muted md:hidden">
+            "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
+        </p>
 
-        <section class="wrap pb-12 md:pb-20">
-            <h2 class="text-3xl md:text-5xl">"Comment ça marche"</h2>
-            <ol class="mt-8 grid gap-8 md:grid-cols-3">
+        // Sur téléphone, ces étapes sont dans la page Aide.
+        <section class="wrap pt-20 max-md:hidden">
+            <h2 class="text-5xl">"Comment ça marche"</h2>
+            <ol class="mt-8 grid grid-cols-3 gap-8">
                 {[
                     ("Cherchez votre ville", "Par son nom ou votre code postal. Rien à installer, rien à créer."),
                     ("Lisez les conditions", "Horaires, inscription, carte étudiante : tout est indiqué avant de vous déplacer."),
@@ -69,27 +56,6 @@ pub fn Home() -> impl IntoView {
                     })
                     .collect_view()}
             </ol>
-        </section>
-
-        <section class="wrap grid gap-4 md:grid-cols-2">
-            <div class="rounded-3xl bg-plum p-8 text-white">
-                <h2 class="text-2xl">"Il manque une association ?"</h2>
-                <p class="mt-2 mb-6 max-w-md text-white/85">
-                    "Envoyez-nous son nom et un lien pour la vérifier. Nous contrôlons chaque fiche avant de la publier."
-                </p>
-                <a class="btn bg-white text-plum hover:bg-mist" href=url("/proposer")>
-                    "Proposer une association"
-                </a>
-            </div>
-            <div class="rounded-3xl bg-mist p-8">
-                <h2 class="text-2xl">"Vous avez de quoi donner ?"</h2>
-                <p class="mt-2 mb-6 max-w-md text-muted">
-                    "Conserves, pâtes, produits d'hygiène : trouvez où les déposer et à quels horaires."
-                </p>
-                <a class="btn-quiet" href=url("/collectes")>
-                    "Voir les points de collecte"
-                </a>
-            </div>
         </section>
     }
 }
@@ -180,28 +146,17 @@ fn SearchBox() -> impl IntoView {
                 </Show>
             </div>
         </form>
-        <p class="mt-4 text-muted">
-            {match local::last_city() {
-                Some((slug, name)) => {
-                    view! {
+        {local::last_city()
+            .map(|(slug, name)| {
+                view! {
+                    <p class="mt-4 text-muted">
                         "Dernière ville consultée : "
                         <a class="link" href=url(&format!("/villes/{slug}"))>
                             {name}
                         </a>
-                    }
-                        .into_any()
+                    </p>
                 }
-                None => {
-                    view! {
-                        "Ou parcourez "
-                        <a class="link" href=url("/associations")>
-                            "tout l'annuaire"
-                        </a>
-                    }
-                        .into_any()
-                }
-            }}
-        </p>
+            })}
     }
 }
 

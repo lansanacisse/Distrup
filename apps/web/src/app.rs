@@ -47,6 +47,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("signaler") view=reports::ReportPage />
                     <Route path=path!("a-propos") view=about::About />
                     <Route path=path!("aide") view=about::Help />
+                    <Route path=path!("reglages") view=about::Settings />
                     <Route path=path!("confidentialite") view=about::Privacy />
                     <Route path=path!("*any") view=NotFound />
                 </ParentRoute>

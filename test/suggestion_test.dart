@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foodcampus/models/suggestion.dart';
+import 'package:distrup/models/suggestion.dart';
 
 Suggestion make({
   String name = 'Restos du Campus',

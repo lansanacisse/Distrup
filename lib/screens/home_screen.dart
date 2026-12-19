@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
         child: Column(
           children: [
-            Text('foodCampus',
+            Text('Distrup',
                 style: AppTextStyles.inter(size: 32, weight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(

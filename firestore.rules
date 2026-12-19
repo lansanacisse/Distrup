@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles Firestore de foodCampus.
+// Règles Firestore de Distrup.
 // - Les villes et associations vérifiées sont lisibles par tous ; seule la
 //   console Firebase (ou l'Admin SDK) peut les modifier.
 // - Les suggestions sont en création seule, par un utilisateur connecté

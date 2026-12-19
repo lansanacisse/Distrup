@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foodcampus/models/city.dart';
-import 'package:foodcampus/services/storage_service.dart';
+import 'package:distrup/models/city.dart';
+import 'package:distrup/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

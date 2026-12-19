@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foodcampus/models/association.dart';
+import 'package:distrup/models/association.dart';
 
 void main() {
   group('Association.tryFromFirestore', () {

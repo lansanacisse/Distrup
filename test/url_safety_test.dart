@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foodcampus/utils/url_safety.dart';
+import 'package:distrup/utils/url_safety.dart';
 
 void main() {
   group('UrlSafety.isWebUrl', () {

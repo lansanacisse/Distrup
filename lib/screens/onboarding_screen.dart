@@ -99,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
       child: Column(
         children: [
-          Image.asset('assets/foodCampus_logo.png', width: 250, height: 120, fit: BoxFit.contain),
+          Image.asset('assets/distrup_logo.png', width: 250, height: 120, fit: BoxFit.contain),
           const SizedBox(height: 20),
           Text('Bienvenue',
               style: AppTextStyles.inter(size: 28, weight: FontWeight.w800)),

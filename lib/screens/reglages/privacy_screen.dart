@@ -25,12 +25,12 @@ class PrivacyScreen extends StatelessWidget {
           children: [
             const _Section(
               title: 'Notre engagement',
-              body:  "foodCampus a été conçu dans le respect de la vie privée de ses utilisateurs. "
+              body:  "Distrup a été conçu dans le respect de la vie privée de ses utilisateurs. "
                      "Nous ne recueillons, ne stockons et ne vendons aucune donnée personnelle.",
             ),
             const _Section(
               title: 'Données personnelles',
-              body:  "foodCampus ne demande pas la création d'un compte et ne recueille aucune "
+              body:  "Distrup ne demande pas la création d'un compte et ne recueille aucune "
                      "donnée personnelle. Nous ne connaissons ni votre identité, ni votre adresse "
                      "e-mail, ni votre numéro de téléphone, ni votre position.",
             ),

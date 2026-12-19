@@ -30,16 +30,16 @@ void main() async {
         : const AndroidPlayIntegrityProvider(),
   );
 
-  runApp(const FoodCampusApp());
+  runApp(const DistrupApp());
 }
 
-class FoodCampusApp extends StatelessWidget {
-  const FoodCampusApp({super.key});
+class DistrupApp extends StatelessWidget {
+  const DistrupApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'foodCampus',
+      title: 'Distrup',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: createAppRouter(),

@@ -1,0 +1,134 @@
+@import 'tailwindcss' source(none);
+@source '../src/**/*.rs';
+@source '../index.html';
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('public/fonts/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('public/fonts/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Identité Distrup : ces jetons sont la référence pour une future app mobile. */
+@theme {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', ui-sans-serif, sans-serif;
+  --color-*: initial;
+  --color-white: #fff;
+  --color-ink: #1d2a22;
+  --color-muted: #566359;
+  --color-cream: #fbf8f1;
+  --color-sand: #f2ecdf;
+  --color-line: #ded8c9;
+  --color-leaf: #1d5c3f;
+  --color-leaf-dark: #143f2c;
+  --color-leaf-soft: #e1eed8;
+  --color-sprout: #a9cf8f;
+  --color-clay: #ad4a29;
+  --color-clay-soft: #f8e5db;
+  --color-sun-soft: #fbeec7;
+  --color-sun-ink: #6b4b05;
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-leaf;
+  }
+  button:not(:disabled),
+  [role='button'],
+  select {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .btn-primary {
+    @apply btn bg-leaf text-white hover:bg-leaf-dark;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-white text-ink hover:border-leaf hover:text-leaf;
+  }
+  .btn-danger {
+    @apply btn border border-clay/40 bg-white text-clay hover:bg-clay-soft;
+  }
+  .card {
+    @apply rounded-card border border-line bg-white;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-md bg-leaf-soft px-2 py-0.5 text-sm font-medium text-leaf-dark;
+  }
+  .link {
+    @apply font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf;
+  }
+  .input {
+    @apply block min-h-11 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted/80 hover:border-muted/60 focus:border-leaf focus:outline-3 focus:outline-offset-0 focus:outline-leaf/25 aria-invalid:border-clay;
+  }
+  select.input {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566359' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1.25rem;
+  }
+  .prose-text {
+    @apply max-w-2xl space-y-4 text-lg leading-relaxed text-muted;
+  }
+}
+
+/* Carte */
+.map-pin::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-leaf);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  transform: rotate(-45deg);
+}
+.leaflet-container {
+  font-family: inherit !important;
+  font-size: 0.9375rem !important;
+}
+.leaflet-popup-content p {
+  margin: 0.25rem 0 0.5rem !important;
+}
+.leaflet-container .leaflet-popup-content a {
+  color: var(--color-leaf);
+  font-weight: 600;
+}

@@ -1,0 +1,226 @@
+// Parcours du site de démonstration, tel qu'il est publié.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test as base } from '@playwright/test';
+
+// Toute erreur JavaScript, WebAssembly ou CSP fait échouer le test. Les tuiles
+// de carte sont remplacées : les tests ne dépendent pas d'Internet.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !message.text().includes('status of 404')) errors.push(message.text());
+    });
+    await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({
+      contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }));
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+const pages = [
+  ['', 'tout près de votre campus'],
+  ['associations', 'Annuaire'],
+  ['associations/le-panier-lorrain', 'Le Panier Lorrain'],
+  ['villes', 'Villes'],
+  ['villes/nancy', 'Aide alimentaire à Nancy'],
+  ['collectes', 'Points de collecte'],
+  ['favoris', 'Favoris'],
+  ['proposer', 'Proposer une association'],
+  ['signaler', 'Signaler une erreur'],
+  ['a-propos', 'Rendre l\'aide visible'],
+  ['aide', 'Aide'],
+  ['confidentialite', 'Confidentialité'],
+  ['admin', 'Tableau de bord'],
+  ['admin/associations', 'Associations'],
+  ['admin/associations/nouvelle', 'Nouvelle association'],
+  ['admin/villes', 'Villes'],
+  ['admin/suggestions', 'Suggestions'],
+  ['admin/signalements', 'Signalements'],
+  ['admin/historique', 'Historique'],
+];
+
+for (const [path, title] of pages) {
+  test(`/${path} : s'ouvre en direct, sans débordement ni défaut d'accessibilité`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+    await expect(page.getByText('Chargement…')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
+  });
+}
+
+test('une adresse inconnue répond 404 avec une page utile', async ({ page }) => {
+  const response = await page.goto('nulle/part');
+  expect(response.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cette page n\'existe pas');
+  await page.goto('associations/inconnue');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
+});
+
+test('navigation sans rechargement, puis retour', async ({ page, isMobile }) => {
+  await page.goto('');
+  await page.evaluate(() => { window.garde = true; });
+  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Villes' }).click();
+  await expect(page).toHaveURL(/\/Distrup\/villes$/);
+  await expect(page).toHaveTitle('Villes | Distrup');
+  await page.getByRole('main').getByRole('link', { name: /Nancy/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aide alimentaire à Nancy');
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Villes');
+  expect(await page.evaluate(() => window.garde)).toBe(true);
+});
+
+test('recherche par code postal, ville mémorisée, recherche libre', async ({ page }) => {
+  await page.goto('');
+  const search = page.getByLabel('Votre ville ou votre code postal');
+  await search.fill('54000');
+  await expect(page.getByRole('link', { name: /Nancy/ }).first()).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/villes\/nancy$/);
+  await page.goto('');
+  await expect(page.getByText('Dernière ville consultée : Nancy')).toBeVisible();
+  await search.fill('marmite');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/associations\?q=marmite$/);
+  await expect(page.getByRole('article')).toHaveCount(1);
+});
+
+test('filtres, partage par adresse, état vide, pagination', async ({ page }) => {
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('status')).toHaveText('15 associations');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await expect(page.getByText('Page 2 sur 2')).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(6);
+
+  await page.getByLabel('Ville').selectOption('Paris');
+  await expect(page).toHaveURL(/city=paris/);
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(page.getByRole('article').first()).toContainText('Paris');
+  await page.getByLabel('Type d\'aide').selectOption('Repas chaud');
+  await page.reload();
+  await expect(page.getByLabel('Ville')).toHaveValue('paris');
+  await expect(page.getByRole('article')).toHaveCount(1);
+
+  await page.getByLabel('Nom ou mot-clé').fill('zzz');
+  await expect(page.getByText('Aucune association ne correspond')).toBeVisible();
+  await page.getByRole('button', { name: 'Effacer les filtres' }).click();
+  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByLabel('Nom ou mot-clé')).toHaveValue('');
+  await expect(page.getByLabel('Ville')).toHaveValue('');
+});
+
+test('les fiches non publiées restent invisibles', async ({ page }) => {
+  await page.goto('associations/frigo-du-parc');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
+});
+
+test('favoris : ajout, persistance, retrait', async ({ page }) => {
+  await page.goto('favoris');
+  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+  await page.goto('associations/le-panier-lorrain');
+  await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
+  await expect(page.getByRole('button', { name: 'Dans vos favoris' })).toBeVisible();
+  await page.goto('favoris');
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await page.reload();
+  await page.getByRole('button', { name: 'Ajouter Le Panier Lorrain aux favoris', pressed: true }).click();
+  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+});
+
+test('carte et liste des points de collecte', async ({ page }) => {
+  await page.goto('collectes');
+  await expect(page.locator('.map-pin')).toHaveCount(9);
+  await page.getByLabel('Ville').selectOption('Nancy');
+  await expect(page.locator('.map-pin')).toHaveCount(2);
+  await expect(page.getByRole('list', { name: 'Liste des points de collecte' }).getByRole('listitem')).toHaveCount(2);
+  await page.locator('.map-pin').first().click({ force: true });
+  await page.getByRole('link', { name: 'Voir l\'association' }).click();
+  await expect(page).toHaveURL(/associations\//);
+});
+
+test('proposition : contrôle, confirmation honnête, examen en administration', async ({ page }) => {
+  await page.goto('proposer');
+  await expect(page.getByText('personne ne le reçoit')).toBeVisible();
+  await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
+  await expect(page.getByText('Certains champs sont à corriger.')).toBeVisible();
+  await expect(page.getByLabel('Nom de l\'association')).toHaveAttribute('aria-invalid', 'true');
+
+  await page.getByLabel('Nom de l\'association').fill('<b>Repas</b> du test');
+  await page.getByLabel('Ville', { exact: true }).fill('Metz');
+  await page.getByLabel('Lien pour vérifier').fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
+  await expect(page.getByLabel('Lien pour vérifier')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Lien pour vérifier').fill('https://example.org/');
+  await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
+  await expect(page.getByRole('heading', { name: 'Merci pour votre proposition' })).toBeVisible();
+
+  // Jamais publiée d'elle-même.
+  await page.goto('associations?q=repas+du+test');
+  await expect(page.getByText('Aucune association ne correspond')).toBeVisible();
+
+  await page.goto('admin/suggestions');
+  const card = page.getByRole('article').filter({ hasText: '<b>Repas</b> du test' });
+  await card.getByRole('button', { name: 'Valider et créer la fiche' }).click();
+  await expect(card.getByText('Cette ville n\'est pas dans l\'annuaire')).toBeVisible();
+  await card.getByLabel('Ville de la fiche').selectOption('Nancy');
+  await card.getByRole('button', { name: 'Valider et créer la fiche' }).click();
+  await card.getByRole('link', { name: 'Compléter la fiche' }).click();
+  await expect(page.getByLabel('État')).toHaveValue('pending');
+});
+
+test('signalement depuis une fiche', async ({ page }) => {
+  await page.goto('associations/le-panier-lorrain');
+  await page.getByRole('link', { name: 'Signaler une erreur' }).first().click();
+  await expect(page.getByLabel('Association', { exact: true })).toHaveValue('le-panier-lorrain');
+  await page.getByLabel('Précisions').fill('Fermé en août.');
+  await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
+  await expect(page.getByRole('heading', { name: 'Merci pour votre signalement' })).toBeVisible();
+  await page.goto('admin/signalements');
+  const item = page.getByRole('listitem').filter({ hasText: 'Fermé en août.' });
+  await item.getByRole('button', { name: 'Marquer comme traité' }).click();
+  await expect(item.getByText('Traité', { exact: true })).toBeVisible();
+});
+
+test('administration : création, modification, archivage, historique', async ({ page }) => {
+  const menu = (name) => page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name }).click();
+  await page.goto('admin/associations/nouvelle');
+  await expect(page.getByText('Aperçu sans connexion.')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter une distribution' }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Choisissez une ville.')).toBeVisible();
+  await expect(page.getByLabel('Titre')).toHaveAttribute('aria-invalid', 'true');
+
+  await page.getByLabel('Nom', { exact: true }).fill('Aperçu Test');
+  await page.getByLabel('Ville').selectOption('Nancy');
+  await page.getByLabel('Titre').fill('Repas du soir');
+  await page.getByRole('button', { name: 'Ajouter un créneau' }).click();
+  await page.getByLabel('Ouverture', { exact: true }).fill('18:00');
+  await page.getByLabel('Fermeture', { exact: true }).fill('20:00');
+  await page.getByLabel('État').selectOption('Publiée');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+
+  await page.getByRole('link', { name: /Aperçu Test/ }).click();
+  await expect(page.getByLabel('Titre')).toHaveValue('Repas du soir');
+  await expect(page.getByLabel('Fermeture', { exact: true })).toHaveValue('20:00');
+  await page.getByRole('button', { name: 'Archiver' }).click();
+  await page.getByRole('button', { name: 'Confirmer l\'archivage' }).click();
+  await expect(page.getByRole('link', { name: /Aperçu Test/ })).toContainText('Archivée');
+
+  await menu('Villes');
+  await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  await page.getByLabel('Nom', { exact: true }).fill('Metz');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('button', { name: 'Modifier Metz' })).toBeVisible();
+
+  await menu('Historique');
+  await expect(page.getByRole('listitem')).toHaveText([/Création : ville/, /Archivage : association/, /Création : association/]);
+  // Rien ne survit à un rechargement, comme annoncé.
+  await page.reload();
+  await expect(page.getByText('Aucune action enregistrée.')).toBeVisible();
+});

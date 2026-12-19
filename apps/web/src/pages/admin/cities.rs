@@ -1,0 +1,143 @@
+use super::{Heading, run};
+use crate::{
+    components::{Errors, FormError, TextField, loaded, set_errors, text_opt},
+    services::admin,
+};
+use distrup_shared::{City, CityInput, Form};
+use leptos::prelude::*;
+
+#[derive(Clone)]
+enum Editing {
+    Closed,
+    New,
+    Existing(City),
+}
+
+#[component]
+pub fn Cities() -> impl IntoView {
+    let list = LocalResource::new(admin::cities);
+    let editing = RwSignal::new(Editing::Closed);
+    let close = Callback::new(move |()| editing.set(Editing::Closed));
+    let saved = Callback::new(move |()| {
+        close.run(());
+        list.refetch();
+    });
+    view! {
+        <Heading title="Villes">
+            <button type="button" class="btn-primary" on:click=move |_| editing.set(Editing::New)>
+                "Ajouter une ville"
+            </button>
+        </Heading>
+        {move || match editing.get() {
+            Editing::Closed => ().into_any(),
+            Editing::New => view! { <CityForm city=None saved close /> }.into_any(),
+            Editing::Existing(city) => view! { <CityForm city=Some(city) saved close /> }.into_any(),
+        }}
+        {loaded(
+            list,
+            move |cities| {
+                let rows = cities
+                    .into_iter()
+                    .map(|city| view! { <Row city editing /> })
+                    .collect_view();
+                view! { <ul class="divide-y divide-line border-y border-line">{rows}</ul> }
+            },
+        )}
+    }
+}
+
+#[component]
+fn Row(city: City, editing: RwSignal<Editing>) -> impl IntoView {
+    let label = format!("Modifier {}", city.name);
+    let codes = city.postal_codes.join(", ");
+    let name = city.name.clone();
+    view! {
+        <li class="flex items-center justify-between gap-4 px-2 py-2">
+            <span class="min-w-0">
+                <span class="font-semibold">{name}</span>
+                <span class="block truncate text-sm text-muted">{codes}</span>
+            </span>
+            <button
+                type="button"
+                class="link min-h-11"
+                aria-label=label
+                on:click=move |_| {
+                    editing.set(Editing::Existing(city.clone()));
+                    window().scroll_to_with_x_and_y(0.0, 0.0);
+                }
+            >
+                "Modifier"
+            </button>
+        </li>
+    }
+}
+
+#[component]
+fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> impl IntoView {
+    let id = city.as_ref().map(|city| city.id);
+    let title = if id.is_some() {
+        "Modifier la ville"
+    } else {
+        "Nouvelle ville"
+    };
+    let start =
+        |get: fn(&City) -> String| RwSignal::new(city.as_ref().map(get).unwrap_or_default());
+    let name = start(|c| c.name.clone());
+    let slug = start(|c| c.slug.clone());
+    let codes = start(|c| c.postal_codes.join(", "));
+    let region = start(|c| c.region.clone().unwrap_or_default());
+    let errors: Errors = RwSignal::default();
+    let refresh = expect_context();
+    let submit = move |ev: leptos::ev::SubmitEvent| {
+        ev.prevent_default();
+        let input = CityInput {
+            name: name.get_untracked(),
+            slug: slug.get_untracked(),
+            postal_codes: codes
+                .get_untracked()
+                .split([',', ' '])
+                .filter(|code| !code.is_empty())
+                .map(str::to_owned)
+                .collect(),
+            region: text_opt(region),
+        };
+        match input.checked() {
+            Ok(input) => run(errors, refresh, admin::save_city(id, input), move |()| {
+                saved.run(())
+            }),
+            Err(fields) => set_errors(errors, fields),
+        }
+    };
+    view! {
+        <form class="card mb-8 grid gap-5 bg-cream p-5 sm:grid-cols-2" novalidate on:submit=submit>
+            <h2 class="text-xl sm:col-span-2">{title}</h2>
+            <div class="sm:col-span-2">
+                <FormError errors />
+            </div>
+            <TextField name="name" label="Nom" value=name errors required=true />
+            <TextField name="region" label="Région" value=region errors />
+            <TextField
+                name="postal_codes"
+                label="Codes postaux"
+                value=codes
+                errors
+                hint="Séparés par des virgules."
+            />
+            <TextField
+                name="slug"
+                label="Adresse de la page"
+                value=slug
+                errors
+                hint="Laissez vide pour la déduire du nom."
+            />
+            <div class="flex gap-3 sm:col-span-2">
+                <button type="submit" class="btn-primary">
+                    "Enregistrer"
+                </button>
+                <button type="button" class="btn-quiet" on:click=move |_| close.run(())>
+                    "Annuler"
+                </button>
+            </div>
+        </form>
+    }
+}

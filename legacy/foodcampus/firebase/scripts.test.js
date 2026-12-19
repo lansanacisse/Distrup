@@ -92,3 +92,24 @@ test('import : un fichier invalide est refusé sans rien écrire', async () => {
   assert.match(res.out, /rien n'a été écrit/);
   assert.equal((await db.collection('associations').get()).size, before);
 });
+
+test('export : lecture seule, sans identifiant d\'utilisateur', async () => {
+  const { mkdtempSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  await db.doc('suggestions/s1').set({
+    name: 'S', city: 'Nancy', frequency: 'weekly', uid: 'secret', status: 'pending',
+    submitted_at: new Date('2026-11-20T10:00:00Z'),
+  });
+  const file = join(mkdtempSync(join(tmpdir(), 'fc-')), 'export.json');
+  const res = run('export.js', `--out=${file}`);
+  assert.equal(res.code, 0, res.out);
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  assert.equal(Object.keys(data.cities).length, 15);
+  assert.equal(data.suggestions.s1.submitted_at, '2026-11-20T10:00:00.000Z');
+  assert.equal(data.suggestions.s1.uid, undefined);
+  assert.equal(data.rate_limits, undefined);
+  // N'écrase jamais un export existant.
+  assert.equal(run('export.js', `--out=${file}`).code, 1);
+  await db.doc('suggestions/s1').delete();
+});

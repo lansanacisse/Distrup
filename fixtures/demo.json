@@ -1,0 +1,1398 @@
+{
+  "_comment": "Associations, suggestions et signalements FICTIFS (is_demo = true). Adresses, téléphones (plages réservées par l'Arcep à la fiction) et sites example.org inventés ; coordonnées approximatives. Seules les villes et leurs codes postaux sont réels.",
+  "cities": [
+    {
+      "id": "72284121-bde2-494a-a50a-9570982122d6",
+      "name": "Clermont-Ferrand",
+      "slug": "clermont-ferrand",
+      "postal_codes": [
+        "63000",
+        "63100"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "ae859d67-e1e8-4657-a9e9-6aacbbd1dc2c",
+      "name": "Dijon",
+      "slug": "dijon",
+      "postal_codes": [
+        "21000"
+      ],
+      "region": "Bourgogne-Franche-Comté"
+    },
+    {
+      "id": "eb2c3602-1d6e-49a3-ae15-246b0a096122",
+      "name": "Grenoble",
+      "slug": "grenoble",
+      "postal_codes": [
+        "38000",
+        "38100"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "570c4d42-6104-4171-a832-e9ec7944e68e",
+      "name": "Lille",
+      "slug": "lille",
+      "postal_codes": [
+        "59000",
+        "59160",
+        "59260",
+        "59777",
+        "59800"
+      ],
+      "region": "Hauts-de-France"
+    },
+    {
+      "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+      "name": "Lyon",
+      "slug": "lyon",
+      "postal_codes": [
+        "69001",
+        "69002",
+        "69003",
+        "69004",
+        "69005",
+        "69006",
+        "69007",
+        "69008",
+        "69009"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "022993c8-a03a-409e-a563-34b855fec6d2",
+      "name": "Marseille",
+      "slug": "marseille",
+      "postal_codes": [
+        "13001",
+        "13002",
+        "13003",
+        "13004",
+        "13005",
+        "13006",
+        "13007",
+        "13008",
+        "13009",
+        "13010",
+        "13011",
+        "13012",
+        "13013",
+        "13014",
+        "13015",
+        "13016"
+      ],
+      "region": "Provence-Alpes-Côte d'Azur"
+    },
+    {
+      "id": "491d1df8-7181-4af7-a29d-7240cdb2be8f",
+      "name": "Montpellier",
+      "slug": "montpellier",
+      "postal_codes": [
+        "34000",
+        "34070",
+        "34080",
+        "34090"
+      ],
+      "region": "Occitanie"
+    },
+    {
+      "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+      "name": "Nancy",
+      "slug": "nancy",
+      "postal_codes": [
+        "54000",
+        "54100"
+      ],
+      "region": "Grand Est"
+    },
+    {
+      "id": "8222959b-3423-47cf-ae3e-5a04d58967d1",
+      "name": "Nantes",
+      "slug": "nantes",
+      "postal_codes": [
+        "44000",
+        "44100",
+        "44200",
+        "44300"
+      ],
+      "region": "Pays de la Loire"
+    },
+    {
+      "id": "92e50fb2-6b61-4410-abc0-d4e6b5e9eb40",
+      "name": "Nice",
+      "slug": "nice",
+      "postal_codes": [
+        "06000",
+        "06100",
+        "06200",
+        "06300"
+      ],
+      "region": "Provence-Alpes-Côte d'Azur"
+    },
+    {
+      "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+      "name": "Paris",
+      "slug": "paris",
+      "postal_codes": [
+        "75001",
+        "75002",
+        "75003",
+        "75004",
+        "75005",
+        "75006",
+        "75007",
+        "75008",
+        "75009",
+        "75010",
+        "75011",
+        "75012",
+        "75013",
+        "75014",
+        "75015",
+        "75016",
+        "75017",
+        "75018",
+        "75019",
+        "75020",
+        "75116"
+      ],
+      "region": "Île-de-France"
+    },
+    {
+      "id": "b6cc4ec7-954e-4d07-a38d-94e7e97a3470",
+      "name": "Rennes",
+      "slug": "rennes",
+      "postal_codes": [
+        "35000",
+        "35200",
+        "35700"
+      ],
+      "region": "Bretagne"
+    },
+    {
+      "id": "5b5751ca-cb99-4245-a24c-93eb5a1a2f35",
+      "name": "Strasbourg",
+      "slug": "strasbourg",
+      "postal_codes": [
+        "67000",
+        "67100",
+        "67200"
+      ],
+      "region": "Grand Est"
+    },
+    {
+      "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+      "name": "Toulouse",
+      "slug": "toulouse",
+      "postal_codes": [
+        "31000",
+        "31100",
+        "31200",
+        "31300",
+        "31400",
+        "31500"
+      ],
+      "region": "Occitanie"
+    },
+    {
+      "id": "3c13afab-4a79-46ef-abb3-b23155aa687a",
+      "name": "Tours",
+      "slug": "tours",
+      "postal_codes": [
+        "37000",
+        "37100",
+        "37200"
+      ],
+      "region": "Centre-Val de Loire"
+    }
+  ],
+  "categories": [
+    {
+      "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+      "name": "Association étudiante",
+      "slug": "association-etudiante"
+    },
+    {
+      "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+      "name": "Association caritative",
+      "slug": "association-caritative"
+    },
+    {
+      "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+      "name": "Épicerie solidaire",
+      "slug": "epicerie-solidaire"
+    },
+    {
+      "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+      "name": "Cuisine solidaire",
+      "slug": "cuisine-solidaire"
+    }
+  ],
+  "associations": [
+    {
+      "id": "378152b2-d7da-4c3c-a7a1-b6523f1671e3",
+      "name": "Le Panier Lorrain",
+      "slug": "le-panier-lorrain",
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Colis alimentaires préparés chaque semaine par des étudiants bénévoles, avec une large part de produits frais.",
+      "address": "1 rue de l'Exemple",
+      "postal_code": "54000",
+      "latitude": 48.6936,
+      "longitude": 6.1846,
+      "phone": "03 53 01 10 00",
+      "email": "le-panier-lorrain@example.org",
+      "website": "https://example.org/le-panier-lorrain",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "cc9d2746-534a-40a7-a9dd-260c8a2e488a",
+          "title": "Colis de la semaine",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": "Un colis pour une personne, de quoi préparer six à huit repas.",
+          "schedule": "Jeudi, 18h - 20h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Inscription en ligne avant mercredi soir.",
+          "products": [
+            "Pâtes",
+            "Conserves",
+            "Légumes",
+            "Laitages"
+          ]
+        },
+        {
+          "id": "72801fd1-6c38-45b4-a2d5-c2a4a3323886",
+          "title": "Panier de saison",
+          "kind": "produce",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un samedi sur deux, 10h - 12h",
+          "access_conditions": "Ouvert à tous les étudiants, sans inscription.",
+          "products": [
+            "Fruits",
+            "Légumes"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 4,
+          "opening_time": "18:00:00",
+          "closing_time": "20:00:00"
+        },
+        {
+          "weekday": 6,
+          "opening_time": "10:00:00",
+          "closing_time": "12:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "1121c7bd-b584-48ef-a694-76814cdc2ac4",
+          "name": "Bac de collecte du campus",
+          "address": "2 rue de l'Exemple, Nancy",
+          "latitude": 48.6962,
+          "longitude": 6.1689,
+          "schedule": "Lundi au vendredi, 9h - 17h",
+          "description": "Conserves, pâtes, riz et produits d'hygiène non ouverts."
+        }
+      ]
+    },
+    {
+      "id": "4f544f2f-0980-465b-aefc-d72ae6753f6a",
+      "name": "La Marmite Étudiante",
+      "slug": "la-marmite-etudiante",
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Des repas chauds cuisinés sur place avec des invendus, à partager autour de grandes tables.",
+      "address": "3 place de l'Exemple",
+      "postal_code": "54000",
+      "latitude": 48.6889,
+      "longitude": 6.1785,
+      "phone": "03 53 01 10 37",
+      "email": "la-marmite-etudiante@example.org",
+      "website": "https://example.org/la-marmite-etudiante",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        },
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "7f37db94-e83d-4b8f-ac97-315ee32d0068",
+          "title": "Repas partagé du mardi",
+          "kind": "meal",
+          "frequency": "weekly",
+          "description": "Une option végétarienne est toujours proposée.",
+          "schedule": "Mardi, 19h - 21h",
+          "access_conditions": "Sans condition et sans inscription, dans la limite de 80 repas.",
+          "products": [
+            "Plat chaud",
+            "Dessert",
+            "Boisson"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 2,
+          "opening_time": "19:00:00",
+          "closing_time": "21:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "ddd2f461-fdc9-494f-ab6e-dc02a7933cf3",
+      "name": "Épicerie du Campus Nord",
+      "slug": "epicerie-du-campus-nord",
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Épicerie où les étudiants choisissent leurs produits à petit prix, environ 10 % du prix habituel.",
+      "address": "5 avenue de l'Exemple",
+      "postal_code": "54000",
+      "latitude": 48.7011,
+      "longitude": 6.1668,
+      "phone": "03 53 01 10 74",
+      "email": "epicerie-du-campus-nord@example.org",
+      "website": "https://example.org/epicerie-du-campus-nord",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+          "name": "Épicerie solidaire",
+          "slug": "epicerie-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "9a971672-17ad-4389-adbb-887b60c8b2cd",
+          "title": "Courses en libre choix",
+          "kind": "grocery",
+          "frequency": "daily",
+          "description": null,
+          "schedule": "Lundi, mercredi et vendredi, 16h - 19h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Un premier rendez-vous permet d'ouvrir votre carte d'accès.",
+          "products": [
+            "Épicerie sèche",
+            "Frais",
+            "Hygiène"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "16:00:00",
+          "closing_time": "19:00:00"
+        },
+        {
+          "weekday": 3,
+          "opening_time": "16:00:00",
+          "closing_time": "19:00:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "16:00:00",
+          "closing_time": "19:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "827e1170-38b6-4989-a2e9-7c2083d1a1f2",
+          "name": "Dépôt de l'épicerie",
+          "address": "5 avenue de l'Exemple, Nancy",
+          "latitude": 48.7011,
+          "longitude": 6.1668,
+          "schedule": "Pendant les heures d'ouverture",
+          "description": "Produits secs et d'hygiène."
+        }
+      ]
+    },
+    {
+      "id": "0763f5f2-b7f5-411b-a900-5cd332f957d9",
+      "name": "Les Cabas Solidaires",
+      "slug": "les-cabas-solidaires",
+      "city": {
+        "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+        "name": "Paris",
+        "slug": "paris"
+      },
+      "description": "Distribution de colis alimentaires et de produits d'hygiène dans l'est parisien.",
+      "address": "10 rue de l'Exemple",
+      "postal_code": "75020",
+      "latitude": 48.8646,
+      "longitude": 2.3984,
+      "phone": "01 99 00 11 11",
+      "email": "les-cabas-solidaires@example.org",
+      "website": "https://example.org/les-cabas-solidaires",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "15c42e09-d25b-4736-af8e-fb0308949694",
+          "title": "Colis du vendredi",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Vendredi, 17h30 - 20h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Réservation d'un créneau en ligne.",
+          "products": [
+            "Épicerie sèche",
+            "Fruits",
+            "Hygiène"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 5,
+          "opening_time": "17:30:00",
+          "closing_time": "20:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "509ef7d5-40f9-4150-ad9a-708330451c37",
+          "name": "Collecte Est",
+          "address": "12 rue de l'Exemple, Paris",
+          "latitude": 48.861,
+          "longitude": 2.392,
+          "schedule": "Samedi, 10h - 18h",
+          "description": "Denrées non périssables et protections périodiques."
+        }
+      ]
+    },
+    {
+      "id": "a62aa0d4-b1b8-4875-aa94-1d1a0baa777f",
+      "name": "La Cantine des Cités",
+      "slug": "la-cantine-des-cites",
+      "city": {
+        "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+        "name": "Paris",
+        "slug": "paris"
+      },
+      "description": "Une cuisine ouverte trois soirs par semaine, tenue par des bénévoles de tous âges.",
+      "address": "4 quai de l'Exemple",
+      "postal_code": "75014",
+      "latitude": 48.8215,
+      "longitude": 2.338,
+      "phone": "01 99 00 11 48",
+      "email": "la-cantine-des-cites@example.org",
+      "website": "https://example.org/la-cantine-des-cites",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "a7919440-608f-4f64-af41-91ed5b62df32",
+          "title": "Dîners solidaires",
+          "kind": "meal",
+          "frequency": "daily",
+          "description": null,
+          "schedule": "Lundi, mercredi et jeudi, 19h - 21h30",
+          "access_conditions": "Sans condition. Prix libre, gratuit si besoin.",
+          "products": [
+            "Soupe",
+            "Plat chaud",
+            "Pain"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "19:00:00",
+          "closing_time": "21:30:00"
+        },
+        {
+          "weekday": 3,
+          "opening_time": "19:00:00",
+          "closing_time": "21:30:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "19:00:00",
+          "closing_time": "21:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "1b8caa9b-06cf-4466-a8df-7a6e257094bb",
+      "name": "Épicerie Pas à Pas",
+      "slug": "epicerie-pas-a-pas",
+      "city": {
+        "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+        "name": "Paris",
+        "slug": "paris"
+      },
+      "description": "Épicerie solidaire gérée par des étudiants, avec un coin café pour souffler entre deux cours.",
+      "address": "8 boulevard de l'Exemple",
+      "postal_code": "75013",
+      "latitude": 48.8296,
+      "longitude": 2.3698,
+      "phone": "01 99 00 11 85",
+      "email": "epicerie-pas-a-pas@example.org",
+      "website": "https://example.org/epicerie-pas-a-pas",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+          "name": "Épicerie solidaire",
+          "slug": "epicerie-solidaire"
+        },
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "173b8e4a-de90-4d56-a918-6da6170d3ce6",
+          "title": "Épicerie du mercredi",
+          "kind": "grocery",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mercredi, 12h - 18h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Accès selon le reste à vivre, évalué avec un bénévole.",
+          "products": [
+            "Épicerie sèche",
+            "Surgelés",
+            "Hygiène"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 3,
+          "opening_time": "12:00:00",
+          "closing_time": "18:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "376dbf15-b9f7-43ba-a23e-ebf8a3fb7c91",
+          "name": "Point don Sud",
+          "address": "8 boulevard de l'Exemple, Paris",
+          "latitude": 48.8296,
+          "longitude": 2.3698,
+          "schedule": "Mercredi, 12h - 18h",
+          "description": "Tous produits non périssables."
+        }
+      ]
+    },
+    {
+      "id": "4935bcba-8355-4a7d-af19-45a8a3ae749c",
+      "name": "Glanage & Compagnie",
+      "slug": "glanage-compagnie",
+      "city": {
+        "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+        "name": "Paris",
+        "slug": "paris"
+      },
+      "description": "Récupération d'invendus de marché, triés puis redistribués le jour même.",
+      "address": "2 place de l'Exemple",
+      "postal_code": "75011",
+      "latitude": 48.8533,
+      "longitude": 2.379,
+      "phone": "01 99 00 12 22",
+      "email": "glanage-compagnie@example.org",
+      "website": "https://example.org/glanage-compagnie",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "be84c700-de26-4d98-a156-b999ee4fc2aa",
+          "title": "Paniers d'après-marché",
+          "kind": "produce",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Dimanche, 14h - 15h30",
+          "access_conditions": "Ouvert à tous. Pensez à apporter un sac.",
+          "products": [
+            "Fruits",
+            "Légumes",
+            "Pain"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 7,
+          "opening_time": "14:00:00",
+          "closing_time": "15:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "07d86cfb-dda9-4308-a228-191b170b9aca",
+      "name": "Le Colis des Pentes",
+      "slug": "le-colis-des-pentes",
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": "Une équipe étudiante qui prépare des colis complets et des recettes simples pour les cuisiner.",
+      "address": "6 montée de l'Exemple",
+      "postal_code": "69001",
+      "latitude": 45.7701,
+      "longitude": 4.83,
+      "phone": "04 65 71 12 59",
+      "email": "le-colis-des-pentes@example.org",
+      "website": "https://example.org/le-colis-des-pentes",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "bb7cd2ba-afbc-4906-aa3e-b860afaea367",
+          "title": "Grand colis",
+          "kind": "parcel",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un mercredi sur deux, 18h - 20h30",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Inscription en ligne, 120 places.",
+          "products": [
+            "Riz",
+            "Légumineuses",
+            "Légumes",
+            "Œufs"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 3,
+          "opening_time": "18:00:00",
+          "closing_time": "20:30:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "100af8d6-9e79-4210-a202-078b0fa2ec70",
+          "name": "Collecte des Pentes",
+          "address": "6 montée de l'Exemple, Lyon",
+          "latitude": 45.7701,
+          "longitude": 4.83,
+          "schedule": "Mardi, 17h - 19h",
+          "description": "Conserves, huile, café et thé."
+        }
+      ]
+    },
+    {
+      "id": "b1b772dc-a224-4589-a3fb-956da114d57f",
+      "name": "Table Ouverte Guillotière",
+      "slug": "table-ouverte-guillotiere",
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": "Petits-déjeuners et déjeuners chauds servis toute l'année, vacances comprises.",
+      "address": "9 rue de l'Exemple",
+      "postal_code": "69007",
+      "latitude": 45.754,
+      "longitude": 4.8427,
+      "phone": "04 65 71 12 96",
+      "email": "table-ouverte-guillotiere@example.org",
+      "website": "https://example.org/table-ouverte-guillotiere",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        },
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "8619aed2-fd3c-4da6-a713-5645aacb97e4",
+          "title": "Déjeuners chauds",
+          "kind": "meal",
+          "frequency": "daily",
+          "description": null,
+          "schedule": "Du lundi au vendredi, 11h45 - 13h30",
+          "access_conditions": "Sans condition et sans inscription.",
+          "products": [
+            "Plat chaud",
+            "Fruit"
+          ]
+        },
+        {
+          "id": "bece84b4-7c3d-4722-a33e-6095ac3036f1",
+          "title": "Colis de fin de mois",
+          "kind": "parcel",
+          "frequency": "monthly",
+          "description": null,
+          "schedule": "Dernier samedi du mois, 10h - 12h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité.",
+          "products": [
+            "Épicerie sèche"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "11:45:00",
+          "closing_time": "13:30:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "11:45:00",
+          "closing_time": "13:30:00"
+        },
+        {
+          "weekday": 3,
+          "opening_time": "11:45:00",
+          "closing_time": "13:30:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "11:45:00",
+          "closing_time": "13:30:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "11:45:00",
+          "closing_time": "13:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "97068233-dcef-447c-abf1-be94aa979ba5",
+      "name": "Épicerie des Quais",
+      "slug": "epicerie-des-quais",
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": "Des courses à prix réduit et des ateliers cuisine pour apprendre à composer avec un petit budget.",
+      "address": "7 quai de l'Exemple",
+      "postal_code": "69007",
+      "latitude": 45.7478,
+      "longitude": 4.836,
+      "phone": "04 65 71 13 33",
+      "email": "epicerie-des-quais@example.org",
+      "website": "https://example.org/epicerie-des-quais",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+          "name": "Épicerie solidaire",
+          "slug": "epicerie-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "5a72b7d0-b720-45a1-a537-b7b135d1e542",
+          "title": "Épicerie",
+          "kind": "grocery",
+          "frequency": "daily",
+          "description": null,
+          "schedule": "Mardi et jeudi, 15h - 19h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Adhésion gratuite sur place.",
+          "products": [
+            "Épicerie sèche",
+            "Laitages",
+            "Hygiène"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 2,
+          "opening_time": "15:00:00",
+          "closing_time": "19:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "15:00:00",
+          "closing_time": "19:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "3409ae98-193c-417d-af4a-4cdcf107f33a",
+          "name": "Dépôt des Quais",
+          "address": "7 quai de l'Exemple, Lyon",
+          "latitude": 45.7478,
+          "longitude": 4.836,
+          "schedule": "Mardi et jeudi, 15h - 19h",
+          "description": "Produits secs et petits équipements de cuisine."
+        }
+      ]
+    },
+    {
+      "id": "2697af8e-999f-4503-a09c-923cd3220ee1",
+      "name": "Ch'ti Panier",
+      "slug": "ch-ti-panier",
+      "city": {
+        "id": "570c4d42-6104-4171-a832-e9ec7944e68e",
+        "name": "Lille",
+        "slug": "lille"
+      },
+      "description": "Des paniers de légumes locaux et de produits de base, distribués près de la cité scientifique.",
+      "address": "11 rue de l'Exemple",
+      "postal_code": "59000",
+      "latitude": 50.6292,
+      "longitude": 3.0573,
+      "phone": "03 53 01 13 70",
+      "email": "ch-ti-panier@example.org",
+      "website": "https://example.org/ch-ti-panier",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "9c9e76c4-f8d6-438e-af41-bf11cc2d521c",
+          "title": "Panier du lundi",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi, 17h - 19h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Inscription en ligne le week-end précédent.",
+          "products": [
+            "Pommes de terre",
+            "Légumes",
+            "Pâtes"
+          ]
+        },
+        {
+          "id": "d5f70e85-0a50-47c3-ac6f-4b32e1900197",
+          "title": "Légumes en vrac",
+          "kind": "produce",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi, 19h - 19h30",
+          "access_conditions": "Sans condition, selon les restes.",
+          "products": [
+            "Légumes"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "17:00:00",
+          "closing_time": "19:30:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "9c6b6108-f1be-46ac-a206-09acda82de7d",
+          "name": "Collecte Wazemmes",
+          "address": "13 rue de l'Exemple, Lille",
+          "latitude": 50.6262,
+          "longitude": 3.048,
+          "schedule": "Dimanche, 9h - 13h",
+          "description": "Fruits, légumes et conserves."
+        }
+      ]
+    },
+    {
+      "id": "78e6360a-ae1f-473b-a8e4-cf4dbaae4136",
+      "name": "Les Soupes du Nord",
+      "slug": "les-soupes-du-nord",
+      "city": {
+        "id": "570c4d42-6104-4171-a832-e9ec7944e68e",
+        "name": "Lille",
+        "slug": "lille"
+      },
+      "description": "Soupes et plats chauds servis en soirée pendant toute l'année universitaire.",
+      "address": "15 place de l'Exemple",
+      "postal_code": "59800",
+      "latitude": 50.6365,
+      "longitude": 3.07,
+      "phone": "03 53 01 14 07",
+      "email": "les-soupes-du-nord@example.org",
+      "website": "https://example.org/les-soupes-du-nord",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        },
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "310a609e-f390-47f6-a2a1-7ba9e4e9bf55",
+          "title": "Soupe du jeudi",
+          "kind": "meal",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Jeudi, 18h30 - 20h30",
+          "access_conditions": "Sans condition et sans inscription.",
+          "products": [
+            "Soupe",
+            "Pain",
+            "Fromage"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 4,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "37f2a164-24b4-4811-a329-f92d346a244f",
+      "name": "Le Kilo Solidaire",
+      "slug": "le-kilo-solidaire",
+      "city": {
+        "id": "5b5751ca-cb99-4245-a24c-93eb5a1a2f35",
+        "name": "Strasbourg",
+        "slug": "strasbourg"
+      },
+      "description": "Une épicerie en vrac tenue par des étudiants : on prend ce dont on a besoin, sans emballage.",
+      "address": "17 rue de l'Exemple",
+      "postal_code": "67000",
+      "latitude": 48.58,
+      "longitude": 7.765,
+      "phone": "03 53 01 14 44",
+      "email": "le-kilo-solidaire@example.org",
+      "website": "https://example.org/le-kilo-solidaire",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        },
+        {
+          "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+          "name": "Épicerie solidaire",
+          "slug": "epicerie-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "4b89fbc7-93e4-4639-a046-2d260bc5b5b7",
+          "title": "Vrac du samedi",
+          "kind": "grocery",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Samedi, 14h - 18h",
+          "access_conditions": "Carte étudiante ou certificat de scolarité. Apportez vos contenants.",
+          "products": [
+            "Céréales",
+            "Légumineuses",
+            "Fruits secs"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 6,
+          "opening_time": "14:00:00",
+          "closing_time": "18:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "a06459a8-4a5f-466d-a6ac-f2afdee509d9",
+          "name": "Collecte Krutenau",
+          "address": "17 rue de l'Exemple, Strasbourg",
+          "latitude": 48.58,
+          "longitude": 7.765,
+          "schedule": "Samedi, 14h - 18h",
+          "description": "Bocaux propres et produits secs."
+        }
+      ]
+    },
+    {
+      "id": "4e457d0d-2ef7-4073-abe3-b51aacaed654",
+      "name": "Cuisine de l'Ill",
+      "slug": "cuisine-de-l-ill",
+      "city": {
+        "id": "5b5751ca-cb99-4245-a24c-93eb5a1a2f35",
+        "name": "Strasbourg",
+        "slug": "strasbourg"
+      },
+      "description": "Des repas préparés ensemble : on cuisine à 17h, on mange à 19h, on repart avec une part.",
+      "address": "19 quai de l'Exemple",
+      "postal_code": "67000",
+      "latitude": 48.5823,
+      "longitude": 7.7429,
+      "phone": "03 53 01 14 81",
+      "email": "cuisine-de-l-ill@example.org",
+      "website": "https://example.org/cuisine-de-l-ill",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "b0f7b5f3-5070-42c7-ad46-07142f445d20",
+          "title": "Atelier et repas",
+          "kind": "meal",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un vendredi sur deux, 17h - 21h",
+          "access_conditions": "Inscription gratuite en ligne, 40 places.",
+          "products": [
+            "Plat chaud",
+            "Dessert"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 5,
+          "opening_time": "17:00:00",
+          "closing_time": "21:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "4b706977-6b14-443e-a1ed-e5d80873b23c",
+      "name": "Solidarité Esplanade",
+      "slug": "solidarite-esplanade",
+      "city": {
+        "id": "5b5751ca-cb99-4245-a24c-93eb5a1a2f35",
+        "name": "Strasbourg",
+        "slug": "strasbourg"
+      },
+      "description": "Aide alimentaire et accompagnement dans les démarches, au cœur du campus.",
+      "address": "21 allée de l'Exemple",
+      "postal_code": "67000",
+      "latitude": 48.5772,
+      "longitude": 7.769,
+      "phone": "03 53 01 15 18",
+      "email": "solidarite-esplanade@example.org",
+      "website": "https://example.org/solidarite-esplanade",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "1fc96eba-7763-431a-a0e6-b3e1c1c955db",
+          "title": "Colis mensuel",
+          "kind": "parcel",
+          "frequency": "monthly",
+          "description": null,
+          "schedule": "Premier mardi du mois, 16h - 19h",
+          "access_conditions": "Entretien préalable avec un bénévole, sans justificatif de ressources.",
+          "products": [
+            "Épicerie sèche",
+            "Hygiène"
+          ]
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 2,
+          "opening_time": "16:00:00",
+          "closing_time": "19:00:00"
+        }
+      ],
+      "collection_points": [
+        {
+          "id": "0caf476d-98fc-41b0-a541-eaeeb692522d",
+          "name": "Accueil Esplanade",
+          "address": "21 allée de l'Exemple, Strasbourg",
+          "latitude": 48.5772,
+          "longitude": 7.769,
+          "schedule": "Mardi, 14h - 19h",
+          "description": "Toutes denrées non périssables."
+        }
+      ]
+    },
+    {
+      "id": "ef1f5e82-90e9-46d3-a751-d518ba91b3f1",
+      "name": "Frigo du Parc",
+      "slug": "frigo-du-parc",
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Réfrigérateur partagé en accès libre. Fiche en cours de vérification.",
+      "address": "23 rue de l'Exemple",
+      "postal_code": "54000",
+      "latitude": 48.69,
+      "longitude": 6.19,
+      "phone": "03 53 01 15 55",
+      "email": "frigo-du-parc@example.org",
+      "website": "https://example.org/frigo-du-parc",
+      "logo_url": null,
+      "status": "pending",
+      "is_demo": true,
+      "verified_at": null,
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "c87ca9cc-f82e-4174-a867-e71bd4f29e9f",
+          "title": "Frigo en libre accès",
+          "kind": "produce",
+          "frequency": "daily",
+          "description": null,
+          "schedule": null,
+          "access_conditions": "Sans condition.",
+          "products": [
+            "Fruits",
+            "Légumes"
+          ]
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "15266b8e-b203-4a67-aa51-0feb6113e090",
+      "name": "L'Ancienne Cantine",
+      "slug": "l-ancienne-cantine",
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": "Cantine solidaire fermée définitivement.",
+      "address": "25 rue de l'Exemple",
+      "postal_code": "69003",
+      "latitude": 45.76,
+      "longitude": 4.85,
+      "phone": "04 65 71 15 92",
+      "email": "l-ancienne-cantine@example.org",
+      "website": "https://example.org/l-ancienne-cantine",
+      "logo_url": null,
+      "status": "archived",
+      "is_demo": true,
+      "verified_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "ee182b2a-2dc0-4e78-a5f2-552061cd831b",
+          "title": "Repas du lundi",
+          "kind": "meal",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi, 12h - 14h",
+          "access_conditions": "Sans condition.",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "2a535343-f88f-4240-a33f-a23a6c829893",
+      "city_id": "65501296-24fb-4846-a340-e18537e2c7bb",
+      "address": "27 rue de l'Exemple",
+      "schedule": "Tous les jours, 8h - 22h",
+      "description": "Frigo en libre accès devant la maison des étudiants.",
+      "website": null,
+      "contact_email": "camille@example.org",
+      "source_url": "https://example.org/frigo-partage",
+      "status": "pending",
+      "association_id": null,
+      "reviewed_at": null,
+      "name": "Frigo partagé Saint-Exemple",
+      "city_name": "Nancy",
+      "created_at": "2026-12-10T14:20:00Z"
+    },
+    {
+      "id": "94f1bee7-0e98-494e-aaf0-f741130e9a13",
+      "city_id": null,
+      "address": null,
+      "schedule": "Mercredi, 19h",
+      "description": "Repas chauds le mercredi soir.",
+      "website": null,
+      "contact_email": null,
+      "source_url": "https://example.org/cantine-metz",
+      "status": "pending",
+      "association_id": null,
+      "reviewed_at": null,
+      "name": "La Cantine du Saulcy",
+      "city_name": "Metz",
+      "created_at": "2026-12-08T10:05:00Z"
+    },
+    {
+      "id": "40469198-d7ec-4321-a8c0-ff4172f0c52b",
+      "city_id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+      "address": null,
+      "schedule": null,
+      "description": null,
+      "website": null,
+      "contact_email": null,
+      "source_url": "https://example.org/doublon",
+      "status": "rejected",
+      "association_id": null,
+      "reviewed_at": "2026-11-29T09:30:00Z",
+      "name": "Les Cabas Solidaires",
+      "city_name": "Paris",
+      "created_at": "2026-11-28T08:00:00Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "b7588d1e-8796-42b6-a16a-11e657a8dfe9",
+      "association_id": "4f544f2f-0980-465b-aefc-d72ae6753f6a",
+      "association_name": "La Marmite Étudiante",
+      "kind": "schedule",
+      "message": "Le repas commence à 19h30 depuis la rentrée.",
+      "contact_email": null,
+      "status": "open",
+      "created_at": "2026-12-11T17:45:00Z"
+    }
+  ]
+}

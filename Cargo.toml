@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = ["apps/web", "crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[workspace.dependencies]
+distrup-domain = { path = "crates/domain" }
+distrup-shared = { path = "crates/shared" }
+distrup-config = { path = "crates/config" }
+distrup-database = { path = "crates/database" }
+
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["serde"] }
+validator = { version = "0.21", features = ["derive"] }
+
+anyhow = "1"
+argon2 = { version = "0.6", features = ["getrandom"] }
+axum = "0.8"
+axum-extra = { version = "0.12", features = ["cookie"] }
+getrandom = "0.4"
+http-body-util = "0.1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "chrono"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["cors", "set-header", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Argon2 non optimisé rend les tests d'authentification très lents.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# Profil dédié au frontend : la taille du .wasm prime.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+panic = "abort"

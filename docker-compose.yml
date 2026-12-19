@@ -1,0 +1,53 @@
+# Copier .env.example vers .env avant de démarrer.
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: distrup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      POSTGRES_DB: distrup
+    volumes:
+      - db:/var/lib/postgresql
+    ports:
+      # Accessible depuis cette machine uniquement.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'distrup']
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://distrup:${POSTGRES_PASSWORD}@db:5432/distrup
+      ALLOWED_ORIGINS: ${SITE_ADDRESS:-http://localhost}
+      # Seul Caddy peut joindre l'API : son X-Forwarded-For est fiable.
+      TRUST_PROXY: 'true'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy:/data
+
+volumes:
+  db:
+  caddy:

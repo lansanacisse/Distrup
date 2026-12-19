@@ -1,0 +1,31 @@
+[package]
+name = "distrup-database"
+description = "Accès PostgreSQL : migrations et dépôts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Chiffrement de la connexion, utile si PostgreSQL est sur une autre machine.
+tls = ["sqlx/tls-rustls-ring-webpki"]
+# Tests exigeant un serveur PostgreSQL (variable DATABASE_URL).
+postgres-tests = []
+
+[dependencies]
+chrono = { workspace = true, features = ["clock"] }
+distrup-domain.workspace = true
+distrup-shared.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[[test]]
+name = "repositories"
+required-features = ["postgres-tests"]
+
+[lints]
+workspace = true

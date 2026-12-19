@@ -8,52 +8,103 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  flutter:
+  rust:
+    name: Rust et PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: distrup
+          POSTGRES_PASSWORD: distrup
+          POSTGRES_DB: distrup
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U distrup"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://distrup:distrup@127.0.0.1:5432/distrup
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+
+  site:
+    name: Site de démonstration
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - uses: ./.github/actions/build-web
+        with:
+          base: /Distrup/
+      - name: Tests de bout en bout
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright
+          path: tests/e2e/test-results
+          retention-days: 7
+
+  # Ancienne application, conservée tant que Firebase reste en service.
+  legacy-flutter:
+    name: foodCampus (Flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: legacy/foodcampus
     steps:
-      - uses: actions/checkout@v5
-
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          # Même version que le poste de dev (.metadata) : la dernière stable
-          # exige Gradle 9.3+, non encore migré dans android/.
+          # Même version que .metadata : la dernière stable exige Gradle 9.3+.
           flutter-version: 3.41.4
           channel: stable
           cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
 
-      - name: Dépendances
-        run: flutter pub get
-
-      - name: Analyse statique
-        run: flutter analyze --no-fatal-infos
-
-      - name: Tests
-        run: flutter test
-
-  firebase:
+  legacy-firebase:
+    name: foodCampus (règles Firestore)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: firebase
+        working-directory: legacy/foodcampus/firebase
     steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: firebase/package-lock.json
-
+          cache-dependency-path: legacy/foodcampus/firebase/package-lock.json
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Dépendances
-        run: npm ci
-
-      - name: Règles, schéma et scripts (émulateur)
-        run: npm test
+      - run: npm ci
+      - run: npm test

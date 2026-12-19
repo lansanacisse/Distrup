@@ -1,0 +1,154 @@
+use super::{
+    PageHeader,
+    suggestions::{Confirmation, DemoNotice},
+};
+use crate::{
+    components::{
+        Area, Errors, FormError, Honeypot, PageTitle, Select, TextField, loaded, set_error,
+        set_errors, text_opt, url,
+    },
+    services::{
+        directory::{self, all_associations},
+        is_demo,
+    },
+};
+use distrup_domain::ReportKind;
+use distrup_shared::{AssociationQuery, Form, MAX_SUGGESTION_TEXT, ReportInput};
+use leptos::{prelude::*, task::spawn_local};
+use leptos_router::hooks::use_query_map;
+
+#[component]
+pub fn ReportPage() -> impl IntoView {
+    let sent = RwSignal::new(false);
+    let all = LocalResource::new(|| all_associations(AssociationQuery::default()));
+    let chosen = use_query_map()
+        .with_untracked(|query| query.get("association"))
+        .unwrap_or_default();
+    view! {
+        <PageTitle text="Signaler une erreur" />
+        <PageHeader
+            title="Signaler une erreur"
+            text="Un horaire a changé, un lieu a fermé ? Dites-le-nous : cela évite un déplacement inutile à quelqu'un."
+        />
+        <div class="wrap max-w-3xl">
+            {move || {
+                if sent.get() {
+                    return view! {
+                        <Confirmation title="Merci pour votre signalement">
+                            <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
+                                {if is_demo() {
+                                    "Il est enregistré dans ce navigateur, pour essai, et visible dans l'aperçu de l'administration."
+                                } else {
+                                    "Nous vérifions l'information auprès de l'association avant de corriger la fiche."
+                                }}
+                            </p>
+                            <a class="btn-primary" href=url("/associations")>
+                                "Retour à l'annuaire"
+                            </a>
+                        </Confirmation>
+                    }
+                        .into_any();
+                }
+                let chosen = chosen.clone();
+                loaded(
+                        all,
+                        move |list| {
+                            let mut options = vec![(String::new(), "Choisir…".to_owned())];
+                            options
+                                .extend(
+                                    list
+                                        .into_iter()
+                                        .map(|a| (a.slug, format!("{} ({})", a.name, a.city.name))),
+                                );
+                            view! { <ReportForm options chosen=chosen.clone() sent /> }
+                        },
+                    )
+                    .into_any()
+            }}
+        </div>
+    }
+}
+
+#[component]
+fn ReportForm(
+    options: Vec<(String, String)>,
+    chosen: String,
+    sent: RwSignal<bool>,
+) -> impl IntoView {
+    let known = options.iter().any(|(slug, _)| *slug == chosen);
+    let association = RwSignal::new(if known { chosen } else { String::new() });
+    let kind = RwSignal::new(ReportKind::Schedule.to_string());
+    let field = || RwSignal::new(String::new());
+    let (message, email, nickname) = (field(), field(), field());
+    let errors: Errors = RwSignal::default();
+    let sending = RwSignal::new(false);
+
+    let submit = move |ev: leptos::ev::SubmitEvent| {
+        ev.prevent_default();
+        if sending.get_untracked() {
+            return;
+        }
+        let input = ReportInput {
+            association: association.get_untracked(),
+            kind: kind.get_untracked().parse().unwrap_or(ReportKind::Other),
+            message: message.get_untracked(),
+            contact_email: text_opt(email),
+            nickname: text_opt(nickname),
+        };
+        let input = match input.checked() {
+            Ok(input) => input,
+            Err(fields) => return set_errors(errors, fields),
+        };
+        errors.update(|errors| errors.clear());
+        sending.set(true);
+        spawn_local(async move {
+            match directory::report(input).await {
+                Ok(()) => sent.set(true),
+                Err(error) => set_error(errors, error),
+            }
+            sending.set(false);
+        });
+    };
+
+    let kinds: Vec<_> = ReportKind::ALL
+        .iter()
+        .map(|kind| (kind.to_string(), kind.label().to_owned()))
+        .collect();
+    view! {
+        <form class="card space-y-5 p-5 sm:p-8" novalidate on:submit=submit>
+            <DemoNotice />
+            <FormError errors />
+            <Select name="association" label="Association" value=association errors options required=true />
+            <Select
+                name="kind"
+                label="Que faut-il corriger ?"
+                value=kind
+                errors
+                required=true
+                options=kinds
+            />
+            <Area
+                name="message"
+                label="Précisions"
+                value=message
+                errors
+                required=true
+                max=MAX_SUGGESTION_TEXT
+                hint="Ce qui est faux, et la bonne information si vous la connaissez."
+            />
+            <TextField
+                name="contact_email"
+                label="Votre e-mail"
+                value=email
+                errors
+                kind="email"
+                autocomplete="email"
+                hint="Uniquement si vous acceptez qu'on vous recontacte. Effacé 90 jours après le traitement."
+            />
+            <Honeypot value=nickname />
+            <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>
+                {move || if sending.get() { "Envoi…" } else { "Envoyer le signalement" }}
+            </button>
+        </form>
+    }
+}

@@ -1,0 +1,40 @@
+name: Construire le site
+description: Compile le frontend en mode démonstration et prépare les pages statiques.
+inputs:
+  base:
+    description: Chemin public, avec barres (/Distrup/).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Rust
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+        rustup default stable
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        shared-key: web
+
+    - name: Trunk
+      shell: bash
+      env:
+        VERSION: 0.22.2
+        SHA256: 26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f
+      run: |
+        curl -sSfL -o trunk.tar.gz "https://github.com/trunk-rs/trunk/releases/download/v$VERSION/trunk-x86_64-unknown-linux-gnu.tar.gz"
+        echo "$SHA256  trunk.tar.gz" | sha256sum --check
+        sudo tar -xzf trunk.tar.gz -C /usr/local/bin trunk
+        rm trunk.tar.gz
+
+    - name: Compilation
+      shell: bash
+      working-directory: apps/web
+      env:
+        BASE: ${{ inputs.base }}
+      run: trunk build --release --locked --public-url "$BASE"
+
+    - name: Pages statiques
+      shell: bash
+      run: node scripts/prerender.mjs

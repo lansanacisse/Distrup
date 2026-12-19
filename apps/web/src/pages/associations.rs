@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{CardGrid, EmptyState, Icon, PageTitle, Pager, loaded, url},
+    components::{AssociationList, EmptyState, Icon, PageTitle, Pager, loaded, url},
     services::directory::{associations, categories, cities, query_string},
 };
 use distrup_domain::{DistributionKind, Frequency};
@@ -116,15 +116,15 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
         <form
             role="search"
             aria-label="Filtrer l'annuaire"
-            class="card mb-8 grid grid-cols-2 gap-3 p-4 sm:gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]"
+            class="mb-5 gap-4 md:card md:mb-8 md:grid md:grid-cols-2 md:p-4 xl:grid-cols-[1fr_1fr_1fr_1.2fr_1.2fr]"
             on:submit=move |ev| {
                 ev.prevent_default();
                 cancel();
                 search();
             }
         >
-            <div class="col-span-2 lg:col-span-1">
-                <label for="nom" class="mb-1.5 block text-sm font-semibold">
+            <div class="md:max-xl:col-span-2">
+                <label for="nom" class="mb-1.5 block text-sm font-semibold max-md:sr-only">
                     "Nom ou mot-clé"
                 </label>
                 <div class="relative">
@@ -134,6 +134,7 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
                     <input
                         id="nom"
                         type="search"
+                        placeholder="Nom ou mot-clé"
                         class="input pl-10"
                         prop:value=move || text.get()
                         on:input:target=move |ev| {
@@ -147,10 +148,12 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
                     />
                 </div>
             </div>
+            // Sur téléphone, les filtres défilent sur une ligne.
+            <div class="max-md:-mx-4 max-md:mt-3 max-md:flex max-md:gap-2 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:contents">
             <Filter
                 id="ville"
                 label="Ville"
-                all="Toutes"
+                all="Toutes les villes"
                 options=Signal::derive(city_options)
                 value=Signal::derive(move || query.with(|q| q.city.clone()))
                 on_change=set_city
@@ -158,7 +161,7 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
             <Filter
                 id="aide"
                 label="Type d'aide"
-                all="Tous"
+                all="Tous les types"
                 options=Signal::derive(kind_options)
                 value=Signal::derive(move || query.with(|q| q.kind.map(|k| k.to_string())))
                 on_change=set_kind
@@ -166,7 +169,7 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
             <Filter
                 id="categorie"
                 label="Catégorie"
-                all="Toutes"
+                all="Toutes les catégories"
                 options=Signal::derive(category_options)
                 value=Signal::derive(move || query.with(|q| q.category.clone()))
                 on_change=set_category
@@ -174,11 +177,12 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
             <Filter
                 id="frequence"
                 label="Fréquence"
-                all="Toutes"
+                all="Toutes les fréquences"
                 options=Signal::derive(frequency_options)
                 value=Signal::derive(move || query.with(|q| q.frequency.map(|f| f.to_string())))
                 on_change=set_frequency
             />
+            </div>
         </form>
     }
 }
@@ -193,13 +197,13 @@ fn Filter(
     on_change: impl Fn(Option<String>) + 'static,
 ) -> impl IntoView {
     view! {
-        <div class="min-w-0">
-            <label for=id class="mb-1.5 block text-sm font-semibold">
+        <div class="relative min-w-0 max-md:shrink-0">
+            <label for=id class="mb-1.5 block text-sm font-semibold max-md:sr-only">
                 {label}
             </label>
             <select
                 id=id
-                class="input"
+                class="input max-md:rounded-full"
                 on:change:target=move |ev| {
                     on_change(Some(ev.target().value()).filter(|v| !v.is_empty()));
                 }
@@ -284,7 +288,7 @@ fn Results(
                     }
                 })}
         </div>
-        <CardGrid associations=page.items />
+        <AssociationList associations=page.items />
         <Pager number pages on_change=to_page />
     }
     .into_any()

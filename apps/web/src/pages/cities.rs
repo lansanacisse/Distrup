@@ -1,6 +1,6 @@
 use super::{PageHeader, home::count_label};
 use crate::{
-    components::{CardGrid, EmptyState, PageTitle, loaded, url},
+    components::{AssociationList, EmptyState, PageTitle, loaded, url},
     services::{
         directory::{all_associations, cities, city},
         local,
@@ -64,7 +64,7 @@ fn CityList(cities: Vec<City>) -> impl IntoView {
                 .into_iter()
                 .map(|city| {
                     let tone = if city.association_count > 0 {
-                        "font-semibold text-leaf"
+                        "font-semibold text-plum"
                     } else {
                         "text-muted"
                     };
@@ -72,10 +72,10 @@ fn CityList(cities: Vec<City>) -> impl IntoView {
                         <li>
                             <a
                                 href=url(&format!("/villes/{}", city.slug))
-                                class="card flex items-baseline justify-between gap-4 px-5 py-4 hover:border-leaf"
+                                class="card flex items-baseline justify-between gap-4 px-5 py-4 hover:border-plum"
                             >
                                 <span>
-                                    <span class="block font-display text-xl font-bold">{city.name}</span>
+                                    <span class="block text-xl font-bold">{city.name}</span>
                                     <span class="text-sm text-muted">{city.region}</span>
                                 </span>
                                 <span class=tone>{count_label(city.association_count)}</span>
@@ -131,7 +131,7 @@ pub fn CityDetail() -> impl IntoView {
                     }
                         .into_any()
                 } else {
-                    view! { <CardGrid associations /> }.into_any()
+                    view! { <AssociationList associations /> }.into_any()
                 }}
             </div>
         }

@@ -3,7 +3,7 @@ mod form;
 mod icon;
 mod map;
 
-pub use card::{CardGrid, FavoriteButton};
+pub use card::{AssociationList, FavoriteButton};
 pub use form::{
     Area, Errors, FormError, Honeypot, Select, TextField, set_error, set_errors, text_opt,
 };
@@ -110,7 +110,7 @@ pub fn EmptyState(
     children: Children,
 ) -> impl IntoView {
     view! {
-        <div class="rounded-card border border-dashed border-line bg-sand/50 px-6 py-12 text-center">
+        <div class="rounded-card border border-dashed border-line bg-mist/50 px-6 py-12 text-center">
             <h2 class="text-xl">{title}</h2>
             <p class="mx-auto mt-2 mb-6 max-w-md text-muted">{text}</p>
             <div class="flex flex-wrap justify-center gap-3">{children()}</div>
@@ -152,7 +152,7 @@ pub fn Pager(number: u32, pages: u32, #[prop(into)] on_change: Callback<u32>) ->
 #[component]
 pub fn DemoBadge() -> impl IntoView {
     view! {
-        <span class="inline-flex rounded-md bg-sun-soft px-2 py-0.5 text-sm font-medium text-sun-ink">
+        <span class="inline-flex rounded-full border border-line px-3 py-0.5 text-sm text-muted">
             "Fiche fictive"
         </span>
     }
@@ -160,19 +160,16 @@ pub fn DemoBadge() -> impl IntoView {
 
 #[component]
 pub fn Logo(#[prop(optional)] inverted: bool) -> impl IntoView {
-    let text = if inverted {
-        "text-white"
-    } else {
-        "text-leaf-dark"
-    };
+    let text = if inverted { "text-white" } else { "text-plum" };
+    let part = if inverted { "fill-white" } else { "fill-plum" };
     view! {
-        <span class="inline-flex items-center gap-2.5">
-            <svg viewBox="0 0 32 32" class="size-8" aria-hidden="true">
-                <rect width="32" height="32" rx="9" class="fill-leaf" />
-                <path d="M6.5 16h19a9.5 9.5 0 0 1-19 0Z" class="fill-cream" />
-                <path d="M16 13.5c0-3.6 2.2-6 6-6.5 0 4-2.2 6.5-6 6.5Z" class="fill-sprout" />
+        <span class="inline-flex items-center gap-2">
+            // Un disque dont une part est partagée.
+            <svg viewBox="0 0 32 32" class="size-7" aria-hidden="true">
+                <path d="M15 4v13h13A13 13 0 1 1 15 4Z" class="fill-mirabelle" />
+                <path d="M19 2a11 11 0 0 1 11 11H19Z" class=part />
             </svg>
-            <span class=format!("font-display text-2xl font-extrabold tracking-tight {text}")>
+            <span class=format!("text-2xl font-medium tracking-[-0.05em] {text}")>
                 "distrup"
             </span>
         </span>

@@ -61,7 +61,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
     };
     view! {
         <div class="min-h-dvh bg-white lg:grid lg:grid-cols-[15rem_1fr]">
-            <header class="border-line bg-sand max-lg:border-b lg:min-h-dvh lg:border-r">
+            <header class="border-line bg-mist max-lg:border-b lg:min-h-dvh lg:border-r">
                 <div class="flex items-center justify-between gap-4 p-4 lg:block">
                     <a href=url("/admin") aria-label="Administration de Distrup">
                         <Logo />
@@ -82,7 +82,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
                                 <a
                                     href=url(path)
                                     aria-current=move || current(path)
-                                    class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-white aria-[current]:bg-leaf aria-[current]:text-white"
+                                    class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-white aria-[current]:bg-plum aria-[current]:text-white"
                                 >
                                     {label}
                                 </a>
@@ -94,7 +94,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
             <div class="min-w-0">
                 {if is_demo() {
                     view! {
-                        <p class="bg-sun-soft px-4 py-3 text-sun-ink sm:px-8">
+                        <p class="bg-mirabelle px-4 py-3 text-plum sm:px-8">
                             <strong>"Aperçu sans connexion. "</strong>
                             "Données fictives : vos changements ne touchent pas le site public et disparaissent au rechargement. La vraie administration exige l'API et un compte."
                         </p>

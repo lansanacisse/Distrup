@@ -109,4 +109,4 @@ legacy/foodcampus/ ancienne application Flutter et Firebase
 
 ## Licence
 
-Aucune licence n'a encore été choisie : le code reste sous droit d'auteur. Les composants tiers inclus (Leaflet, polices Figtree et Bricolage Grotesque) gardent leur licence, placée à côté de leurs fichiers.
+Aucune licence n'a encore été choisie : le code reste sous droit d'auteur. Les composants tiers inclus (Leaflet, police Inter Tight) gardent leur licence, placée à côté de leurs fichiers.

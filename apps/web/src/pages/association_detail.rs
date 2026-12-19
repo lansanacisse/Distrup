@@ -12,7 +12,7 @@ pub fn AssociationDetail() -> impl IntoView {
     let slug = Memo::new(move |_| params.with(|p| p.get("slug").unwrap_or_default()));
     let found = LocalResource::new(move || association(slug.get()));
     view! {
-        <div class="wrap pt-8">
+        <div class="wrap pt-4 md:pt-8">
             <a class="link" href=url("/associations")>
                 "Retour à l'annuaire"
             </a>
@@ -62,7 +62,7 @@ fn Sheet(association: Association) -> impl IntoView {
                         }
                     })}
                 <div>
-                    <h1 class="text-4xl sm:text-5xl">{a.name.clone()}</h1>
+                    <h1 class="text-4xl leading-none md:text-7xl">{a.name.clone()}</h1>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         {a
                             .kinds()
@@ -144,7 +144,7 @@ fn Sheet(association: Association) -> impl IntoView {
                 <div class="card space-y-5 p-5">
                     <div>
                         <h2 class="flex items-center gap-2 text-lg">
-                            <Icon name="pin" class="size-5 text-leaf" />
+                            <Icon name="pin" class="size-5 text-plum" />
                             "Adresse"
                         </h2>
                         <p class="mt-1">{address}</p>
@@ -217,7 +217,7 @@ fn Hours(hours: Vec<OpeningHour>) -> impl IntoView {
     view! {
         <div>
             <h2 class="flex items-center gap-2 text-lg">
-                <Icon name="clock" class="size-5 text-leaf" />
+                <Icon name="clock" class="size-5 text-plum" />
                 "Horaires"
             </h2>
             {if hours.is_empty() {
@@ -234,7 +234,7 @@ fn Hours(hours: Vec<OpeningHour>) -> impl IntoView {
                                     <li
                                         class="flex justify-between gap-4 rounded-md py-1"
                                         class=("font-bold", is_today)
-                                        class=("text-leaf", is_today)
+                                        class=("text-plum", is_today)
                                     >
                                         <span>
                                             {weekday_label(hour.weekday)}

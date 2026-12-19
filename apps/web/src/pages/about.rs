@@ -13,7 +13,7 @@ const DONATE: &str = "https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR";
 fn Section(title: &'static str, children: Children) -> impl IntoView {
     view! {
         <section class="prose-text">
-            <h2 class="text-2xl text-ink">{title}</h2>
+            <h2 class="text-2xl text-plum">{title}</h2>
             {children()}
         </section>
     }
@@ -95,7 +95,7 @@ pub fn Help() -> impl IntoView {
                             <details class="group py-4">
                                 <summary class="flex cursor-pointer items-center justify-between gap-4 text-lg font-semibold">
                                     {question}
-                                    <span class="text-2xl text-leaf group-open:rotate-45" aria-hidden="true">
+                                    <span class="text-2xl text-plum group-open:rotate-45" aria-hidden="true">
                                         "+"
                                     </span>
                                 </summary>

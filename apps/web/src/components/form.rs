@@ -39,7 +39,7 @@ pub fn FormError(errors: Errors) -> impl IntoView {
                     })
                     .map(|message| {
                         view! {
-                            <p class="rounded-lg bg-clay-soft px-4 py-3 font-medium text-clay">
+                            <p class="rounded-lg bg-mirabelle px-4 py-3 font-medium text-plum">
                                 {message}
                             </p>
                         }
@@ -70,7 +70,7 @@ fn Wrapper(
             </label>
             {hint.filter(|hint| !hint.is_empty()).map(|hint| view! { <p class="mb-1.5 text-sm text-muted">{hint}</p> })}
             {children()}
-            <p id=format!("{id}-erreur") class="mt-1.5 text-sm font-medium text-clay empty:hidden">
+            <p id=format!("{id}-erreur") class="mt-1.5 text-sm font-medium text-plum empty:hidden">
                 {error}
             </p>
         </div>

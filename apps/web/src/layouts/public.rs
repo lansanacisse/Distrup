@@ -1,15 +1,24 @@
 use crate::{
-    components::{Icon, Logo, url},
+    components::{Icon, Logo, base_path, url},
     services::{favorites::Favorites, is_demo},
 };
 use leptos::{html::Main, prelude::*};
 use leptos_router::{components::Outlet, hooks::use_location};
 
+/// Menu du haut, sur ordinateur et tablette.
 const LINKS: [(&str, &str); 4] = [
     ("/associations", "Annuaire"),
     ("/villes", "Villes"),
-    ("/collectes", "Points de collecte"),
+    ("/collectes", "Collectes"),
     ("/a-propos", "À propos"),
+];
+
+/// Onglets du bas, sur téléphone : adresse, icône, libellé.
+const TABS: [(&str, &str, &str); 4] = [
+    ("/", "home", "Accueil"),
+    ("/associations", "store", "Annuaire"),
+    ("/collectes", "pin", "Collectes"),
+    ("/favoris", "heart", "Favoris"),
 ];
 
 #[component]
@@ -47,6 +56,7 @@ pub fn PublicLayout() -> impl IntoView {
                 <Outlet />
             </main>
             <Footer />
+            <TabBar />
         </div>
     }
 }
@@ -54,59 +64,53 @@ pub fn PublicLayout() -> impl IntoView {
 #[component]
 fn DemoBanner() -> impl IntoView {
     view! {
-        <p class="bg-sun-soft px-4 py-2 text-center text-sm text-sun-ink">
+        <p class="bg-mist px-4 py-2 text-center text-sm text-plum">
             <strong>"Démonstration : "</strong>
-            "ces associations sont fictives, ne vous déplacez pas. Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
+            "associations fictives, ne vous déplacez pas."
+            <span class="max-md:hidden">
+                " Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
+            </span>
         </p>
+    }
+}
+
+/// Chemin courant, sans le préfixe de publication.
+fn is_at(pathname: Memo<String>, test: impl Fn(&str) -> bool) -> Option<&'static str> {
+    pathname.with(|now| test(now.strip_prefix(base_path()).unwrap_or(now)).then_some("page"))
+}
+
+#[component]
+fn FavoriteCount(class: &'static str) -> impl IntoView {
+    let favorites = Favorites::expect();
+    view! {
+        <Show when=move || { favorites.count() > 0 }>
+            <span class=format!(
+                "min-w-5 rounded-full px-1 text-center text-xs leading-5 {class}",
+            )>{move || favorites.count()}</span>
+        </Show>
     }
 }
 
 #[component]
 fn Header() -> impl IntoView {
-    let open = RwSignal::new(false);
     let pathname = use_location().pathname;
-    Effect::new(move || {
-        pathname.track();
-        open.set(false);
-    });
-    let favorites = Favorites::expect();
-    let current = move |path: &'static str| {
-        pathname.with(|now| now.starts_with(&url(path)).then_some("page"))
-    };
-
     view! {
-        <header class="border-b border-line bg-cream">
-            <div class="wrap flex flex-wrap items-center justify-between gap-x-6 py-3">
-                <a href=url("/") aria-label="Distrup, accueil" class="rounded-lg">
+        <header class="border-b border-line bg-white max-md:sticky max-md:top-0 max-md:z-30">
+            <div class="wrap flex items-center justify-between gap-4 py-2 md:py-4">
+                <a href=url("/") aria-label="Distrup, accueil" class="rounded-full">
                     <Logo />
                 </a>
-                <button
-                    type="button"
-                    class="grid size-11 place-items-center rounded-lg md:hidden"
-                    aria-expanded=move || open.get().to_string()
-                    aria-controls="menu"
-                    aria-label="Menu"
-                    on:click=move |_| open.update(|open| *open = !*open)
-                >
-                    {move || {
-                        let name = if open.get() { "close" } else { "menu" };
-                        view! { <Icon name class="size-6" /> }
-                    }}
-                </button>
                 <nav
-                    id="menu"
                     aria-label="Navigation principale"
-                    class="w-full flex-col gap-1 pt-3 pb-2 md:flex md:w-auto md:flex-row md:items-center md:p-0"
-                    class:flex=move || open.get()
-                    class:hidden=move || !open.get()
+                    class="flex items-center gap-1 max-md:hidden"
                 >
                     {LINKS
                         .map(|(path, label)| {
                             view! {
                                 <a
                                     href=url(path)
-                                    aria-current=move || current(path)
-                                    class="rounded-lg px-3 py-2.5 font-medium hover:bg-sand aria-[current]:text-leaf aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
+                                    aria-current=move || is_at(pathname, |now| now.starts_with(path))
+                                    class="rounded-full px-3 py-2.5 font-medium whitespace-nowrap hover:bg-mist aria-[current]:underline aria-[current]:decoration-mirabelle aria-[current]:decoration-4 aria-[current]:underline-offset-8 lg:px-4"
                                 >
                                     {label}
                                 </a>
@@ -115,84 +119,137 @@ fn Header() -> impl IntoView {
                         .collect_view()}
                     <a
                         href=url("/favoris")
-                        aria-current=move || current("/favoris")
-                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 font-medium hover:bg-sand aria-[current]:text-leaf"
+                        aria-current=move || is_at(pathname, |now| now.starts_with("/favoris"))
+                        class="flex items-center gap-2 rounded-full px-3 py-2.5 font-medium hover:bg-mist lg:px-4 aria-[current]:[&_svg]:fill-current"
                     >
-                        <Icon name="heart" class="size-5 text-clay" />
+                        <Icon name="heart" />
                         "Favoris"
-                        <Show when=move || { favorites.count() > 0 }>
-                            <span class="rounded-full bg-clay px-2 text-sm font-semibold text-white">
-                                {move || favorites.count()}
-                            </span>
-                        </Show>
-                    </a>
-                    <a href=url("/proposer") class="btn-primary mt-2 md:mt-0 md:ml-2">
-                        "Proposer une association"
+                        <FavoriteCount class="bg-mirabelle" />
                     </a>
                 </nav>
+                <a href=url("/proposer") class="btn-primary max-md:px-4 max-md:py-2">
+                    <span>
+                        "Proposer" <span class="max-lg:sr-only">" une association"</span>
+                    </span>
+                </a>
             </div>
         </header>
     }
 }
 
+/// Barre d'onglets du téléphone, comme dans une application.
+#[component]
+fn TabBar() -> impl IntoView {
+    let pathname = use_location().pathname;
+    let current = move |path: &'static str| {
+        is_at(pathname, |now| match path {
+            "/" => now.trim_end_matches('/').is_empty(),
+            "/associations" => now.starts_with(path) || now.starts_with("/villes"),
+            _ => now.starts_with(path),
+        })
+    };
+    view! {
+        <nav
+            aria-label="Onglets"
+            class="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+            <ul class="grid grid-cols-4 gap-1 p-2">
+                {TABS
+                    .map(|(path, icon, label)| {
+                        view! {
+                            <li>
+                                <a
+                                    href=url(path)
+                                    aria-current=move || current(path)
+                                    class="relative flex flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-sm font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
+                                >
+                                    <Icon name=icon class="size-6" />
+                                    {label}
+                                    {(path == "/favoris")
+                                        .then(|| {
+                                            view! {
+                                                <FavoriteCount class="absolute top-0.5 left-1/2 ml-2 bg-white text-plum" />
+                                            }
+                                        })}
+                                </a>
+                            </li>
+                        }
+                    })
+                    .collect_view()}
+            </ul>
+        </nav>
+    }
+}
+
 #[component]
 fn Footer() -> impl IntoView {
-    let column = |title: &'static str, links: Vec<(&'static str, &'static str)>| {
-        view! {
-            <div>
-                <h2 class="font-sans text-base font-semibold text-white">{title}</h2>
-                <ul class="mt-3 space-y-2">
-                    {links
-                        .into_iter()
-                        .map(|(path, label)| {
+    let columns = [
+        (
+            "Trouver",
+            vec![
+                ("/associations", "Annuaire"),
+                ("/villes", "Toutes les villes"),
+                ("/favoris", "Favoris"),
+            ],
+        ),
+        (
+            "Contribuer",
+            vec![
+                ("/proposer", "Proposer une association"),
+                ("/signaler", "Signaler une erreur"),
+                ("/collectes", "Donner des denrées"),
+            ],
+        ),
+        (
+            "Distrup",
+            vec![
+                ("/a-propos", "À propos"),
+                ("/aide", "Aide"),
+                ("/confidentialite", "Confidentialité"),
+                ("/admin", "Administration"),
+            ],
+        ),
+    ];
+    view! {
+            // Sur téléphone, la marge du bas laisse la place aux onglets.
+            <footer class="mt-16 max-md:pb-28 md:mt-24 md:bg-plum md:text-white">
+                <div class="wrap grid gap-10 max-md:gap-0 md:grid-cols-3 md:py-16 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+                    <p class="border-t border-line py-5 md:hidden">
+    "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
+    </p>
+    <div class="max-lg:hidden">
+                        <Logo inverted=true />
+                        <p class="mt-4 max-w-sm text-white/80">
+                            "L'aide alimentaire étudiante, accessible en un instant. Distrup ne remplace pas les associations : il les rend visibles."
+                        </p>
+                    </div>
+                    {columns
+                        .map(|(title, links)| {
                             view! {
-                                <li>
-                                    <a class="text-white/80 hover:text-white hover:underline" href=url(path)>
-                                        {label}
-                                    </a>
-                                </li>
+                                <div class="max-md:border-t max-md:border-line max-md:py-5">
+                                    <h2 class="text-lg">{title}</h2>
+                                    <ul class="mt-1 max-md:flex max-md:flex-wrap max-md:gap-x-5">
+                                        {links
+                                            .into_iter()
+                                            .map(|(path, label)| {
+                                                view! {
+                                                    <li>
+                                                        <a
+                                                            class="inline-flex min-h-11 items-center text-muted hover:underline md:min-h-9 md:text-white/80 md:hover:text-white md:focus-visible:outline-mirabelle"
+                                                            href=url(path)
+                                                        >
+                                                            {label}
+                                                        </a>
+                                                    </li>
+                                                }
+                                            })
+                                            .collect_view()}
+                                    </ul>
+                                </div>
                             }
                         })
                         .collect_view()}
-                </ul>
-            </div>
-        }
-    };
-    view! {
-        <footer class="mt-20 bg-leaf-dark text-white/80">
-            <div class="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-                <div>
-                    <Logo inverted=true />
-                    <p class="mt-4 max-w-sm">
-                        "L'aide alimentaire étudiante, accessible en un instant. Distrup ne remplace pas les associations : il les rend visibles."
-                    </p>
                 </div>
-                {column(
-                    "Trouver",
-                    vec![
-                        ("/associations", "Annuaire"),
-                        ("/villes", "Villes"),
-                        ("/favoris", "Favoris"),
-                    ],
-                )}
-                {column(
-                    "Contribuer",
-                    vec![
-                        ("/proposer", "Proposer une association"),
-                        ("/signaler", "Signaler une erreur"),
-                        ("/collectes", "Donner des denrées"),
-                    ],
-                )}
-                {column(
-                    "Distrup",
-                    vec![
-                        ("/a-propos", "À propos"),
-                        ("/aide", "Aide"),
-                        ("/confidentialite", "Confidentialité"),
-                        ("/admin", "Administration"),
-                    ],
-                )}
-            </div>
-        </footer>
-    }
+            </footer>
+        }
 }

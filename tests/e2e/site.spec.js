@@ -61,13 +61,23 @@ test('une adresse inconnue répond 404 avec une page utile', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
 });
 
-test('navigation sans rechargement, puis retour', async ({ page, isMobile }) => {
+test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour', async ({ page, isMobile }) => {
   await page.goto('');
   await page.evaluate(() => { window.garde = true; });
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Villes' }).click();
-  await expect(page).toHaveURL(/\/Distrup\/villes$/);
-  await expect(page).toHaveTitle('Villes | Distrup');
+  const tabs = page.getByRole('navigation', { name: 'Onglets' });
+  const menu = page.getByRole('navigation', { name: 'Navigation principale' });
+  await expect(isMobile ? menu : tabs).toBeHidden();
+  const nav = isMobile ? tabs : menu;
+  if (isMobile) {
+    await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Annuaire', 'Collectes', 'Favoris']);
+    await expect(nav.getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+  }
+  await nav.getByRole('link', { name: 'Annuaire' }).click();
+  await expect(page).toHaveURL(/\/Distrup\/associations$/);
+  await expect(page).toHaveTitle('Annuaire des associations | Distrup');
+  await expect(nav.locator('[aria-current]')).toHaveText('Annuaire');
+  if (isMobile) await expect(tabs).toBeInViewport({ ratio: 1 });
+  await page.getByRole('link', { name: 'Toutes les villes' }).click();
   await page.getByRole('main').getByRole('link', { name: /Nancy/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aide alimentaire à Nancy');
   await page.goBack();

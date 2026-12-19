@@ -118,7 +118,7 @@ fn Card(suggestion: Suggestion, cities: Vec<City>, reload: Callback<()>) -> impl
                                         })
                                         .collect_view()}
                                 </select>
-                                <span class="text-sm font-medium text-clay">
+                                <span class="text-sm font-medium text-plum">
                                     {move || errors.with(|errors| errors.get("city_id").cloned())}
                                 </span>
                             </label>

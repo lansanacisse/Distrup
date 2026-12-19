@@ -28,15 +28,15 @@ pub fn Dashboard() -> impl IntoView {
                         {todo
                             .into_iter()
                             .map(|(count, label, path)| {
-                                let color = if count > 0 { "text-clay" } else { "text-muted" };
+                                let color = if count > 0 { "text-plum" } else { "text-muted" };
                                 view! {
                                     <li>
                                         <a
                                             href=url(path)
-                                            class="flex items-center gap-5 px-2 py-4 hover:bg-cream"
+                                            class="flex items-center gap-5 px-2 py-4 hover:bg-white"
                                         >
                                             <span class=format!(
-                                                "w-12 text-right font-display text-3xl font-bold tabular-nums {color}",
+                                                "w-12 text-right text-3xl font-bold tabular-nums {color}",
                                             )>{count}</span>
                                             <span class="text-lg font-medium">{label}</span>
                                         </a>

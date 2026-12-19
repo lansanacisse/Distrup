@@ -26,10 +26,7 @@ pub fn ReportPage() -> impl IntoView {
         .unwrap_or_default();
     view! {
         <PageTitle text="Signaler une erreur" />
-        <PageHeader
-            title="Signaler une erreur"
-            text="Un horaire a changé, un lieu a fermé ? Dites-le-nous : cela évite un déplacement inutile à quelqu'un."
-        />
+        <PageHeader title="Signaler une erreur" />
         <div class="wrap max-w-3xl">
             {move || {
                 if sent.get() {
@@ -37,9 +34,9 @@ pub fn ReportPage() -> impl IntoView {
                         <Confirmation title="Merci pour votre signalement">
                             <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
                                 {if is_demo() {
-                                    "Il est enregistré dans ce navigateur, pour essai, et visible dans l'aperçu de l'administration."
+                                    "Il est enregistré dans ce navigateur seulement : personne ne l'a reçu."
                                 } else {
-                                    "Nous vérifions l'information auprès de l'association avant de corriger la fiche."
+                                    "Nous vérifions avant de corriger la fiche."
                                 }}
                             </p>
                             <a class="btn-primary" href=url("/associations")>

@@ -39,14 +39,7 @@ pub fn Associations() -> impl IntoView {
 
     view! {
         <PageTitle text="Annuaire des associations" />
-        <PageHeader
-            title="Annuaire"
-            text="Colis, repas chauds, épiceries gratuites : filtrez selon votre ville et vos besoins."
-        >
-            <a class="link mt-3 inline-block md:hidden" href=url("/villes")>
-                "Parcourir par ville"
-            </a>
-        </PageHeader>
+        <PageHeader title="Annuaire" />
         <div class="wrap">
             <Filters query go />
             {loaded(results, move |page| view! { <Results page query go /> })}
@@ -109,7 +102,14 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
     };
 
     let city_options = move || match all_cities.get() {
-        Some(Ok(list)) => list.into_iter().map(|c| (c.slug, c.name)).collect(),
+        // Une ville encore vide n'est proposée que si l'adresse la demande.
+        Some(Ok(list)) => list
+            .into_iter()
+            .filter(|c| {
+                c.association_count != 0 || query.with(|q| q.city.as_ref() == Some(&c.slug))
+            })
+            .map(|c| (c.slug, c.name))
+            .collect(),
         _ => vec![],
     };
     let category_options = move || match all_categories.get() {
@@ -133,14 +133,14 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
         <form
             role="search"
             aria-label="Filtrer l'annuaire"
-            class="mb-5 gap-4 md:card md:mb-8 md:grid md:grid-cols-2 md:p-4 xl:grid-cols-[1.4fr_1fr_1fr_1.2fr_1.2fr]"
+            class="mb-4 grid grid-cols-2 gap-3 md:card md:mb-6 md:grid-cols-4 md:gap-4 md:p-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]"
             on:submit=move |ev| {
                 ev.prevent_default();
                 cancel();
                 search();
             }
         >
-            <div class="md:max-xl:col-span-2">
+            <div class="max-lg:col-span-full">
                 <label for="nom" class="mb-1.5 block text-sm font-semibold max-md:sr-only">
                     "Nom ou mot-clé"
                 </label>
@@ -165,12 +165,10 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
                     />
                 </div>
             </div>
-            // Sur téléphone, les filtres défilent sur une ligne.
-            <div class="max-md:-mx-4 max-md:mt-3 max-md:flex max-md:gap-2 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:contents">
             <Filter
                 id="ville"
                 label="Ville"
-                all="Toutes les villes"
+                all="Toutes"
                 options=Signal::derive(city_options)
                 value=Signal::derive(move || query.with(|q| q.city.clone()))
                 on_change=set_city
@@ -178,28 +176,27 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
             <Filter
                 id="aide"
                 label="Type d'aide"
-                all="Tous les types"
+                all="Tous"
                 options=Signal::derive(kind_options)
                 value=Signal::derive(move || query.with(|q| q.kind.map(|k| k.to_string())))
                 on_change=set_kind
             />
             <Filter
-                id="categorie"
-                label="Catégorie"
-                all="Toutes les catégories"
-                options=Signal::derive(category_options)
-                value=Signal::derive(move || query.with(|q| q.category.clone()))
-                on_change=set_category
-            />
-            <Filter
                 id="frequence"
                 label="Fréquence"
-                all="Toutes les fréquences"
+                all="Toutes"
                 options=Signal::derive(frequency_options)
                 value=Signal::derive(move || query.with(|q| q.frequency.map(|f| f.to_string())))
                 on_change=set_frequency
             />
-            </div>
+            <Filter
+                id="categorie"
+                label="Catégorie"
+                all="Toutes"
+                options=Signal::derive(category_options)
+                value=Signal::derive(move || query.with(|q| q.category.clone()))
+                on_change=set_category
+            />
         </form>
     }
 }
@@ -214,13 +211,13 @@ fn Filter(
     on_change: impl Fn(Option<String>) + 'static,
 ) -> impl IntoView {
     view! {
-        <div class="relative min-w-0 max-md:shrink-0">
-            <label for=id class="mb-1.5 block text-sm font-semibold max-md:sr-only">
+        <div class="min-w-0">
+            <label for=id class="mb-1 block text-sm font-semibold">
                 {label}
             </label>
             <select
                 id=id
-                class="input max-md:rounded-full"
+                class="input"
                 on:change:target=move |ev| {
                     on_change(Some(ev.target().value()).filter(|v| !v.is_empty()));
                 }
@@ -270,7 +267,6 @@ fn Results(
             <div aria-live="polite">
                 <EmptyState
                     title="Aucune association ne correspond"
-                    text="Essayez avec moins de filtres. Si vous en connaissez une qui manque, proposez-la."
                 >
                     <button type="button" class="btn-primary" on:click=clear>
                         "Effacer les filtres"

@@ -10,7 +10,7 @@ Les associations qui distribuent de la nourriture aux étudiants existent, mais 
 
 - Annuaire filtrable, recherche par nom ou code postal, fiches détaillées
 - Prochaines distributions de sa ville, dès l'accueil
-- Inscriptions notées dans le navigateur, sans prévenir l'association
+- Inscription sur la page de l'association, confirmée au retour puis gardée dans le navigateur
 - Favoris sans compte, conservés dans le navigateur
 - Proposition d'association et signalement d'erreur, toujours vérifiés avant publication
 - Administration : fiches, villes, suggestions, signalements, historique

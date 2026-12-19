@@ -25,27 +25,12 @@ pub fn About() -> impl IntoView {
         <PageTitle text="À propos" />
         <PageHeader
             title="Rendre l'aide visible"
-            text="La précarité alimentaire touche de nombreux étudiants. L'aide existe, mais elle est dispersée et souvent méconnue."
+            text="Distrup recense les distributions alimentaires gratuites ouvertes aux étudiants : où, quand, à quelles conditions."
         />
         <div class="wrap space-y-12">
-            <Section title="Ce que fait Distrup">
-                <p>
-                    "Distrup recense les associations qui distribuent de la nourriture aux étudiants : où, quand et à quelles conditions. Nous ne les remplaçons pas, nous aidons à les trouver."
-                </p>
-            </Section>
-            <Section title="Nos règles">
-                <ul class="list-disc space-y-2 pl-5">
-                    <li>"Nous nous appuyons sur des structures qui existent déjà."</li>
-                    <li>"Leurs distributions alimentaires sont gratuites."</li>
-                    <li>"La consultation est publique et gratuite, sans compte ni publicité."</li>
-                    <li>"Chaque fiche est vérifiée par une personne avant publication."</li>
-                    <li>"Chacun peut proposer une association ou signaler une erreur."</li>
-                    <li>"Nous collectons le moins de données possible."</li>
-                </ul>
-            </Section>
             <Section title="Soutenir le projet">
                 <p>
-                    "Distrup est un projet indépendant. Les dons servent uniquement au développement, à la maintenance et à l'hébergement."
+                    "Les dons servent au développement et à l'hébergement."
                 </p>
                 <p>
                     <a class="link" href=DONATE target="_blank" rel="noopener noreferrer">
@@ -61,41 +46,21 @@ pub fn About() -> impl IntoView {
 pub fn Help() -> impl IntoView {
     let questions = [
         (
-            "Comment ça marche ?",
-            "Choisissez votre ville, lisez les horaires et les conditions, inscrivez-vous, puis allez-y. Gardez l'adresse dans vos favoris pour la retrouver.",
-        ),
-        (
             "Que fait le bouton « M'inscrire » ?",
-            "Il note la distribution dans Mes inscriptions, sur cet appareil. L'association n'est pas prévenue : si elle demande une réservation, contactez-la aussi.",
-        ),
-        (
-            "À qui s'adresse Distrup ?",
-            "À tous les étudiants, en particulier ceux qui traversent une période difficile. Le site est gratuit et sans compte.",
+            "Il ouvre la page de l'association. Au retour, confirmez votre inscription pour la retrouver dans Mes inscriptions.",
         ),
         (
             "Les informations sont-elles fiables ?",
-            "Chaque fiche est vérifiée avant publication et porte la date de sa dernière vérification. Les horaires peuvent changer : contactez l'association avant de vous déplacer.",
+            "Chaque fiche porte la date de sa vérification. Les horaires peuvent changer : appelez avant de vous déplacer.",
         ),
         (
             "Ma ville n'est pas disponible, que faire ?",
-            "Proposez une association de votre ville. Nous l'examinerons et ajouterons la ville avec elle.",
-        ),
-        (
-            "Comment signaler une erreur ou une fermeture ?",
-            "Ouvrez la fiche de l'association et choisissez « Signaler une erreur ».",
-        ),
-        (
-            "Où sont enregistrés mes favoris ?",
-            "Dans votre navigateur, sur cet appareil. Ils disparaissent si vous effacez les données du site.",
-        ),
-        (
-            "Est-ce gratuit ?",
-            "Oui, entièrement, sans publicité ni abonnement.",
+            "Proposez une association : la ville sera ajoutée avec elle.",
         ),
     ];
     view! {
         <PageTitle text="Aide" />
-        <PageHeader title="Aide" text="Les questions les plus fréquentes." />
+        <PageHeader title="Aide" />
         <div class="wrap">
             <div class="max-w-3xl divide-y divide-line border-y border-line">
                 {questions
@@ -135,16 +100,12 @@ fn CitySetting() -> impl IntoView {
     };
     view! {
         <div class="mb-8 max-w-3xl rounded-3xl bg-mist p-5 md:p-8">
-            <label for="ma-ville" class="block text-2xl font-medium tracking-[-0.04em]">
+            <label for="ma-ville" class="mb-4 block text-2xl font-medium tracking-[-0.04em]">
                 "Ma ville"
             </label>
-            <p id="ma-ville-aide" class="mt-1 mb-4 text-muted">
-                "L'accueil affiche les distributions de cette ville."
-            </p>
             <select
                 id="ma-ville"
                 class="input max-w-sm"
-                aria-describedby="ma-ville-aide"
                 on:change:target=move |ev| pick(ev.target().value())
             >
                 <option value="" disabled=true selected=move || saved.get().is_none()>
@@ -178,45 +139,27 @@ fn CitySetting() -> impl IntoView {
 #[component]
 pub fn Settings() -> impl IntoView {
     let links = [
-        ("/aide", "help", "Aide", "Les questions fréquentes"),
-        (
-            "/signaler",
-            "flag",
-            "Signaler une erreur",
-            "Horaire, adresse ou fermeture",
-        ),
-        (
-            "/confidentialite",
-            "lock",
-            "Confidentialité",
-            "Ce qui est enregistré, et où",
-        ),
-        (
-            "/a-propos",
-            "info",
-            "À propos",
-            "Le projet et comment le soutenir",
-        ),
-        ("/admin", "key", "Administration", "Réservé à l'équipe"),
+        ("/aide", "help", "Aide"),
+        ("/signaler", "flag", "Signaler une erreur"),
+        ("/confidentialite", "lock", "Confidentialité"),
+        ("/a-propos", "info", "À propos"),
+        ("/admin", "key", "Administration"),
     ];
     view! {
         <PageTitle text="Réglages" />
-        <PageHeader title="Réglages" text="Votre ville, l'aide et les informations sur Distrup." />
+        <PageHeader title="Réglages" />
         <div class="wrap">
             <CitySetting />
             <ul class="max-w-3xl divide-y divide-line border-y border-line">
                 {links
-                    .map(|(path, icon, title, text)| {
+                    .map(|(path, icon, title)| {
                         view! {
                             <li>
                                 <a href=url(path) class="group flex items-center gap-4 py-4">
                                     <span class="grid size-11 shrink-0 place-items-center rounded-full bg-mist group-hover:bg-mirabelle">
                                         <Icon name=icon />
                                     </span>
-                                    <span>
-                                        <span class="block text-lg font-medium">{title}</span>
-                                        <span class="text-muted">{text}</span>
-                                    </span>
+                                    <span class="text-lg font-medium">{title}</span>
                                 </a>
                             </li>
                         }
@@ -238,14 +181,14 @@ pub fn Privacy() -> impl IntoView {
         <div class="wrap space-y-12">
             <Section title="Dans votre navigateur">
                 <p>
-                    "Vos favoris, vos inscriptions et votre ville sont enregistrés sur votre appareil. Ils ne nous sont jamais transmis."
+                    "Vos favoris, vos inscriptions et votre ville restent sur votre appareil."
                 </p>
             </Section>
             <Section title="Propositions et signalements">
                 {if is_demo() {
                     view! {
                         <p>
-                            "Cette version n'envoie rien : vos saisies restent dans votre navigateur et vous pouvez les effacer."
+                            "Rien n'est envoyé : vos saisies restent dans votre navigateur."
                         </p>
                     }
                 } else {
@@ -258,7 +201,7 @@ pub fn Privacy() -> impl IntoView {
             </Section>
             <Section title="Cartes">
                 <p>
-                    "Les pages avec une carte chargent des images depuis OpenStreetMap, qui reçoit alors votre adresse IP. Les adresses sont aussi écrites dans la page."
+                    "Les cartes viennent d'OpenStreetMap, qui reçoit alors votre adresse IP."
                 </p>
             </Section>
             <Section title="Vos droits">

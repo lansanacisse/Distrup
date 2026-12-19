@@ -6,9 +6,8 @@ use leptos::{html::Main, prelude::*};
 use leptos_router::{components::Outlet, hooks::use_location};
 
 /// Menu du haut, sur ordinateur et tablette.
-const LINKS: [(&str, &str); 4] = [
+const LINKS: [(&str, &str); 3] = [
     ("/associations", "Annuaire"),
-    ("/villes", "Villes"),
     ("/inscriptions", "Mes inscriptions"),
     ("/a-propos", "À propos"),
 ];
@@ -134,7 +133,7 @@ fn TabBar() -> impl IntoView {
     let current = move |path: &'static str| {
         is_at(pathname, |now| match path {
             "/" => now.trim_end_matches('/').is_empty(),
-            "/associations" => now.starts_with(path) || now.starts_with("/villes"),
+            "/associations" => now.starts_with(path),
             "/reglages" => [path, "/aide", "/signaler", "/confidentialite", "/a-propos"]
                 .iter()
                 .any(|page| now.starts_with(page)),
@@ -192,13 +191,8 @@ fn Footer() -> impl IntoView {
     ];
     view! {
         <footer class="mt-24 bg-plum text-white max-md:hidden">
-            <div class="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 py-12">
-                <div>
-                    <Logo inverted=true />
-                    <p class="mt-4 max-w-sm text-white/80">
-                        "Distrup ne remplace pas les associations : il les rend visibles."
-                    </p>
-                </div>
+            <div class="wrap flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-12">
+                <Logo inverted=true />
                 <ul class="flex flex-wrap gap-x-6">
                     {links
                         .map(|(path, label)| {

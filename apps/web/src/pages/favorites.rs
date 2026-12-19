@@ -29,10 +29,7 @@ pub fn FavoritesPage() -> impl IntoView {
     });
     view! {
         <PageTitle text="Favoris" />
-        <PageHeader
-            title="Favoris"
-            text="Vos associations, enregistrées dans ce navigateur uniquement. Aucun compte nécessaire."
-        />
+        <PageHeader title="Favoris" />
         <div class="wrap">
             {loaded(
                 found,
@@ -41,7 +38,6 @@ pub fn FavoritesPage() -> impl IntoView {
                         view! {
                             <EmptyState
                                 title="Pas encore de favori"
-                                text="Touchez le cœur d'une association pour la retrouver ici."
                             >
                                 <a class="btn-primary" href=url("/associations")>
                                     "Parcourir l'annuaire"

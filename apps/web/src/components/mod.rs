@@ -5,7 +5,7 @@ mod icon;
 mod map;
 
 pub use card::{AssociationList, FavoriteButton};
-pub use distribution::{DistributionRow, RegisterButton};
+pub use distribution::{DistributionRow, Register};
 pub use form::{
     Area, Errors, FormError, Honeypot, Select, TextField, set_error, set_errors, text_opt,
 };
@@ -39,7 +39,7 @@ fn web_sys_path(uri: &str) -> Option<String> {
     Some(path.trim_end_matches('/').to_owned())
 }
 
-/// Lien interne : `url("/villes")` devient `/Distrup/villes` si besoin. Pour
+/// Lien interne : `url("/aide")` devient `/Distrup/aide` si besoin. Pour
 /// `href` uniquement : `use_navigate` ajoute déjà ce préfixe.
 pub fn url(path: &str) -> String {
     format!("{}{path}", base_path())
@@ -106,15 +106,10 @@ pub fn ErrorState(error: ApiError, on_retry: impl Fn() + 'static) -> impl IntoVi
 }
 
 #[component]
-pub fn EmptyState(
-    #[prop(into)] title: String,
-    #[prop(into)] text: String,
-    children: Children,
-) -> impl IntoView {
+pub fn EmptyState(#[prop(into)] title: String, children: Children) -> impl IntoView {
     view! {
         <div class="rounded-card border border-dashed border-line bg-mist/50 px-6 py-12 text-center">
-            <h2 class="text-xl">{title}</h2>
-            <p class="mx-auto mt-2 mb-6 max-w-md text-muted">{text}</p>
+            <h2 class="mb-6 text-xl">{title}</h2>
             <div class="flex flex-wrap justify-center gap-3">{children()}</div>
         </div>
     }

@@ -29,18 +29,6 @@ pub async fn cities() -> Reply<Vec<City>> {
     }
 }
 
-pub async fn city(slug: String) -> Reply<City> {
-    match API_URL {
-        Some(api) => http::get(api, &format!("/cities/{slug}")).await,
-        None => DIRECTORY
-            .cities
-            .iter()
-            .find(|city| city.slug == slug)
-            .cloned()
-            .ok_or_else(not_found),
-    }
-}
-
 pub async fn categories() -> Reply<Vec<Category>> {
     match API_URL {
         Some(api) => http::get(api, "/categories").await,

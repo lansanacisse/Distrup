@@ -211,6 +211,7 @@ pub fn association(
             description: None,
             schedule,
             access_conditions: None,
+            registration_url: None,
             products,
         });
     }

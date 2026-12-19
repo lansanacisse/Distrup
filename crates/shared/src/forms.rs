@@ -278,6 +278,9 @@ pub struct DistributionInput {
     #[validate(length(max = 500))]
     pub access_conditions: Option<String>,
     #[serde(default)]
+    #[validate(custom(function = check_web_url))]
+    pub registration_url: Option<String>,
+    #[serde(default)]
     #[validate(length(max = 30))]
     pub products: Vec<String>,
 }
@@ -426,6 +429,7 @@ impl Form for AssociationInput {
                     description: squish_opt(d.description.as_deref()),
                     schedule: squish_opt(d.schedule.as_deref()),
                     access_conditions: squish_opt(d.access_conditions.as_deref()),
+                    registration_url: squish_opt(d.registration_url.as_deref()),
                     products: d
                         .products
                         .iter()
@@ -481,6 +485,7 @@ impl From<&Association> for AssociationInput {
                     description: d.description,
                     schedule: d.schedule,
                     access_conditions: d.access_conditions,
+                    registration_url: d.registration_url,
                     products: d.products,
                 })
                 .collect(),
@@ -562,6 +567,7 @@ mod tests {
             description: None,
             schedule: None,
             access_conditions: None,
+            registration_url: Some("javascript:alert(1)".into()),
             products: vec![],
         });
         form.collection_points.push(CollectionPointInput {
@@ -572,6 +578,7 @@ mod tests {
         });
         let errors = form.checked().unwrap_err();
         assert!(errors.contains_key("distributions.0.title"), "{errors:?}");
+        assert!(errors.contains_key("distributions.0.registration_url"));
         assert!(errors.contains_key("collection_points.0.latitude"));
     }
 

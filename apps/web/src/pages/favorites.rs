@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{CardGrid, EmptyState, PageTitle, loaded, url},
+    components::{AssociationList, EmptyState, PageTitle, loaded, url},
     services::{directory::all_associations, favorites::Favorites},
 };
 use distrup_shared::{AssociationQuery, MAX_IDS};
@@ -50,7 +50,7 @@ pub fn FavoritesPage() -> impl IntoView {
                         }
                             .into_any()
                     } else {
-                        view! { <CardGrid associations /> }.into_any()
+                        view! { <AssociationList associations /> }.into_any()
                     }
                 },
             )}

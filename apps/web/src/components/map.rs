@@ -32,11 +32,11 @@ pub fn MapView(
 
     view! {
         <div class=format!(
-            "relative isolate overflow-hidden rounded-card border border-line bg-sand {size}",
+            "relative isolate overflow-hidden rounded-card border border-line bg-mist {size}",
         )>
             <div node_ref=node class="h-full" role="region" aria-label="Carte interactive"></div>
             <Show when=move || failed.get()>
-                <p role="status" class="absolute inset-0 grid place-items-center bg-sand p-6 text-center text-muted">
+                <p role="status" class="absolute inset-0 grid place-items-center bg-mist p-6 text-center text-muted">
                     "La carte n'a pas pu être chargée. Les adresses restent disponibles dans la page."
                 </p>
             </Show>

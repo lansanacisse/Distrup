@@ -36,9 +36,9 @@ pub fn PageHeader(
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     view! {
-        <div class="wrap pt-10 pb-8 sm:pt-14">
-            <h1 class="text-4xl sm:text-5xl">{title}</h1>
-            <p class="mt-3 max-w-2xl text-lg text-muted">{text}</p>
+        <div class="wrap pt-6 pb-5 md:pt-14 md:pb-8">
+            <h1 class="text-4xl leading-none md:text-7xl">{title}</h1>
+            <p class="mt-2 max-w-2xl text-lg md:mt-5 md:text-xl text-muted">{text}</p>
             {children.map(|children| children())}
         </div>
     }

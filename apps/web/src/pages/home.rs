@@ -1,5 +1,5 @@
 use crate::{
-    components::{CardGrid, Icon, loaded, url},
+    components::{AssociationList, Icon, loaded, url},
     services::{
         directory::{all_associations, associations, cities},
         local, time,
@@ -21,33 +21,37 @@ pub fn Home() -> impl IntoView {
     });
     view! {
         <Title text="Distrup, l'aide alimentaire étudiante" />
-        <section class="wrap grid items-center gap-10 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-            <div>
-                <h1 class="text-5xl leading-[1.05] font-extrabold sm:text-6xl">
-                    "Un repas, un colis, tout près de votre campus"
-                </h1>
-                <p class="mt-5 max-w-xl text-xl text-muted">
+        <section class="wrap pt-6 pb-8 md:pt-20 md:pb-12">
+            <h1 class="max-w-4xl text-4xl leading-none md:text-7xl lg:text-8xl">
+                "Un repas, un colis, tout près de votre campus"
+            </h1>
+            <div class="mt-5 grid gap-x-12 md:mt-8 lg:grid-cols-[1fr_1.2fr]">
+                <p class="max-w-md text-xl text-muted max-md:hidden">
                     "Distrup rassemble les distributions alimentaires, repas et épiceries solidaires pour étudiants. Gratuit, sans compte."
                 </p>
-                <SearchBox />
+                <div>
+                    <SearchBox />
+                </div>
             </div>
+        </section>
+        <section class="md:wrap">
             <Today />
         </section>
 
-        <section class="bg-sand py-16">
+        <section class="py-10 md:py-20">
             <div class="wrap">
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-                    <h2 class="text-3xl">"Dans l'annuaire"</h2>
+                    <h2 class="text-3xl md:text-5xl">"Dans l'annuaire"</h2>
                     <a class="link" href=url("/associations")>
                         "Voir toutes les associations"
                     </a>
                 </div>
-                {loaded(featured, |page| view! { <CardGrid associations=page.items /> })}
+                {loaded(featured, |page| view! { <AssociationList associations=page.items /> })}
             </div>
         </section>
 
-        <section class="wrap py-16">
-            <h2 class="text-3xl">"Comment ça marche"</h2>
+        <section class="wrap pb-12 md:pb-20">
+            <h2 class="text-3xl md:text-5xl">"Comment ça marche"</h2>
             <ol class="mt-8 grid gap-8 md:grid-cols-3">
                 {[
                     ("Cherchez votre ville", "Par son nom ou votre code postal. Rien à installer, rien à créer."),
@@ -55,14 +59,10 @@ pub fn Home() -> impl IntoView {
                     ("Allez-y", "Gardez l'adresse dans vos favoris pour la retrouver la semaine suivante."),
                 ]
                     .into_iter()
-                    .enumerate()
-                    .map(|(index, (title, text))| {
+                    .map(|(title, text)| {
                         view! {
-                            <li class="border-t-2 border-leaf pt-4">
-                                <span class="font-display text-lg font-bold text-leaf" aria-hidden="true">
-                                    {index + 1}
-                                </span>
-                                <h3 class="mt-1 text-xl">{title}</h3>
+                            <li>
+                                <h3 class="text-2xl">{title}</h3>
                                 <p class="mt-2 text-muted">{text}</p>
                             </li>
                         }
@@ -72,16 +72,16 @@ pub fn Home() -> impl IntoView {
         </section>
 
         <section class="wrap grid gap-4 md:grid-cols-2">
-            <div class="rounded-card bg-leaf p-8 text-white">
+            <div class="rounded-3xl bg-plum p-8 text-white">
                 <h2 class="text-2xl">"Il manque une association ?"</h2>
                 <p class="mt-2 mb-6 max-w-md text-white/85">
                     "Envoyez-nous son nom et un lien pour la vérifier. Nous contrôlons chaque fiche avant de la publier."
                 </p>
-                <a class="btn bg-white text-leaf-dark hover:bg-leaf-soft" href=url("/proposer")>
+                <a class="btn bg-white text-plum hover:bg-mist" href=url("/proposer")>
                     "Proposer une association"
                 </a>
             </div>
-            <div class="card p-8">
+            <div class="rounded-3xl bg-mist p-8">
                 <h2 class="text-2xl">"Vous avez de quoi donner ?"</h2>
                 <p class="mt-2 mb-6 max-w-md text-muted">
                     "Conserves, pâtes, produits d'hygiène : trouvez où les déposer et à quels horaires."
@@ -133,12 +133,12 @@ fn SearchBox() -> impl IntoView {
     };
 
     view! {
-        <form role="search" class="relative mt-8 max-w-xl" on:submit=submit>
+        <form role="search" class="relative md:max-lg:mt-8" on:submit=submit>
             <label for="recherche" class="mb-2 block font-semibold">
                 "Votre ville ou votre code postal"
             </label>
-            <div class="flex items-center gap-2 rounded-xl border-2 border-leaf bg-white p-1.5 focus-within:outline-3 focus-within:outline-leaf/25">
-                <Icon name="search" class="ml-2 size-5 text-leaf" />
+            <div class="flex items-center gap-2 rounded-full border-2 border-plum bg-white p-1.5 pl-3 focus-within:outline-3 focus-within:outline-plum/25">
+                <Icon name="search" class="ml-2 size-5 text-plum" />
                 <input
                     id="recherche"
                     type="search"
@@ -164,7 +164,7 @@ fn SearchBox() -> impl IntoView {
                                         <li>
                                             <a
                                                 href=url(&format!("/villes/{}", city.slug))
-                                                class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-leaf-soft"
+                                                class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-mist"
                                             >
                                                 <span class="font-semibold">{city.name}</span>
                                                 <span class="text-muted">
@@ -239,11 +239,11 @@ fn Today() -> impl IntoView {
     let all = LocalResource::new(|| all_associations(AssociationQuery::default()));
     let weekday = RwSignal::new(time::today());
     view! {
-        <section aria-labelledby="jour" class="rounded-2xl bg-leaf-dark p-5 text-white sm:p-7">
-            <h2 id="jour" class="text-2xl">
+        <section aria-labelledby="jour" class="bg-mirabelle px-4 py-6 sm:px-6 md:rounded-3xl md:p-10">
+            <h2 id="jour" class="text-3xl md:text-5xl">
                 {move || format!("Ouvert le {}", weekday_label(weekday.get()).to_lowercase())}
             </h2>
-            <div class="mt-4 grid grid-cols-7 gap-1" role="group" aria-label="Jour de la semaine">
+            <div class="mt-6 grid grid-cols-7 gap-1 sm:max-w-xl" role="group" aria-label="Jour de la semaine">
                 {(1..=7)
                     .map(|day| {
                         let name = weekday_label(day);
@@ -252,7 +252,7 @@ fn Today() -> impl IntoView {
                                 type="button"
                                 aria-label=name
                                 aria-pressed=move || (weekday.get() == day).to_string()
-                                class="min-h-11 rounded-lg text-sm font-semibold text-white/75 hover:bg-white/10 focus-visible:outline-white aria-pressed:bg-sprout aria-pressed:text-leaf-dark"
+                                class="min-h-11 rounded-full font-medium hover:bg-white/50 aria-pressed:bg-plum aria-pressed:text-white"
                                 on:click=move |_| weekday.set(day)
                             >
                                 {name.chars().take(3).collect::<String>()}
@@ -267,7 +267,7 @@ fn Today() -> impl IntoView {
                         let open = open_on(&associations, weekday.get());
                         if open.is_empty() {
                             view! {
-                                <p class="py-6 text-white/75">"Aucune distribution habituelle ce jour-là."</p>
+                                <p class="py-6">"Aucune distribution habituelle ce jour-là."</p>
                             }
                                 .into_any()
                         } else {
@@ -279,13 +279,13 @@ fn Today() -> impl IntoView {
                         }
                     }
                     Some(Err(_)) => {
-                        view! { <p class="py-6 text-white/75">"Horaires indisponibles pour le moment."</p> }
+                        view! { <p class="py-6">"Horaires indisponibles pour le moment."</p> }
                             .into_any()
                     }
-                    None => view! { <p class="py-6 text-white/75">"Chargement…"</p> }.into_any(),
+                    None => view! { <p class="py-6">"Chargement…"</p> }.into_any(),
                 }}
             </div>
-            <p class="mt-3 text-sm text-white/70">
+            <p class="mt-3 text-sm">
                 "D'après les horaires habituels. Vérifiez la fiche avant de partir."
             </p>
         </section>
@@ -297,16 +297,16 @@ fn TodayRow(association: Association, hour: OpeningHour) -> impl IntoView {
     view! {
         <a
             href=url(&format!("/associations/{}", association.slug))
-            class="group flex items-center gap-4 border-b border-white/15 py-3 last:border-0 focus-visible:outline-white"
+            class="group flex items-baseline gap-4 border-b border-plum/20 py-4 last:border-0 sm:gap-10"
         >
-            <span class="w-28 shrink-0 font-semibold whitespace-nowrap text-sprout tabular-nums">
+            <span class="w-28 shrink-0 text-lg font-medium whitespace-nowrap tabular-nums sm:w-40 sm:text-2xl">
                 {hour.range_label()}
             </span>
             <span class="min-w-0">
-                <span class="block truncate font-semibold group-hover:underline">
+                <span class="block text-lg font-medium underline-offset-4 group-hover:underline sm:text-2xl">
                     {association.name}
                 </span>
-                <span class="text-sm text-white/75">{association.city.name}</span>
+                <span>{association.city.name}</span>
             </span>
         </a>
     }

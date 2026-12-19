@@ -37,7 +37,7 @@ pub fn Suggest() -> impl IntoView {
 pub fn DemoNotice() -> impl IntoView {
     is_demo().then(|| {
         view! {
-            <p class="rounded-lg bg-sun-soft px-4 py-3 text-sun-ink">
+            <p class="rounded-lg bg-mirabelle px-4 py-3 text-plum">
                 <strong>"Version de démonstration. "</strong>
                 "Votre envoi reste dans ce navigateur : personne ne le reçoit."
             </p>
@@ -49,7 +49,7 @@ pub fn DemoNotice() -> impl IntoView {
 pub fn Confirmation(#[prop(into)] title: String, children: Children) -> impl IntoView {
     view! {
         <div role="status" class="card p-8 text-center">
-            <span class="mx-auto grid size-14 place-items-center rounded-full bg-leaf-soft text-leaf">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-mist text-plum">
                 <Icon name="check" class="size-7" />
             </span>
             <h2 class="mt-4 text-2xl">{title}</h2>

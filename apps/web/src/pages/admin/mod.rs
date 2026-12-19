@@ -37,9 +37,9 @@ pub fn run<T: 'static>(
 #[component]
 pub fn Status(label: &'static str, tone: &'static str) -> impl IntoView {
     let color = match tone {
-        "good" => "bg-leaf-soft text-leaf-dark",
-        "wait" => "bg-sun-soft text-sun-ink",
-        _ => "bg-sand text-muted",
+        "good" => "bg-mist text-plum",
+        "wait" => "bg-mirabelle text-plum",
+        _ => "bg-mist text-muted",
     };
     view! {
         <span class=format!(

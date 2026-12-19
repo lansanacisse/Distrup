@@ -117,7 +117,7 @@ fn PointCard(entry: CollectionPointEntry) -> impl IntoView {
                 {entry.is_demo.then(|| view! { <DemoBadge /> })}
             </div>
             <p class="mt-2 flex items-start gap-2">
-                <Icon name="pin" class="mt-1 size-4 text-leaf" />
+                <Icon name="pin" class="mt-1 size-4 text-plum" />
                 {p.address}
             </p>
             {p
@@ -125,7 +125,7 @@ fn PointCard(entry: CollectionPointEntry) -> impl IntoView {
                 .map(|text| {
                     view! {
                         <p class="mt-1 flex items-start gap-2">
-                            <Icon name="clock" class="mt-1 size-4 text-leaf" />
+                            <Icon name="clock" class="mt-1 size-4 text-plum" />
                             {text}
                         </p>
                     }

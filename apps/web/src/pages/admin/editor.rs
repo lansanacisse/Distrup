@@ -77,7 +77,7 @@ pub fn Edit() -> impl IntoView {
 fn Group(title: &'static str, children: Children) -> impl IntoView {
     view! {
         <fieldset class="border-t border-line pt-6">
-            <legend class="float-left mb-4 w-full font-display text-xl font-bold">{title}</legend>
+            <legend class="float-left mb-4 w-full text-xl font-bold">{title}</legend>
             <div class="clear-both grid gap-5 sm:grid-cols-2">{children()}</div>
         </fieldset>
     }
@@ -210,7 +210,7 @@ fn Editor(
     let error_at = move |key: &'static str| {
         move || {
             errors.with(|errors| errors.get(key).cloned()).map(
-                |message| view! { <p class="font-medium text-clay sm:col-span-2">{message}</p> },
+                |message| view! { <p class="font-medium text-plum sm:col-span-2">{message}</p> },
             )
         }
     };
@@ -339,7 +339,7 @@ fn Editor(
                     hint="Laissez vide pour la déduire du nom."
                 />
                 <label class="flex min-h-11 items-center gap-3 sm:col-span-2">
-                    <input type="checkbox" class="size-5 accent-leaf" bind:checked=mark_verified />
+                    <input type="checkbox" class="size-5 accent-plum" bind:checked=mark_verified />
                     "J'ai vérifié ces informations aujourd'hui"
                 </label>
             </Group>
@@ -409,7 +409,7 @@ fn Categories(categories: Vec<Category>, chosen: RwSignal<Vec<Uuid>>) -> impl In
                             <label class="flex min-h-11 items-center gap-2">
                                 <input
                                     type="checkbox"
-                                    class="size-5 accent-leaf"
+                                    class="size-5 accent-plum"
                                     prop:checked=move || chosen.with(|ids| ids.contains(&id))
                                     on:change=move |_| toggle(id)
                                 />
@@ -481,7 +481,7 @@ fn DistributionFields(
         let labels = Frequency::ALL.iter();
         frequencies.extend(labels.map(|f| (f.to_string(), f.label().to_owned())));
         view! {
-            <div class="grid gap-5 rounded-card bg-cream p-5 sm:grid-cols-2">
+            <div class="grid gap-5 rounded-card bg-white p-5 sm:grid-cols-2">
                 <TextField name=key("title") label="Titre" value=d.title errors required=true />
                 <Select
                     name=key("kind")
@@ -550,7 +550,7 @@ fn PointFields(
         let index = index.get();
         let key = |field| format!("collection_points.{index}.{field}");
         view! {
-            <div class="grid gap-5 rounded-card bg-cream p-5 sm:grid-cols-2">
+            <div class="grid gap-5 rounded-card bg-white p-5 sm:grid-cols-2">
                 <TextField name=key("name") label="Nom" value=p.name errors required=true />
                 <TextField name=key("address") label="Adresse" value=p.address errors required=true />
                 <TextField name=key("latitude") label="Latitude" value=p.latitude errors />

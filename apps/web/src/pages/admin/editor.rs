@@ -1,9 +1,8 @@
-//! Création et modification d'une fiche, avec ses distributions, horaires et
-//! points de collecte.
+//! Création et modification d'une fiche, avec ses distributions et horaires.
 
 use super::{
     Heading,
-    drafts::{DistributionDraft, HourDraft, PointDraft, number, optional, parse_number, text},
+    drafts::{DistributionDraft, HourDraft, number, optional, parse_number, text},
     run,
 };
 use crate::{
@@ -12,8 +11,8 @@ use crate::{
 };
 use distrup_domain::{AssociationStatus, DistributionKind, Frequency};
 use distrup_shared::{
-    AssociationInput, Category, City, CollectionPointInput, Form, MAX_ADDRESS, MAX_DESCRIPTION,
-    MAX_NAME, MAX_SCHEDULE, weekday_label,
+    AssociationInput, Category, City, Form, MAX_ADDRESS, MAX_DESCRIPTION, MAX_NAME, MAX_SCHEDULE,
+    weekday_label,
 };
 use leptos::prelude::*;
 use leptos_router::hooks::{use_navigate, use_params_map};
@@ -136,12 +135,9 @@ fn Editor(
         .map(|hour| HourDraft::new(next_key(), hour))
         .collect();
     let hours = RwSignal::new(hours);
-    let points: Vec<_> = input
-        .collection_points
-        .into_iter()
-        .map(|p| PointDraft::new(next_key(), p))
-        .collect();
-    let points = RwSignal::new(points);
+    // Le site ne montre plus ces points, mais une fiche est enregistrée en bloc :
+    // les renvoyer évite d'effacer ceux de la base.
+    let points = StoredValue::new(input.collection_points);
 
     let read = move || -> Result<AssociationInput, BTreeMap<String, String>> {
         let mut bad = BTreeMap::new();
@@ -176,10 +172,7 @@ fn Editor(
             distributions: distributions
                 .with_untracked(|list| list.iter().map(|d| d.read()).collect()),
             opening_hours: opening_hours.unwrap_or_default(),
-            collection_points: points.with_untracked(|list| {
-                let numbered = list.iter().enumerate();
-                numbered.map(|(index, p)| p.read(index, &mut bad)).collect()
-            }),
+            collection_points: points.get_value(),
         };
         match input.checked() {
             Ok(input) if bad.is_empty() => Ok(input),
@@ -293,29 +286,6 @@ fn Editor(
                         on_add=move || {
                             let draft = DistributionDraft::empty(next_key());
                             distributions.update(|list| list.push(draft));
-                        }
-                    />
-                </div>
-            </Group>
-
-            <Group title="Points de collecte">
-                {error_at("collection_points")} <div class="space-y-4 sm:col-span-2">
-                    <ForEnumerate
-                        each=move || points.get()
-                        key=|p| p.key
-                        children=move |index, draft| {
-                            let on_remove = Callback::new(move |()| {
-                                points.update(|list| list.retain(|p| p.key != draft.key));
-                            });
-                            view! { <PointFields index draft errors on_remove /> }
-                        }
-                    />
-                    <AddButton
-                        label="Ajouter un point de collecte"
-                        on_add=move || {
-                            let empty = CollectionPointInput::default();
-                            let draft = PointDraft::new(next_key(), empty);
-                            points.update(|list| list.push(draft));
                         }
                     />
                 </div>
@@ -532,37 +502,6 @@ fn DistributionFields(
                     on:click=move |_| on_remove.run(())
                 >
                     "Retirer cette distribution"
-                </button>
-            </div>
-        }
-    }
-}
-
-#[component]
-fn PointFields(
-    index: ReadSignal<usize>,
-    draft: PointDraft,
-    errors: Errors,
-    on_remove: Callback<()>,
-) -> impl IntoView {
-    let p = draft;
-    move || {
-        let index = index.get();
-        let key = |field| format!("collection_points.{index}.{field}");
-        view! {
-            <div class="grid gap-5 rounded-card bg-white p-5 sm:grid-cols-2">
-                <TextField name=key("name") label="Nom" value=p.name errors required=true />
-                <TextField name=key("address") label="Adresse" value=p.address errors required=true />
-                <TextField name=key("latitude") label="Latitude" value=p.latitude errors />
-                <TextField name=key("longitude") label="Longitude" value=p.longitude errors />
-                <TextField name=key("schedule") label="Horaires" value=p.schedule errors />
-                <TextField name=key("description") label="Description" value=p.description errors />
-                <button
-                    type="button"
-                    class="link min-h-11 justify-self-start"
-                    on:click=move |_| on_remove.run(())
-                >
-                    "Retirer ce point"
                 </button>
             </div>
         }

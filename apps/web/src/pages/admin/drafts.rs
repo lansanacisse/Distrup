@@ -3,7 +3,7 @@
 
 use crate::components::text_opt;
 use distrup_domain::DistributionKind;
-use distrup_shared::{CollectionPointInput, DistributionInput, OpeningHour};
+use distrup_shared::{DistributionInput, OpeningHour};
 use leptos::prelude::*;
 use std::collections::BTreeMap;
 
@@ -128,42 +128,5 @@ impl HourDraft {
             opening_time: time(self.opening)?,
             closing_time: time(self.closing)?,
         })
-    }
-}
-
-#[derive(Clone, Copy)]
-pub struct PointDraft {
-    pub key: usize,
-    pub name: Text,
-    pub address: Text,
-    pub latitude: Text,
-    pub longitude: Text,
-    pub schedule: Text,
-    pub description: Text,
-}
-
-impl PointDraft {
-    pub fn new(key: usize, p: CollectionPointInput) -> Self {
-        Self {
-            key,
-            name: text(p.name),
-            address: text(p.address),
-            latitude: number(p.latitude),
-            longitude: number(p.longitude),
-            schedule: optional(p.schedule),
-            description: optional(p.description),
-        }
-    }
-
-    pub fn read(self, index: usize, bad: &mut BTreeMap<String, String>) -> CollectionPointInput {
-        let key = |field| format!("collection_points.{index}.{field}");
-        CollectionPointInput {
-            name: self.name.get_untracked(),
-            address: self.address.get_untracked(),
-            latitude: parse_number(self.latitude, key("latitude"), bad),
-            longitude: parse_number(self.longitude, key("longitude"), bad),
-            schedule: text_opt(self.schedule),
-            description: text_opt(self.description),
-        }
     }
 }

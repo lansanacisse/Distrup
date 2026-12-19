@@ -22,7 +22,7 @@
 | Favoris locaux | Conservés. Ceux de l'application Android ne sont pas transférables : ils n'existent que sur chaque téléphone. |
 | Suggestion d'association | Conservée, avec une source obligatoire pour pouvoir vérifier |
 | FAQ, confidentialité, soutien PayPal | Conservés : `/aide`, `/confidentialite`, `/a-propos` |
-| Points de collecte | Annoncés dans le README mais absents du code : réalisés |
+| Points de collecte | Retirés du site : Distrup ne recense que les distributions. La table et la route de l'API restent, pour ne perdre aucune donnée. |
 | Application Android | Conservée telle quelle, tant que le site ne la remplace pas |
 
 ## Schéma Firestore

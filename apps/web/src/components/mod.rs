@@ -1,9 +1,11 @@
 mod card;
+mod distribution;
 mod form;
 mod icon;
 mod map;
 
 pub use card::{AssociationList, FavoriteButton};
+pub use distribution::{DistributionRow, RegisterButton};
 pub use form::{
     Area, Errors, FormError, Honeypot, Select, TextField, set_error, set_errors, text_opt,
 };

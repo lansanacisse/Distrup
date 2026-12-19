@@ -1,57 +1,20 @@
 use super::{PageHeader, home::count_label};
 use crate::{
     components::{AssociationList, EmptyState, PageTitle, loaded, url},
-    services::{
-        directory::{all_associations, cities, city},
-        local,
-    },
+    services::directory::{all_associations, cities, city},
 };
-use distrup_shared::{AssociationQuery, City, search_cities};
+use distrup_shared::{AssociationQuery, City};
 use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
 
 #[component]
 pub fn Cities() -> impl IntoView {
     let all = LocalResource::new(cities);
-    let text = RwSignal::new(String::new());
     view! {
         <PageTitle text="Villes" />
-        <PageHeader title="Villes" text="Choisissez la vôtre pour voir les associations qui y distribuent.">
-            <label for="filtre-ville" class="mt-6 mb-1.5 block font-semibold">
-                "Nom ou code postal"
-            </label>
-            <input id="filtre-ville" type="search" class="input max-w-sm" bind:value=text />
-        </PageHeader>
+        <PageHeader title="Villes" text="Choisissez la vôtre pour voir les associations qui y distribuent." />
         <div class="wrap">
-            {loaded(
-                all,
-                move |cities| {
-                    let cities = StoredValue::new(cities);
-                    view! {
-                        {move || {
-                            let found: Vec<City> = cities
-                                .with_value(|cities| {
-                                    search_cities(cities, &text.get()).into_iter().cloned().collect()
-                                });
-                            if found.is_empty() {
-                                view! {
-                                    <EmptyState
-                                        title="Cette ville n'est pas encore couverte"
-                                        text="Vous y connaissez une distribution ? Proposez-la : nous ajouterons la ville avec elle."
-                                    >
-                                        <a class="btn-primary" href=url("/proposer")>
-                                            "Proposer une association"
-                                        </a>
-                                    </EmptyState>
-                                }
-                                    .into_any()
-                            } else {
-                                view! { <CityList cities=found /> }.into_any()
-                            }
-                        }}
-                    }
-                },
-            )}
+            {loaded(all, |cities| view! { <CityList cities /> })}
         </div>
     }
 }
@@ -96,7 +59,6 @@ pub fn CityDetail() -> impl IntoView {
         let slug = slug.get();
         async move {
             let city = city(slug.clone()).await?;
-            local::remember_city(&city.slug, &city.name);
             let query = AssociationQuery {
                 city: Some(slug),
                 ..Default::default()

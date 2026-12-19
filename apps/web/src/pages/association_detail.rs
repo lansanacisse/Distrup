@@ -1,6 +1,8 @@
 use crate::{
-    components::{DemoBadge, FavoriteButton, Icon, MapView, PageTitle, loaded, url},
-    services::{directory::association, map::Marker, time},
+    components::{
+        DemoBadge, FavoriteButton, Icon, MapView, PageTitle, RegisterButton, loaded, url,
+    },
+    services::{directory::association, map::Marker, registrations::Registration, time},
 };
 use distrup_shared::{Association, Distribution, OpeningHour, weekday_label};
 use leptos::prelude::*;
@@ -25,6 +27,7 @@ pub fn AssociationDetail() -> impl IntoView {
 fn Sheet(association: Association) -> impl IntoView {
     let a = association;
     let address = a.full_address();
+    let association = a.clone();
     let directions = format!(
         "https://www.openstreetmap.org/search?query={}",
         String::from(js_sys::encode_uri_component(&address))
@@ -104,40 +107,13 @@ fn Sheet(association: Association) -> impl IntoView {
                                     .distributions
                                     .iter()
                                     .cloned()
-                                    .map(|distribution| view! { <DistributionCard distribution /> })
+                                    .map(|distribution| view! { <DistributionCard association=association.clone() distribution /> })
                                     .collect_view()}
                             </div>
                         }
                             .into_any()
                     }}
                 </section>
-                {(!a.collection_points.is_empty())
-                    .then(|| {
-                        view! {
-                            <section aria-labelledby="dons">
-                                <h2 id="dons" class="text-2xl">
-                                    "Où donner"
-                                </h2>
-                                <ul class="mt-4 space-y-3">
-                                    {a
-                                        .collection_points
-                                        .iter()
-                                        .cloned()
-                                        .map(|point| {
-                                            view! {
-                                                <li class="card p-5">
-                                                    <h3 class="text-lg">{point.name}</h3>
-                                                    <p class="text-muted">{point.address}</p>
-                                                    <p>{point.schedule}</p>
-                                                    <p class="mt-1 text-muted">{point.description}</p>
-                                                </li>
-                                            }
-                                        })
-                                        .collect_view()}
-                                </ul>
-                            </section>
-                        }
-                    })}
             </div>
 
             <aside class="space-y-5">
@@ -179,8 +155,17 @@ fn Sheet(association: Association) -> impl IntoView {
 }
 
 #[component]
-fn DistributionCard(distribution: Distribution) -> impl IntoView {
+fn DistributionCard(association: Association, distribution: Distribution) -> impl IntoView {
     let d = distribution;
+    let date = association
+        .next_slot(&d, time::local_now())
+        .map(|slot| slot.date);
+    let registration = Registration {
+        association: association.id,
+        distribution: d.title.clone(),
+        date,
+    };
+    let title = d.title.clone();
     view! {
         <article class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -207,6 +192,16 @@ fn DistributionCard(distribution: Distribution) -> impl IntoView {
                     })
                     .collect_view()}
             </dl>
+            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <RegisterButton registration title />
+                <p class="text-muted">
+                    {date
+                        .map_or_else(
+                            || "Date à confirmer".to_owned(),
+                            |date| format!("Prochaine : {}", time::day_label(date).to_lowercase()),
+                        )}
+                </p>
+            </div>
         </article>
     }
 }

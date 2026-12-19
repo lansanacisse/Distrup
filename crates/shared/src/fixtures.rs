@@ -1,4 +1,5 @@
-//! Données de démonstration, entièrement fictives hormis les villes.
+//! Données incluses à la compilation : l'annuaire réel publié sur le site
+//! statique, et des fiches fictives pour le développement et les tests.
 
 use crate::{Association, Category, City, Report, Suggestion};
 use serde::Deserialize;
@@ -15,10 +16,19 @@ pub struct Fixtures {
 }
 
 impl Fixtures {
-    /// Charge `fixtures/demo.json`, inclus à la compilation.
+    /// Structures réelles : `fixtures/annuaire.json`.
+    pub fn directory() -> Self {
+        Self::load(include_str!("../../../fixtures/annuaire.json"))
+    }
+
+    /// Associations fictives : `fixtures/demo.json`.
     pub fn demo() -> Self {
-        let mut data: Self = serde_json::from_str(include_str!("../../../fixtures/demo.json"))
-            .expect("fixtures/demo.json est contrôlé par les tests");
+        Self::load(include_str!("../../../fixtures/demo.json"))
+    }
+
+    fn load(json: &str) -> Self {
+        let mut data: Self =
+            serde_json::from_str(json).expect("les fixtures sont contrôlées par les tests");
         for city in &mut data.cities {
             city.association_count = data
                 .associations
@@ -43,6 +53,40 @@ mod tests {
             let city = data.cities.iter().find(|c| c.slug == slug).unwrap();
             assert!(city.association_count > 0, "{slug}");
             assert!(!city.postal_codes.is_empty(), "{slug}");
+        }
+    }
+
+    #[test]
+    fn every_published_structure_is_real_sourced_and_valid() {
+        let data = Fixtures::directory();
+        let raw: serde_json::Value =
+            serde_json::from_str(include_str!("../../../fixtures/annuaire.json")).unwrap();
+        let mut slugs = HashSet::new();
+        assert!(!data.associations.is_empty());
+        for (a, raw) in data
+            .associations
+            .iter()
+            .zip(raw["associations"].as_array().unwrap())
+        {
+            assert!(!a.is_demo, "{}", a.slug);
+            assert!(a.verified_at.is_some(), "{} : date absente", a.slug);
+            assert!(slugs.insert(&a.slug), "doublon {}", a.slug);
+            assert!(
+                data.cities
+                    .iter()
+                    .any(|c| (c.id, &c.slug) == (a.city.id, &a.city.slug)),
+                "{} : ville inconnue",
+                a.slug
+            );
+            let sources = raw["_sources"].as_array().unwrap();
+            assert!(!sources.is_empty(), "{} : source absente", a.slug);
+            for source in sources {
+                let source = source.as_str().unwrap();
+                assert!(source.starts_with("https://") && !source.contains("example."));
+            }
+            if let Err(errors) = AssociationInput::from(a).checked() {
+                panic!("{} : {errors:?}", a.slug);
+            }
         }
     }
 

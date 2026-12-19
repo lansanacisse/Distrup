@@ -12,8 +12,8 @@ Si le dépôt redevient privé, Pages exige une offre GitHub payante et le site 
 
 - **Chemin public** : `configure-pages` fournit `/<dépôt>` (ou rien avec un domaine personnalisé), Trunk l'écrit dans `<base href>`, l'application le lit. Rien n'est codé en dur.
 - **Adresses directes** : `scripts/prerender.mjs` crée une page par adresse connue. Les autres passent par `404.html`, qui démarre aussi l'application.
-- **Aucun secret, aucun serveur** : les données viennent de `fixtures/demo.json`.
-- **Moteurs de recherche** : les pages portent `noindex`, pour que des associations fictives n'y apparaissent pas.
+- **Aucun secret, aucun serveur** : les données viennent de `fixtures/annuaire.json`, où chaque fiche cite ses sources.
+- **Moteurs de recherche** : les pages portent `noindex`, tant que l'annuaire est incomplet.
 
 ## Essayer en local
 
@@ -25,6 +25,6 @@ node scripts/serve-static.mjs --base=/Distrup/     # http://127.0.0.1:4173/Distr
 
 ## Limites
 
-- Les associations sont fictives et le site l'affiche partout.
+- Les horaires ont été lus sur des sites officiels à la date de vérification de la fiche. Ils sont à relire régulièrement ; les repas du soir de Convives s'arrêtent à la fin de l'hiver.
 - Propositions et signalements restent dans le navigateur.
 - L'administration est un aperçu, effacé au rechargement.

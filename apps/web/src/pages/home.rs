@@ -27,7 +27,7 @@ pub fn Home() -> impl IntoView {
             <CityDistributions city />
         </section>
 
-        <p class="wrap pt-6 text-muted md:hidden">
+        <p class="wrap pt-6 text-muted">
             "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
         </p>
 
@@ -194,7 +194,7 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
                 .collect_view()}
         </ul>
         <p class="mt-2 text-sm">
-            "D'après les horaires habituels. Votre inscription est notée sur cet appareil : si l'association demande une réservation, contactez-la aussi."
+            "D'après les horaires habituels, hors jours fériés : appelez avant de vous déplacer. Votre inscription est notée sur cet appareil : si l'association demande une réservation, contactez-la aussi."
         </p>
     }
     .into_any()

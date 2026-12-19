@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'apps/web/dist');
 const shell = process.argv.includes('--shell');
-const data = JSON.parse(readFileSync(join(root, 'fixtures/demo.json'), 'utf8'));
+const data = JSON.parse(readFileSync(join(root, 'fixtures/annuaire.json'), 'utf8'));
 
 const escape = (text) => text
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -36,7 +36,7 @@ const pages = [
     .map((path) => [`admin${path}`, 'Administration', 'Aperçu de l\'administration de Distrup.']),
   ...data.cities.map((c) => [`villes/${c.slug}`, `Aide alimentaire à ${c.name}`, `Distributions alimentaires, repas et épiceries gratuites pour étudiants à ${c.name}.`]),
   ...data.associations.filter((a) => a.status === 'published')
-    .map((a) => [`associations/${a.slug}`, a.name, `Fiche fictive de démonstration, ${a.city.name}.`]),
+    .map((a) => [`associations/${a.slug}`, a.name, `${a.distributions[0].title}, ${a.distributions[0].schedule}. ${a.city.name}.`]),
 ];
 
 let template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -64,7 +64,7 @@ if (shell) {
   console.log('✔ politique de sécurité ajoutée');
   process.exit(0);
 }
-// Des associations fictives n'ont rien à faire dans un moteur de recherche.
+// Pas d'indexation tant que l'annuaire est incomplet et sans envoi de signalements.
 template = template.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
 
 const replace = (html, pattern, value) => {

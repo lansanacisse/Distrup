@@ -1,4 +1,4 @@
-// Parcours du site de démonstration, tel qu'il est publié.
+// Parcours du site statique, tel qu'il est publié, avec l'annuaire réel.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
 
@@ -22,9 +22,11 @@ const test = base.extend({
 const pages = [
   ['', 'tout près de votre campus'],
   ['associations', 'Annuaire'],
-  ['associations/le-panier-lorrain', 'Le Panier Lorrain'],
+  ['associations/cop1-nancy', 'Cop1 Nancy'],
+  ['associations/restos-du-coeur-nancy-patton', 'Nancy Patton'],
   ['villes', 'Villes'],
   ['villes/nancy', 'Aide alimentaire à Nancy'],
+  ['villes/paris', 'Aide alimentaire à Paris'],
   ['favoris', 'Favoris'],
   ['inscriptions', 'Mes inscriptions'],
   ['proposer', 'Proposer une association'],
@@ -112,12 +114,12 @@ test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ pa
   }
   await page.goto('associations');
   const search = page.getByRole('searchbox');
-  await search.fill('marmite');
-  await expect(page).toHaveURL(/associations\?q=marmite$/);
+  await search.fill('convives');
+  await expect(page).toHaveURL(/associations\?q=convives$/);
   await expect(page.getByRole('article')).toHaveCount(1);
-  await search.fill('54000');
+  await search.fill('54500');
   await expect(page).toHaveURL(/associations\?city=nancy$/);
-  await expect(page.getByLabel('Ville')).toHaveValue('nancy');
+  await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('nancy');
   await expect(search).toHaveValue('');
 });
 
@@ -139,80 +141,107 @@ test('la ville se change dans les réglages', async ({ page }) => {
 });
 
 test('distributions de la ville : date, inscription, annulation, date passée', async ({ page }) => {
-  // Jeudi 17 décembre 2026, pendant la distribution du Panier Lorrain.
-  await page.clock.setFixedTime(new Date('2026-12-17T19:00:00+01:00'));
+  // Jeudi 17 décembre 2026 au matin.
+  await page.clock.setFixedTime(new Date('2026-12-17T10:00:00+01:00'));
   await page.goto('');
   await expect(page.getByRole('heading', { name: 'Où êtes-vous ?' })).toBeVisible();
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
   const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
   await expect(rows).toHaveText([
-    /^Ouvert maintenantColis de la semaine/,
-    /^DemainCourses en libre choix/,
-    /^Mardi 22 décembreRepas partagé du mardi/,
-    /^Date à confirmerPanier de saison/,
+    /^Ouvert maintenantRestos du Cœur, Nancy Patton/,
+    /^Ouvert maintenantRestos du Cœur, Nancy M/,
+    /^Ouvert maintenantRestos du Cœur, Nancy M/,
+    /^Aujourd'huiConvives/,
+    /^DemainRestos du Cœur, Vandœuvre Aiguillettes.*Boulevard des Aiguillettes, 54500 Vandœuvre-lès-Nancy/,
+    /^Mardi 22 décembreSecours populaire/,
+    /^Date à confirmerCop1 Nancy/,
+    /^Date à confirmerUnis et Solidaires/,
   ]);
   await rows.nth(0).getByRole('button', { name: /^M'inscrire/ }).click();
-  await rows.nth(2).getByRole('button', { name: /^M'inscrire/ }).click();
+  await expect(rows.nth(0).getByRole('status')).toHaveText(/L'association n'est pas prévenue/);
+  await rows.nth(5).getByRole('button', { name: /^M'inscrire/ }).click();
   await expect(rows.nth(0).getByRole('button', { name: /^Annuler mon inscription/ })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 
   await page.goto('inscriptions');
   const mine = page.getByRole('main').getByRole('listitem');
-  await expect(mine).toHaveText([/^Aujourd'hui.*Colis de la semaine/, /^Mardi 22 décembre.*Repas partagé/]);
+  await expect(mine).toHaveText([/^Aujourd'hui.*Patton/, /^Mardi 22 décembre.*Secours populaire/]);
   // Le lendemain, la date passée disparaît.
   await page.clock.setFixedTime(new Date('2026-12-18T09:00:00+01:00'));
   await page.reload();
-  await expect(mine).toHaveText([/Repas partagé/]);
+  await expect(mine).toHaveText([/Secours populaire/]);
   await mine.getByRole('button', { name: /^Annuler mon inscription/ }).click();
   await expect(page.getByText('Aucune inscription')).toBeVisible();
 });
 
-test('filtres, partage par adresse, état vide, pagination', async ({ page }) => {
-  await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(9);
-  await expect(page.getByRole('status')).toHaveText('15 associations');
-  await page.getByRole('button', { name: 'Suivant' }).click();
-  await expect(page.getByText('Page 2 sur 2')).toBeVisible();
-  await expect(page.getByRole('article')).toHaveCount(6);
+test('aucune distribution annoncée un jour férié', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T21:00:00+01:00'));
+  await page.goto('');
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
+  await expect(rows).toHaveCount(8);
+  await expect(rows.filter({ hasText: /^(Demain|Vendredi 25)/ })).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Convives' })).toHaveText(/^Lundi 28 décembre/);
+});
 
-  await page.getByLabel('Ville').selectOption('Paris');
-  await expect(page).toHaveURL(/city=paris/);
-  await expect(page).not.toHaveURL(/page=/);
-  await expect(page.getByRole('article').first()).toContainText('Paris');
+test('les anciennes fiches fictives disparaissent des favoris et des inscriptions', async ({ page }) => {
+  await page.addInitScript(() => {
+    const id = '378152b2-d7da-4c3c-a7a1-b6523f1671e3';
+    localStorage.setItem('distrup.favorites', JSON.stringify([id]));
+    localStorage.setItem('distrup.registrations', JSON.stringify([{ association: id, distribution: 'Panier de saison', date: null }]));
+  });
+  await page.goto('favoris');
+  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+  for (const link of await page.getByRole('link', { name: /^(Favoris|Inscriptions|Mes inscriptions)/ }).all()) {
+    await expect(link).not.toContainText('1');
+  }
+  await page.goto('inscriptions');
+  await expect(page.getByText('Aucune inscription')).toBeVisible();
+});
+
+test('filtres, partage par adresse, état vide', async ({ page }) => {
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('status')).toHaveText('8 associations');
+  await expect(page.getByText(/fictive/i)).toHaveCount(0);
+
+  await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
+  await expect(page).toHaveURL(/city=nancy/);
   await page.getByLabel('Type d\'aide').selectOption('Repas chaud');
+  await expect(page.getByRole('article')).toHaveCount(1);
   await page.reload();
-  await expect(page.getByLabel('Ville')).toHaveValue('paris');
+  await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('nancy');
   await expect(page.getByRole('article')).toHaveCount(1);
 
   await page.getByLabel('Nom ou mot-clé').fill('zzz');
   await expect(page.getByText('Aucune association ne correspond')).toBeVisible();
   await page.getByRole('button', { name: 'Effacer les filtres' }).click();
-  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('article')).toHaveCount(8);
   await expect(page.getByLabel('Nom ou mot-clé')).toHaveValue('');
-  await expect(page.getByLabel('Ville')).toHaveValue('');
+  await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('');
 });
 
-test('les fiches non publiées restent invisibles', async ({ page }) => {
-  await page.goto('associations/frigo-du-parc');
+test('les fiches fictives ne sont plus publiées', async ({ page }) => {
+  expect((await page.goto('associations/le-panier-lorrain')).status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
 });
 
 test('favoris : ajout, persistance, retrait', async ({ page }) => {
   await page.goto('favoris');
   await expect(page.getByText('Pas encore de favori')).toBeVisible();
-  await page.goto('associations/le-panier-lorrain');
+  await page.goto('associations/cop1-nancy');
   await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
   await expect(page.getByRole('button', { name: 'Dans vos favoris' })).toBeVisible();
   await page.goto('favoris');
   await expect(page.getByRole('article')).toHaveCount(1);
   await page.reload();
-  await page.getByRole('button', { name: 'Ajouter Le Panier Lorrain aux favoris', pressed: true }).click();
+  await page.getByRole('button', { name: 'Ajouter Cop1 Nancy aux favoris', pressed: true }).click();
   await expect(page.getByText('Pas encore de favori')).toBeVisible();
 });
 
 test('la carte de la fiche et l\'absence de collecte', async ({ page }) => {
-  await page.goto('associations/le-panier-lorrain');
+  await page.goto('associations/cop1-nancy');
   await expect(page.locator('.map-pin')).toHaveCount(1);
   await expect(page.getByText(/collecte|où donner/i)).toHaveCount(0);
   expect((await page.goto('collectes')).status()).toBe(404);
@@ -249,9 +278,9 @@ test('proposition : contrôle, confirmation honnête, examen en administration',
 });
 
 test('signalement depuis une fiche', async ({ page }) => {
-  await page.goto('associations/le-panier-lorrain');
+  await page.goto('associations/cop1-nancy');
   await page.getByRole('link', { name: 'Signaler une erreur' }).first().click();
-  await expect(page.getByLabel('Association', { exact: true })).toHaveValue('le-panier-lorrain');
+  await expect(page.getByLabel('Association', { exact: true })).toHaveValue('cop1-nancy');
   await page.getByLabel('Précisions').fill('Fermé en août.');
   await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
   await expect(page.getByRole('heading', { name: 'Merci pour votre signalement' })).toBeVisible();
@@ -271,7 +300,7 @@ test('administration : création, modification, archivage, historique', async ({
   await expect(page.getByLabel('Titre')).toHaveAttribute('aria-invalid', 'true');
 
   await page.getByLabel('Nom', { exact: true }).fill('Aperçu Test');
-  await page.getByLabel('Ville').selectOption('Nancy');
+  await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
   await page.getByLabel('Titre').fill('Repas du soir');
   await page.getByRole('button', { name: 'Ajouter un créneau' }).click();
   await page.getByLabel('Ouverture', { exact: true }).fill('18:00');

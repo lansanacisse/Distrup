@@ -1,0 +1,757 @@
+{
+  "_comment": "Structures réelles publiées sur le site. Chaque fiche cite ses sources dans « _sources » ; « verified_at » est la date de leur lecture.",
+  "cities": [
+    {
+      "id": "72284121-bde2-494a-a50a-9570982122d6",
+      "name": "Clermont-Ferrand",
+      "slug": "clermont-ferrand",
+      "postal_codes": [
+        "63000",
+        "63100"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "ae859d67-e1e8-4657-a9e9-6aacbbd1dc2c",
+      "name": "Dijon",
+      "slug": "dijon",
+      "postal_codes": [
+        "21000"
+      ],
+      "region": "Bourgogne-Franche-Comté"
+    },
+    {
+      "id": "eb2c3602-1d6e-49a3-ae15-246b0a096122",
+      "name": "Grenoble",
+      "slug": "grenoble",
+      "postal_codes": [
+        "38000",
+        "38100"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "570c4d42-6104-4171-a832-e9ec7944e68e",
+      "name": "Lille",
+      "slug": "lille",
+      "postal_codes": [
+        "59000",
+        "59160",
+        "59260",
+        "59777",
+        "59800"
+      ],
+      "region": "Hauts-de-France"
+    },
+    {
+      "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+      "name": "Lyon",
+      "slug": "lyon",
+      "postal_codes": [
+        "69001",
+        "69002",
+        "69003",
+        "69004",
+        "69005",
+        "69006",
+        "69007",
+        "69008",
+        "69009"
+      ],
+      "region": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "022993c8-a03a-409e-a563-34b855fec6d2",
+      "name": "Marseille",
+      "slug": "marseille",
+      "postal_codes": [
+        "13001",
+        "13002",
+        "13003",
+        "13004",
+        "13005",
+        "13006",
+        "13007",
+        "13008",
+        "13009",
+        "13010",
+        "13011",
+        "13012",
+        "13013",
+        "13014",
+        "13015",
+        "13016"
+      ],
+      "region": "Provence-Alpes-Côte d'Azur"
+    },
+    {
+      "id": "491d1df8-7181-4af7-a29d-7240cdb2be8f",
+      "name": "Montpellier",
+      "slug": "montpellier",
+      "postal_codes": [
+        "34000",
+        "34070",
+        "34080",
+        "34090"
+      ],
+      "region": "Occitanie"
+    },
+    {
+      "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+      "name": "Nancy",
+      "slug": "nancy",
+      "postal_codes": [
+        "54000",
+        "54100",
+        "54500"
+      ],
+      "region": "Grand Est"
+    },
+    {
+      "id": "8222959b-3423-47cf-ae3e-5a04d58967d1",
+      "name": "Nantes",
+      "slug": "nantes",
+      "postal_codes": [
+        "44000",
+        "44100",
+        "44200",
+        "44300"
+      ],
+      "region": "Pays de la Loire"
+    },
+    {
+      "id": "92e50fb2-6b61-4410-abc0-d4e6b5e9eb40",
+      "name": "Nice",
+      "slug": "nice",
+      "postal_codes": [
+        "06000",
+        "06100",
+        "06200",
+        "06300"
+      ],
+      "region": "Provence-Alpes-Côte d'Azur"
+    },
+    {
+      "id": "49c91e2c-7a7c-49a7-ac61-239eca11f01b",
+      "name": "Paris",
+      "slug": "paris",
+      "postal_codes": [
+        "75001",
+        "75002",
+        "75003",
+        "75004",
+        "75005",
+        "75006",
+        "75007",
+        "75008",
+        "75009",
+        "75010",
+        "75011",
+        "75012",
+        "75013",
+        "75014",
+        "75015",
+        "75016",
+        "75017",
+        "75018",
+        "75019",
+        "75020",
+        "75116"
+      ],
+      "region": "Île-de-France"
+    },
+    {
+      "id": "b6cc4ec7-954e-4d07-a38d-94e7e97a3470",
+      "name": "Rennes",
+      "slug": "rennes",
+      "postal_codes": [
+        "35000",
+        "35200",
+        "35700"
+      ],
+      "region": "Bretagne"
+    },
+    {
+      "id": "5b5751ca-cb99-4245-a24c-93eb5a1a2f35",
+      "name": "Strasbourg",
+      "slug": "strasbourg",
+      "postal_codes": [
+        "67000",
+        "67100",
+        "67200"
+      ],
+      "region": "Grand Est"
+    },
+    {
+      "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+      "name": "Toulouse",
+      "slug": "toulouse",
+      "postal_codes": [
+        "31000",
+        "31100",
+        "31200",
+        "31300",
+        "31400",
+        "31500"
+      ],
+      "region": "Occitanie"
+    },
+    {
+      "id": "3c13afab-4a79-46ef-abb3-b23155aa687a",
+      "name": "Tours",
+      "slug": "tours",
+      "postal_codes": [
+        "37000",
+        "37100",
+        "37200"
+      ],
+      "region": "Centre-Val de Loire"
+    }
+  ],
+  "categories": [
+    {
+      "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+      "name": "Association étudiante",
+      "slug": "association-etudiante"
+    },
+    {
+      "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+      "name": "Association caritative",
+      "slug": "association-caritative"
+    },
+    {
+      "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+      "name": "Épicerie gratuite",
+      "slug": "epicerie-solidaire"
+    },
+    {
+      "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+      "name": "Cuisine solidaire",
+      "slug": "cuisine-solidaire"
+    }
+  ],
+  "associations": [
+    {
+      "id": "a2eabbeb-8927-425a-8916-7aaee08a2a18",
+      "name": "Cop1 Nancy",
+      "slug": "cop1-nancy",
+      "_sources": [
+        "https://cop1.fr/ville/nancy/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Paniers alimentaires gratuits pour les étudiants.",
+      "address": "32 rue Sainte-Anne",
+      "postal_code": "54000",
+      "latitude": 48.688262,
+      "longitude": 6.187952,
+      "phone": null,
+      "email": "nancy@cop1.fr",
+      "website": "https://cop1.fr/ville/nancy/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "69846cd1-fcfc-4c10-b47d-10a11b217a3b",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Toutes les deux semaines, reprise en janvier 2027",
+          "access_conditions": "Inscription obligatoire sur le site de Cop1. Carte étudiante ou certificat de scolarité, et un sac.",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "b6963cce-25ef-4998-b1fb-580a6905a164",
+      "name": "Secours populaire, Nancy",
+      "slug": "secours-populaire-nancy",
+      "_sources": [
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/",
+        "https://www.nancy.fr/fileadmin/NAN/services/solidarite/PDF/guide-sans-abri.pdf"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Distribution gratuite pour les étudiants.",
+      "address": "67 rue Saint-Nicolas",
+      "postal_code": "54000",
+      "latitude": 48.688067,
+      "longitude": 6.187428,
+      "phone": "03 83 44 53 04",
+      "email": "contact@spf54.org",
+      "website": "https://www.secourspopulaire.fr/54/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "747b1c6e-570b-4766-999a-1253ead6cf85",
+          "title": "Distribution pour les étudiants",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mardi et mercredi, 17h - 19h30",
+          "access_conditions": "Étudiants. Inscription sur place ou au 100 avenue du Général Leclerc, à Nancy.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 2,
+          "opening_time": "17:00:00",
+          "closing_time": "19:30:00"
+        },
+        {
+          "weekday": 3,
+          "opening_time": "17:00:00",
+          "closing_time": "19:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "70ca40a0-489c-4a94-baf7-edd02c088f2c",
+      "name": "Restos du Cœur, Vandœuvre Aiguillettes",
+      "slug": "restos-du-coeur-aiguillettes",
+      "_sources": [
+        "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-vandoeuvre-aiguillettes/",
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Centre des Restos du Cœur dédié aux étudiants.",
+      "address": "Boulevard des Aiguillettes, 54500 Vandœuvre-lès-Nancy",
+      "postal_code": "54500",
+      "latitude": null,
+      "longitude": null,
+      "phone": "03 72 74 50 38",
+      "email": "ad54.vandoeuvre-aiguillettes@restosducoeur.org",
+      "website": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-vandoeuvre-aiguillettes/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "4ab374f6-265f-41cb-af9b-b96227f26b27",
+          "title": "Aide alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mercredi et vendredi, 15h - 19h ; samedi, 9h30 - 12h",
+          "access_conditions": "Étudiants. Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 3,
+          "opening_time": "15:00:00",
+          "closing_time": "19:00:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "15:00:00",
+          "closing_time": "19:00:00"
+        },
+        {
+          "weekday": 6,
+          "opening_time": "09:30:00",
+          "closing_time": "12:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "e9231fa1-ad78-4c0d-bc18-c6501dc3b347",
+      "name": "Restos du Cœur, Nancy Patton",
+      "slug": "restos-du-coeur-nancy-patton",
+      "_sources": [
+        "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-3/",
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "address": "12 rue de l'Armée Patton",
+      "postal_code": "54000",
+      "latitude": 48.690656,
+      "longitude": 6.171404,
+      "phone": "03 83 32 07 50",
+      "email": "ad54.nancypatton@restosducoeur.org",
+      "website": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-3/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "d45f0381-d40c-4f95-883c-c127f0873ad6",
+          "title": "Aide alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi, mardi et jeudi, 8h30 - 12h et 13h30 - 18h",
+          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "08:30:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 1,
+          "opening_time": "13:30:00",
+          "closing_time": "18:00:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "08:30:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "13:30:00",
+          "closing_time": "18:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "08:30:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "13:30:00",
+          "closing_time": "18:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "d9ca4f2b-ac1f-4ec3-8542-30bfe44fdf65",
+      "name": "Restos du Cœur, Nancy Mihe",
+      "slug": "restos-du-coeur-nancy-mihe",
+      "_sources": [
+        "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy/",
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "address": "17 rue Jean Mihe",
+      "postal_code": "54100",
+      "latitude": 48.70089,
+      "longitude": 6.149623,
+      "phone": "03 10 47 35 80",
+      "email": "ad54.nancymihe@restosducoeur.org",
+      "website": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "9ad79809-2b61-4975-ab45-957337909dbc",
+          "title": "Aide alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi, 13h30 - 16h30 ; mardi et jeudi, 9h - 12h et 13h30 - 16h30",
+          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "13:30:00",
+          "closing_time": "16:30:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "13:30:00",
+          "closing_time": "16:30:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "13:30:00",
+          "closing_time": "16:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "f26d9892-d27b-40ba-9234-28190fcbbb1a",
+      "name": "Restos du Cœur, Nancy Malzéville",
+      "slug": "restos-du-coeur-nancy-malzeville",
+      "_sources": [
+        "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-2/",
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "address": "63 rue de Malzéville",
+      "postal_code": "54000",
+      "latitude": 48.704718,
+      "longitude": 6.183242,
+      "phone": "03 83 36 75 71",
+      "email": "ad54.nancymalzeville@restosducoeur.org",
+      "website": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-2/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "0afa87f3-d194-4111-b11a-80fa879cbeb4",
+          "title": "Aide alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mardi, jeudi et vendredi, 9h - 12h et 13h30 - 17h",
+          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 2,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "13:30:00",
+          "closing_time": "17:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "13:30:00",
+          "closing_time": "17:00:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "13:30:00",
+          "closing_time": "17:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "08591007-cd8f-4da8-b094-2eba530937e5",
+      "name": "Convives, repas du soir",
+      "slug": "convives-repas-du-soir",
+      "_sources": [
+        "https://www.nancy.fr/services/solidarites/restaurant-solidaire-convives"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Restaurant solidaire de Nancy. Les repas du soir y sont gratuits en hiver pour les personnes en grande précarité. Le déjeuner est payant.",
+      "address": "1 rue Maurice Barrès",
+      "postal_code": "54000",
+      "latitude": 48.692362,
+      "longitude": 6.185155,
+      "phone": null,
+      "email": null,
+      "website": "https://www.nancy.fr/services/solidarites/restaurant-solidaire-convives",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "5cd9d0d0-e605-4c37-9006-9ff8aaf5d186",
+          "title": "Repas du soir",
+          "kind": "meal",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Du lundi au vendredi, 18h30 - 20h30, en hiver, sauf jours fériés",
+          "access_conditions": "Personnes en grande précarité, sans réservation.",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        },
+        {
+          "weekday": 3,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        },
+        {
+          "weekday": 4,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        },
+        {
+          "weekday": 5,
+          "opening_time": "18:30:00",
+          "closing_time": "20:30:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "bef41462-caa6-43b7-8590-81ba2c2a163e",
+      "name": "Unis et Solidaires",
+      "slug": "unis-et-solidaires",
+      "_sources": [
+        "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/"
+      ],
+      "city": {
+        "id": "65501296-24fb-4846-a340-e18537e2c7bb",
+        "name": "Nancy",
+        "slug": "nancy"
+      },
+      "description": "Distribution gratuite des invendus du marché de Vandœuvre.",
+      "address": "Marché de Vandœuvre, 24 avenue du Charmois, 54500 Vandœuvre-lès-Nancy",
+      "postal_code": "54500",
+      "latitude": null,
+      "longitude": null,
+      "phone": null,
+      "email": "asso.unisetsolidaires@gmail.com",
+      "website": "https://www.facebook.com/p/Unis-Solidaires-100066975258774/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-19T12:00:00Z",
+      "updated_at": "2026-12-19T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "4d32893e-caa8-4cb8-9ea3-441b0f5202f5",
+          "title": "Invendus du marché",
+          "kind": "produce",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un dimanche sur deux",
+          "access_conditions": "Demandez la date et l'heure à l'association.",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    }
+  ]
+}

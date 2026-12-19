@@ -19,7 +19,7 @@ Aucun mot de passe n'existe dans le code. Le premier compte se crée sur le serv
 
 ## La démonstration
 
-L'administration publiée sur GitHub Pages est un **aperçu sans connexion**. Il n'y a pas de fausse page de mot de passe : le site n'a rien à protéger, toutes ses données sont fictives et déjà dans le fichier téléchargé. GitHub Pages ne permet pas d'envoyer des en-têtes ; la CSP est donc une balise `meta`, qui ne peut pas interdire l'affichage du site dans un cadre.
+L'administration publiée sur GitHub Pages est un **aperçu sans connexion**. Il n'y a pas de fausse page de mot de passe : le site n'a rien à protéger, toutes ses données sont publiques et déjà dans le fichier téléchargé. GitHub Pages ne permet pas d'envoyer des en-têtes ; la CSP est donc une balise `meta`, qui ne peut pas interdire l'affichage du site dans un cadre.
 
 ## Données personnelles
 

@@ -1,6 +1,6 @@
 use crate::{
     components::{Icon, Logo, base_path, url},
-    services::{favorites::Favorites, is_demo, registrations::Registrations},
+    services::{favorites::Favorites, registrations::Registrations},
 };
 use leptos::{html::Main, prelude::*};
 use leptos_router::{components::Outlet, hooks::use_location};
@@ -52,26 +52,13 @@ pub fn PublicLayout() -> impl IntoView {
             "Aller au contenu"
         </a>
         <div class="flex min-h-dvh flex-col">
-            {is_demo().then(|| view! { <DemoBanner /> })} <Header />
+            <Header />
             <main id="contenu" node_ref=main tabindex="-1" class="flex-1 outline-none max-md:pb-32">
                 <Outlet />
             </main>
             <Footer />
             <TabBar />
         </div>
-    }
-}
-
-#[component]
-fn DemoBanner() -> impl IntoView {
-    view! {
-        <p class="bg-mist px-4 py-2 text-center text-sm text-plum">
-            <strong>"Démonstration : "</strong>
-            "associations fictives, ne vous déplacez pas."
-            <span class="max-md:hidden">
-                " Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
-            </span>
-        </p>
     }
 }
 

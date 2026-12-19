@@ -1,4 +1,4 @@
-use super::PageHeader;
+use super::{PageHeader, about::CONTACT};
 use crate::{
     components::{
         Area, Errors, FormError, Honeypot, Icon, PageTitle, TextField, set_error, set_errors,
@@ -32,14 +32,15 @@ pub fn Suggest() -> impl IntoView {
 }
 
 /// Dit clairement où part l'envoi, pour ne pas laisser croire qu'une
-/// démonstration transmet quoi que ce soit.
+/// version sans serveur transmet quoi que ce soit.
 #[component]
 pub fn DemoNotice() -> impl IntoView {
     is_demo().then(|| {
         view! {
             <p class="rounded-lg bg-mirabelle px-4 py-3 text-plum">
-                <strong>"Version de démonstration. "</strong>
-                "Votre envoi reste dans ce navigateur : personne ne le reçoit."
+                <strong>"Envoi pas encore actif. "</strong>
+                "Votre envoi reste dans ce navigateur : personne ne le reçoit. Pour nous prévenir, écrivez à "
+                <a class="underline" href=format!("mailto:{CONTACT}")>{CONTACT}</a> "."
             </p>
         }
     })

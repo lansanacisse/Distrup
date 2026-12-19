@@ -140,7 +140,7 @@ test('la ville se change dans les réglages', async ({ page }) => {
 
 test('distributions de la ville : date, inscription, annulation, date passée', async ({ page }) => {
   // Jeudi 17 décembre 2026, pendant la distribution du Panier Lorrain.
-  await page.clock.setFixedTime(new Date(2026, 11, 17, 19, 0));
+  await page.clock.setFixedTime(new Date('2026-12-17T19:00:00+01:00'));
   await page.goto('');
   await expect(page.getByRole('heading', { name: 'Où êtes-vous ?' })).toBeVisible();
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
@@ -161,7 +161,7 @@ test('distributions de la ville : date, inscription, annulation, date passée', 
   const mine = page.getByRole('main').getByRole('listitem');
   await expect(mine).toHaveText([/^Aujourd'hui.*Colis de la semaine/, /^Mardi 22 décembre.*Repas partagé/]);
   // Le lendemain, la date passée disparaît.
-  await page.clock.setFixedTime(new Date(2026, 11, 18, 9, 0));
+  await page.clock.setFixedTime(new Date('2026-12-18T09:00:00+01:00'));
   await page.reload();
   await expect(mine).toHaveText([/Repas partagé/]);
   await mine.getByRole('button', { name: /^Annuler mon inscription/ }).click();

@@ -96,7 +96,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
                     view! {
                         <p class="bg-mirabelle px-4 py-3 text-plum sm:px-8">
                             <strong>"Aperçu sans connexion. "</strong>
-                            "Copie de l'annuaire : vos changements ne touchent pas le site public et disparaissent au rechargement. La vraie administration exige l'API et un compte."
+                            "Vos changements disparaissent au rechargement."
                         </p>
                     }
                         .into_any()

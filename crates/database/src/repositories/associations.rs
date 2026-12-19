@@ -44,6 +44,7 @@ struct DistributionRow {
     description: Option<String>,
     schedule: Option<String>,
     access_conditions: Option<String>,
+    registration_url: Option<String>,
     products: Vec<String>,
 }
 
@@ -57,6 +58,7 @@ impl DistributionRow {
             description: self.description,
             schedule: self.schedule,
             access_conditions: self.access_conditions,
+            registration_url: self.registration_url,
             products: self.products,
         })
     }
@@ -194,7 +196,7 @@ async fn with_children(pool: &PgPool, rows: Vec<AssociationRow>) -> DbResult<Vec
     let mut distributions: HashMap<Uuid, Vec<Distribution>> = HashMap::new();
     let found: Vec<DistributionRow> = sqlx::query_as(
         "SELECT association_id, id, title, kind, frequency, description, schedule,
-                access_conditions, products
+                access_conditions, registration_url, products
          FROM distributions WHERE association_id = ANY($1) ORDER BY association_id, position",
     )
     .bind(&ids)
@@ -329,7 +331,7 @@ pub async fn collection_points(
 pub async fn distributions(pool: &PgPool, city: Option<&str>) -> DbResult<Vec<DistributionEntry>> {
     let rows: Vec<Owned<DistributionRow>> = sqlx::query_as(
         "SELECT d.association_id, d.id, d.title, d.kind, d.frequency, d.description, d.schedule,
-                d.access_conditions, d.products, a.name AS association_name,
+                d.access_conditions, d.registration_url, d.products, a.name AS association_name,
                 a.slug AS association_slug, a.is_demo,
                 c.id AS city_id, c.name AS city_name, c.slug AS city_slug
          FROM distributions d
@@ -532,8 +534,8 @@ async fn insert_children(
     for (position, d) in (0i16..).zip(&input.distributions) {
         sqlx::query(
             "INSERT INTO distributions (association_id, position, title, kind, frequency,
-                description, schedule, access_conditions, products)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+                description, schedule, access_conditions, registration_url, products)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         )
         .bind(id)
         .bind(position)
@@ -543,6 +545,7 @@ async fn insert_children(
         .bind(&d.description)
         .bind(&d.schedule)
         .bind(&d.access_conditions)
+        .bind(&d.registration_url)
         .bind(&d.products)
         .execute(&mut *conn)
         .await?;

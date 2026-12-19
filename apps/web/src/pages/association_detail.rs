@@ -1,8 +1,6 @@
 use crate::{
-    components::{
-        DemoBadge, FavoriteButton, Icon, MapView, PageTitle, RegisterButton, loaded, url,
-    },
-    services::{directory::association, map::Marker, registrations::Registration, time},
+    components::{DemoBadge, FavoriteButton, Icon, MapView, PageTitle, Register, loaded, url},
+    services::{directory::association, map::Marker, time},
 };
 use distrup_shared::{Association, Distribution, OpeningHour, weekday_label};
 use leptos::prelude::*;
@@ -67,11 +65,7 @@ fn Sheet(association: Association) -> impl IntoView {
                 <div>
                     <h1 class="text-4xl leading-none md:text-7xl">{a.name.clone()}</h1>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
-                        {a
-                            .kinds()
-                            .into_iter()
-                            .map(|kind| view! { <span class="tag">{kind.label()}</span> })
-                            .collect_view()} {a.is_demo.then(|| view! { <DemoBadge /> })}
+                        {a.is_demo.then(|| view! { <DemoBadge /> })}
                         <span class="text-muted">
                             {a
                                 .categories
@@ -91,12 +85,12 @@ fn Sheet(association: Association) -> impl IntoView {
                 {a.description.clone().map(|text| view! { <p class="prose-text whitespace-pre-line">{text}</p> })}
                 <section aria-labelledby="distributions">
                     <h2 id="distributions" class="text-2xl">
-                        "Ce que vous y trouverez"
+                        "Distributions"
                     </h2>
                     {if a.distributions.is_empty() {
                         view! {
                             <p class="mt-3 text-muted">
-                                "Les distributions ne sont pas encore détaillées. Contactez l'association avant de vous déplacer."
+                                "Contactez l'association avant de vous déplacer."
                             </p>
                         }
                             .into_any()
@@ -128,7 +122,12 @@ fn Sheet(association: Association) -> impl IntoView {
                             "Ouvrir dans OpenStreetMap"
                         </a>
                     </div>
-                    <Hours hours=a.opening_hours.clone() />
+                    // Déjà écrits dans les distributions, sauf fiche incomplète.
+                    {a
+                        .distributions
+                        .iter()
+                        .all(|d| d.schedule.is_none())
+                        .then(|| view! { <Hours hours=a.opening_hours.clone() /> })}
                     <Contact association=a.clone() />
                 </div>
                 {encoded
@@ -143,7 +142,7 @@ fn Sheet(association: Association) -> impl IntoView {
                         }
                     })}
                 <div class="text-muted">
-                    {verified.map(|date| view! { <p>"Informations vérifiées le " {date} "."</p> })}
+                    {verified.map(|date| view! { <p>"Vérifié le " {date} "."</p> })}
                     <a class="link mt-1 inline-flex min-h-11 items-center gap-2" href=report>
                         <Icon name="flag" class="size-4" />
                         "Signaler une erreur"
@@ -160,12 +159,7 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
     let date = association
         .next_slot(&d, time::local_now())
         .map(|slot| slot.date);
-    let registration = Registration {
-        association: association.id,
-        distribution: d.title.clone(),
-        date,
-    };
-    let title = d.title.clone();
+    let distribution = d.clone();
     view! {
         <article class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -193,7 +187,7 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
                     .collect_view()}
             </dl>
             <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <RegisterButton registration title />
+                <Register association distribution />
                 <p class="text-muted">
                     {date
                         .map_or_else(

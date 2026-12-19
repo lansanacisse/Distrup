@@ -23,8 +23,7 @@ const escape = (text) => text
 
 const pages = [
   ['associations', 'Annuaire des associations', 'Colis, repas chauds, épiceries gratuites : filtrez selon votre ville et vos besoins.'],
-  ['villes', 'Villes', 'Choisissez votre ville pour voir les associations qui y distribuent.'],
-  ['inscriptions', 'Mes inscriptions', 'Les distributions auxquelles vous vous êtes inscrit, notées sur votre appareil.'],
+  ['inscriptions', 'Mes inscriptions', 'Les distributions auxquelles vous êtes inscrit.'],
   ['favoris', 'Favoris', 'Vos associations, enregistrées dans ce navigateur uniquement.'],
   ['proposer', 'Proposer une association', 'Faites connaître une association qui aide les étudiants.'],
   ['signaler', 'Signaler une erreur', 'Un horaire a changé, un lieu a fermé ? Dites-le-nous.'],
@@ -34,7 +33,6 @@ const pages = [
   ['confidentialite', 'Confidentialité', 'Distrup n\'a ni compte visiteur, ni publicité, ni mesure d\'audience.'],
   ...['', '/associations', '/associations/nouvelle', '/villes', '/suggestions', '/signalements', '/historique']
     .map((path) => [`admin${path}`, 'Administration', 'Aperçu de l\'administration de Distrup.']),
-  ...data.cities.map((c) => [`villes/${c.slug}`, `Aide alimentaire à ${c.name}`, `Distributions alimentaires, repas et épiceries gratuites pour étudiants à ${c.name}.`]),
   ...data.associations.filter((a) => a.status === 'published')
     .map((a) => [`associations/${a.slug}`, a.name, `${a.distributions[0].title}, ${a.distributions[0].schedule}. ${a.city.name}.`]),
 ];

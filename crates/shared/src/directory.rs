@@ -47,6 +47,9 @@ pub struct Distribution {
     pub schedule: Option<String>,
     #[serde(default)]
     pub access_conditions: Option<String>,
+    /// Page où l'on s'inscrit, en ligne ou en suivant les indications.
+    #[serde(default)]
+    pub registration_url: Option<String>,
     /// Denrées habituellement proposées.
     #[serde(default)]
     pub products: Vec<String>,

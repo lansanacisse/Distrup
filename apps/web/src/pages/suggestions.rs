@@ -19,7 +19,7 @@ pub fn Suggest() -> impl IntoView {
         <PageTitle text="Proposer une association" />
         <PageHeader
             title="Proposer une association"
-            text="Une structure existante, dont les distributions alimentaires sont gratuites. Chaque proposition est vérifiée par un administrateur avant d'apparaître dans l'annuaire."
+            text="Une structure existante, aux distributions gratuites."
         />
         <div class="wrap max-w-3xl">
             {move || match sent.get() {
@@ -38,8 +38,8 @@ pub fn DemoNotice() -> impl IntoView {
     is_demo().then(|| {
         view! {
             <p class="rounded-lg bg-mirabelle px-4 py-3 text-plum">
-                <strong>"Envoi pas encore actif. "</strong>
-                "Votre envoi reste dans ce navigateur : personne ne le reçoit. Pour nous prévenir, écrivez à "
+                <strong>"Envoi pas encore actif : "</strong>
+                "personne ne reçoit ce formulaire. Écrivez à "
                 <a class="underline" href=format!("mailto:{CONTACT}")>{CONTACT}</a> "."
             </p>
         }
@@ -66,7 +66,7 @@ fn Thanks(name: String, on_again: impl Fn() + Send + 'static) -> impl IntoView {
             <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
                 {if is_demo() {
                     format!(
-                        "« {name} » est enregistrée dans ce navigateur, pour essai. Vous pouvez la retrouver dans l'aperçu de l'administration.",
+                        "« {name} » est enregistrée dans ce navigateur seulement : personne ne l'a reçue.",
                     )
                 } else {
                     format!("« {name} » sera vérifiée avant d'être publiée.")
@@ -145,7 +145,7 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
                 errors
                 required=true
                 kind="url"
-                hint="Site, page Instagram, article ou affiche en ligne qui confirme ces informations."
+                hint="Site, page Instagram ou article"
                 placeholder="https://"
             />
             <TextField name="address" label="Adresse" value=address errors max=MAX_ADDRESS />
@@ -173,7 +173,7 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
                 errors
                 kind="email"
                 autocomplete="email"
-                hint="Uniquement si vous acceptez qu'on vous recontacte. Effacé 90 jours après le traitement."
+                hint="Facultatif. Effacé 90 jours après le traitement."
             />
             <Honeypot value=nickname />
             <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>

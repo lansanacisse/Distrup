@@ -243,7 +243,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Paniers alimentaires gratuits pour les étudiants.",
+      "description": null,
       "address": "32 rue Sainte-Anne",
       "postal_code": "54000",
       "latitude": 48.688262,
@@ -271,7 +271,8 @@
           "frequency": "biweekly",
           "description": null,
           "schedule": "Toutes les deux semaines, reprise en janvier 2027",
-          "access_conditions": "Inscription obligatoire sur le site de Cop1. Carte étudiante ou certificat de scolarité, et un sac.",
+          "access_conditions": "Inscription en ligne obligatoire. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "registration_url": "https://linktr.ee/cop1nancy",
           "products": []
         }
       ],
@@ -291,7 +292,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Distribution gratuite pour les étudiants.",
+      "description": null,
       "address": "67 rue Saint-Nicolas",
       "postal_code": "54000",
       "latitude": 48.688067,
@@ -320,6 +321,7 @@
           "description": null,
           "schedule": "Mardi et mercredi, 17h - 19h30",
           "access_conditions": "Étudiants. Inscription sur place ou au 100 avenue du Général Leclerc, à Nancy.",
+          "registration_url": "https://www.secourspopulaire.fr/54/",
           "products": []
         }
       ],
@@ -350,7 +352,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Centre des Restos du Cœur dédié aux étudiants.",
+      "description": null,
       "address": "Boulevard des Aiguillettes, 54500 Vandœuvre-lès-Nancy",
       "postal_code": "54500",
       "latitude": null,
@@ -377,8 +379,9 @@
           "kind": "parcel",
           "frequency": "weekly",
           "description": null,
-          "schedule": "Mercredi et vendredi, 15h - 19h ; samedi, 9h30 - 12h",
-          "access_conditions": "Étudiants. Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "schedule": "Centre ouvert mercredi et vendredi, 15h - 19h ; samedi, 9h30 - 12h",
+          "access_conditions": "Réservé aux étudiants. Inscription au centre, avec vos justificatifs.",
+          "registration_url": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-vandoeuvre-aiguillettes/",
           "products": []
         }
       ],
@@ -414,7 +417,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "description": null,
       "address": "12 rue de l'Armée Patton",
       "postal_code": "54000",
       "latitude": 48.690656,
@@ -441,8 +444,9 @@
           "kind": "parcel",
           "frequency": "weekly",
           "description": null,
-          "schedule": "Lundi, mardi et jeudi, 8h30 - 12h et 13h30 - 18h",
-          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "schedule": "Centre ouvert lundi, mardi et jeudi, 8h30 - 12h et 13h30 - 18h",
+          "access_conditions": "Inscription au centre, avec vos justificatifs.",
+          "registration_url": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-3/",
           "products": []
         }
       ],
@@ -493,7 +497,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "description": null,
       "address": "17 rue Jean Mihe",
       "postal_code": "54100",
       "latitude": 48.70089,
@@ -520,8 +524,9 @@
           "kind": "parcel",
           "frequency": "weekly",
           "description": null,
-          "schedule": "Lundi, 13h30 - 16h30 ; mardi et jeudi, 9h - 12h et 13h30 - 16h30",
-          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "schedule": "Centre ouvert lundi, 13h30 - 16h30 ; mardi et jeudi, 9h - 12h et 13h30 - 16h30",
+          "access_conditions": "Inscription au centre, avec vos justificatifs.",
+          "registration_url": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy/",
           "products": []
         }
       ],
@@ -567,7 +572,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Centre des Restos du Cœur, ouvert à un public large.",
+      "description": null,
       "address": "63 rue de Malzéville",
       "postal_code": "54000",
       "latitude": 48.704718,
@@ -594,8 +599,9 @@
           "kind": "parcel",
           "frequency": "weekly",
           "description": null,
-          "schedule": "Mardi, jeudi et vendredi, 9h - 12h et 13h30 - 17h",
-          "access_conditions": "Inscription au centre, avec vos justificatifs. Ce sont les horaires d'ouverture du centre : demandez ceux des distributions.",
+          "schedule": "Centre ouvert mardi, jeudi et vendredi, 9h - 12h et 13h30 - 17h",
+          "access_conditions": "Inscription au centre, avec vos justificatifs.",
+          "registration_url": "https://ad54.restosducoeur.org/centres-departementaux/ad54-centre-dactivites-nancy-2/",
           "products": []
         }
       ],
@@ -635,7 +641,7 @@
     },
     {
       "id": "08591007-cd8f-4da8-b094-2eba530937e5",
-      "name": "Convives, repas du soir",
+      "name": "Convives",
       "slug": "convives-repas-du-soir",
       "_sources": [
         "https://www.nancy.fr/services/solidarites/restaurant-solidaire-convives"
@@ -645,7 +651,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Restaurant solidaire de Nancy. Les repas du soir y sont gratuits en hiver pour les personnes en grande précarité. Le déjeuner est payant.",
+      "description": "Le déjeuner est payant.",
       "address": "1 rue Maurice Barrès",
       "postal_code": "54000",
       "latitude": 48.692362,
@@ -674,6 +680,7 @@
           "description": null,
           "schedule": "Du lundi au vendredi, 18h30 - 20h30, en hiver, sauf jours fériés",
           "access_conditions": "Personnes en grande précarité, sans réservation.",
+          "registration_url": null,
           "products": []
         }
       ],
@@ -718,7 +725,7 @@
         "name": "Nancy",
         "slug": "nancy"
       },
-      "description": "Distribution gratuite des invendus du marché de Vandœuvre.",
+      "description": null,
       "address": "Marché de Vandœuvre, 24 avenue du Charmois, 54500 Vandœuvre-lès-Nancy",
       "postal_code": "54500",
       "latitude": null,
@@ -747,6 +754,7 @@
           "description": null,
           "schedule": "Un dimanche sur deux",
           "access_conditions": "Demandez la date et l'heure à l'association.",
+          "registration_url": null,
           "products": []
         }
       ],

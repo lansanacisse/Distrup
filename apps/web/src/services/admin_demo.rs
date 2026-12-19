@@ -289,6 +289,7 @@ fn upsert(store: &mut Store, id: Option<Uuid>, input: AssociationInput) -> Reply
                 description: d.description,
                 schedule: d.schedule,
                 access_conditions: d.access_conditions,
+                registration_url: d.registration_url,
                 products: d.products,
             })
             .collect(),

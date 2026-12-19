@@ -39,6 +39,7 @@ pub struct DistributionDraft {
     pub frequency: Text,
     pub schedule: Text,
     pub access_conditions: Text,
+    pub registration_url: Text,
     pub products: Text,
     pub description: Text,
 }
@@ -52,6 +53,7 @@ impl DistributionDraft {
             frequency: text(""),
             schedule: text(""),
             access_conditions: text(""),
+            registration_url: text(""),
             products: text(""),
             description: text(""),
         }
@@ -65,6 +67,7 @@ impl DistributionDraft {
             frequency: text(d.frequency.map_or("", |f| f.as_str())),
             schedule: optional(d.schedule),
             access_conditions: optional(d.access_conditions),
+            registration_url: optional(d.registration_url),
             products: text(d.products.join(", ")),
             description: optional(d.description),
         }
@@ -79,6 +82,7 @@ impl DistributionDraft {
             description: text_opt(self.description),
             schedule: text_opt(self.schedule),
             access_conditions: text_opt(self.access_conditions),
+            registration_url: text_opt(self.registration_url),
             products: self
                 .products
                 .get_untracked()

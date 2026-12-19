@@ -24,9 +24,6 @@ const pages = [
   ['associations', 'Annuaire'],
   ['associations/cop1-nancy', 'Cop1 Nancy'],
   ['associations/restos-du-coeur-nancy-patton', 'Nancy Patton'],
-  ['villes', 'Villes'],
-  ['villes/nancy', 'Aide alimentaire à Nancy'],
-  ['villes/paris', 'Aide alimentaire à Paris'],
   ['favoris', 'Favoris'],
   ['inscriptions', 'Mes inscriptions'],
   ['proposer', 'Proposer une association'],
@@ -80,11 +77,10 @@ test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour',
   await expect(page).toHaveTitle('Annuaire des associations | Distrup');
   await expect(nav.locator('[aria-current]')).toHaveText('Annuaire');
   if (isMobile) await expect(tabs).toBeInViewport({ ratio: 1 });
-  await (isMobile ? page.getByRole('link', { name: 'Parcourir par ville' }) : menu.getByRole('link', { name: 'Villes' })).click();
-  await page.getByRole('main').getByRole('link', { name: /Nancy/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aide alimentaire à Nancy');
+  await page.getByRole('main').getByRole('link', { name: 'Cop1 Nancy' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cop1 Nancy');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Villes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Annuaire');
   expect(await page.evaluate(() => window.garde)).toBe(true);
 });
 
@@ -107,7 +103,7 @@ test('réglages : pages secondaires sur téléphone, sans doublon', async ({ pag
 });
 
 test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ page }) => {
-  for (const path of ['', 'villes', 'reglages']) {
+  for (const path of ['', 'favoris', 'reglages']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('searchbox')).toHaveCount(0);
@@ -133,14 +129,15 @@ test('la ville se change dans les réglages', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Ville enregistrée.');
   await page.getByRole('link', { name: 'Distrup, accueil' }).click();
   await expect(page.getByRole('heading', { name: 'Prochaines distributions à Lyon' })).toBeVisible();
-  // Consulter une autre ville ne change pas le réglage.
-  await page.goto('villes/paris');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Paris');
+  // Filtrer l'annuaire ne change pas le réglage.
+  await page.goto('associations');
+  await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
+  await expect(page).toHaveURL(/city=nancy/);
   await page.goto('reglages');
   await expect(city).toHaveValue('lyon');
 });
 
-test('distributions de la ville : date, inscription, annulation, date passée', async ({ page }) => {
+test('distributions de la ville : ordre et dates', async ({ page }) => {
   // Jeudi 17 décembre 2026 au matin.
   await page.clock.setFixedTime(new Date('2026-12-17T10:00:00+01:00'));
   await page.goto('');
@@ -157,21 +154,39 @@ test('distributions de la ville : date, inscription, annulation, date passée', 
     /^Date à confirmerCop1 Nancy/,
     /^Date à confirmerUnis et Solidaires/,
   ]);
-  await rows.nth(0).getByRole('button', { name: /^M'inscrire/ }).click();
-  await expect(rows.nth(0).getByRole('status')).toHaveText(/L'association n'est pas prévenue/);
-  await rows.nth(5).getByRole('button', { name: /^M'inscrire/ }).click();
-  await expect(rows.nth(0).getByRole('button', { name: /^Annuler mon inscription/ })).toBeVisible();
+  // Sans inscription, pas de bouton.
+  await expect(rows.nth(3).getByRole('link')).toHaveText(['Convives']);
+  await expect(rows.nth(0).getByRole('link', { name: /^Comment s'inscrire/ })).toHaveAttribute('href', /^https:\/\/ad54\.restosducoeur\.org\//);
+});
+
+test('inscription chez l\'association, confirmée au retour', async ({ page, context }) => {
+  await context.route('https://linktr.ee/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Cop1' }));
+  await page.goto('');
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  const row = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Cop1 Nancy' });
+  const signUp = row.getByRole('link', { name: /^M'inscrire/ });
+  const open = async () => {
+    const [other] = await Promise.all([context.waitForEvent('page'), signUp.click()]);
+    await expect(other).toHaveURL('https://linktr.ee/cop1nancy');
+    await other.close();
+  };
+  await open();
+  // Rien n'est inscrit tant que la personne n'a pas confirmé, même après un rechargement.
+  await page.goto('inscriptions');
+  await expect(page.getByText('Aucune inscription')).toBeVisible();
+  await page.goto('');
+  await expect(row.getByText('Votre inscription est faite ?')).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
+  await row.getByRole('button', { name: 'Pas encore' }).click();
+  await expect(row.getByText('Votre inscription est faite ?')).toHaveCount(0);
 
+  await open();
+  await row.getByRole('button', { name: 'Oui' }).click();
+  await expect(row.getByText('Inscription faite')).toBeVisible();
   await page.goto('inscriptions');
-  const mine = page.getByRole('main').getByRole('listitem');
-  await expect(mine).toHaveText([/^Aujourd'hui.*Patton/, /^Mardi 22 décembre.*Secours populaire/]);
-  // Le lendemain, la date passée disparaît.
-  await page.clock.setFixedTime(new Date('2026-12-18T09:00:00+01:00'));
-  await page.reload();
-  await expect(mine).toHaveText([/Secours populaire/]);
-  await mine.getByRole('button', { name: /^Annuler mon inscription/ }).click();
+  await expect(row).toBeVisible();
+  await row.getByRole('button', { name: /^Retirer/ }).click();
   await expect(page.getByText('Aucune inscription')).toBeVisible();
 });
 
@@ -189,7 +204,7 @@ test('les anciennes fiches fictives disparaissent des favoris et des inscription
   await page.addInitScript(() => {
     const id = '378152b2-d7da-4c3c-a7a1-b6523f1671e3';
     localStorage.setItem('distrup.favorites', JSON.stringify([id]));
-    localStorage.setItem('distrup.registrations', JSON.stringify([{ association: id, distribution: 'Panier de saison', date: null }]));
+    localStorage.setItem('distrup.registered', JSON.stringify([{ association: id, distribution: 'Panier de saison' }]));
   });
   await page.goto('favoris');
   await expect(page.getByText('Pas encore de favori')).toBeVisible();
@@ -205,6 +220,13 @@ test('filtres, partage par adresse, état vide', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(8);
   await expect(page.getByRole('status')).toHaveText('8 associations');
   await expect(page.getByText(/fictive/i)).toHaveCount(0);
+
+  // Quatre filtres visibles d'emblée, sans défilement, dans cet ordre.
+  const filters = page.getByRole('search').getByRole('combobox');
+  await expect(filters).toHaveCount(4);
+  expect(await filters.evaluateAll((all) => all.map((f) => f.id))).toEqual(['ville', 'aide', 'frequence', 'categorie']);
+  for (const filter of await filters.all()) await expect(filter).toBeInViewport({ ratio: 1 });
+  await expect(filters.first().getByRole('option')).toHaveText(['Toutes', 'Nancy']);
 
   await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
   await expect(page).toHaveURL(/city=nancy/);
@@ -244,12 +266,12 @@ test('la carte de la fiche et l\'absence de collecte', async ({ page }) => {
   await page.goto('associations/cop1-nancy');
   await expect(page.locator('.map-pin')).toHaveCount(1);
   await expect(page.getByText(/collecte|où donner/i)).toHaveCount(0);
-  expect((await page.goto('collectes')).status()).toBe(404);
+  for (const path of ['collectes', 'villes']) expect((await page.goto(path)).status()).toBe(404);
 });
 
 test('proposition : contrôle, confirmation honnête, examen en administration', async ({ page }) => {
   await page.goto('proposer');
-  await expect(page.getByText('personne ne le reçoit')).toBeVisible();
+  await expect(page.getByText('personne ne reçoit ce formulaire')).toBeVisible();
   await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
   await expect(page.getByText('Certains champs sont à corriger.')).toBeVisible();
   await expect(page.getByLabel('Nom de l\'association')).toHaveAttribute('aria-invalid', 'true');

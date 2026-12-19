@@ -19,9 +19,6 @@ pub fn Home() -> impl IntoView {
             <h1 class="max-w-4xl text-4xl leading-none md:text-7xl lg:text-8xl">
                 "Un repas, un colis, tout près de votre campus"
             </h1>
-            <p class="mt-8 max-w-xl text-xl text-muted max-md:hidden">
-                "Distrup rassemble les distributions alimentaires, repas et épiceries gratuites pour étudiants. Gratuit, sans compte."
-            </p>
         </section>
         <section class="md:wrap">
             <CityDistributions city />
@@ -30,28 +27,6 @@ pub fn Home() -> impl IntoView {
         <p class="wrap pt-6 text-muted">
             "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
         </p>
-
-        // Sur téléphone, ces étapes sont dans la page Aide.
-        <section class="wrap pt-20 max-md:hidden">
-            <h2 class="text-5xl">"Comment ça marche"</h2>
-            <ol class="mt-8 grid grid-cols-3 gap-8">
-                {[
-                    ("Choisissez votre ville", "Elle est retenue sur votre appareil. Rien à installer, rien à créer."),
-                    ("Lisez les conditions", "Horaires, inscription, carte étudiante : tout est indiqué avant de vous déplacer."),
-                    ("Allez-y", "Gardez l'adresse dans vos favoris pour la retrouver la semaine suivante."),
-                ]
-                    .into_iter()
-                    .map(|(title, text)| {
-                        view! {
-                            <li>
-                                <h3 class="text-2xl">{title}</h3>
-                                <p class="mt-2 text-muted">{text}</p>
-                            </li>
-                        }
-                    })
-                    .collect_view()}
-            </ol>
-        </section>
     }
 }
 
@@ -126,7 +101,6 @@ fn CityDistributions(city: RwSignal<Option<(String, String)>>) -> impl IntoView 
 fn CityChoice(city: RwSignal<Option<(String, String)>>) -> impl IntoView {
     let all = LocalResource::new(cities);
     view! {
-        <p class="mt-2 text-lg">"Choisissez votre ville pour voir les distributions encore ouvertes."</p>
         <div class="mt-5 flex flex-wrap gap-2">
             {move || {
                 all.get()
@@ -181,20 +155,18 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
             {rows
                 .into_iter()
                 .map(|(association, distribution, slot)| {
-                    let open_now = slot.as_ref().is_some_and(|slot| slot.is_open(now));
                     view! {
                         <DistributionRow
                             association=association.clone()
                             distribution=distribution.clone()
-                            date=slot.map(|slot| slot.date)
-                            open_now
+                            next=slot
                         />
                     }
                 })
                 .collect_view()}
         </ul>
         <p class="mt-2 text-sm">
-            "D'après les horaires habituels, hors jours fériés : appelez avant de vous déplacer. Votre inscription est notée sur cet appareil : si l'association demande une réservation, contactez-la aussi."
+            "Horaires habituels : appelez avant de vous déplacer."
         </p>
     }
     .into_any()

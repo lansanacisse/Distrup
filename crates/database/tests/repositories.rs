@@ -27,6 +27,7 @@ async fn sample(pool: &PgPool) -> AssociationInput {
         description: None,
         schedule: Some("Jeudi, 18h".into()),
         access_conditions: None,
+        registration_url: Some("https://example.org/inscription".into()),
         products: vec!["Pâtes".into()],
     }];
     input.opening_hours = vec![OpeningHour {
@@ -66,6 +67,10 @@ async fn association_round_trip(pool: PgPool) {
         .await
         .unwrap();
     assert!(found.verified_at.is_some());
+    assert_eq!(
+        found.distributions[0].registration_url,
+        input.distributions[0].registration_url
+    );
     // Relue puis convertie, la fiche est identique à la saisie.
     let expected = AssociationInput {
         slug: Some("epicerie-d-essai".into()),

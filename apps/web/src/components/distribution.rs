@@ -3,76 +3,130 @@ use crate::services::{
     registrations::{Registration, Registrations},
     time,
 };
-use chrono::NaiveDate;
-use distrup_shared::{Association, Distribution};
+use distrup_domain::validation::is_web_url;
+use distrup_shared::{Association, Distribution, Slot};
 use leptos::prelude::*;
 
+/// Ouvre la page d'inscription de l'association, puis demande au retour si
+/// l'inscription est faite. Rien si la distribution n'en demande pas.
 #[component]
-pub fn RegisterButton(registration: Registration, #[prop(into)] title: String) -> impl IntoView {
+pub fn Register(association: Association, distribution: Distribution) -> impl IntoView {
     let registrations = Registrations::expect();
-    let registration = StoredValue::new(registration);
-    let active = move || registration.with_value(|r| registrations.contains(r));
+    let name = format!("{}, {}", distribution.title, association.name);
+    let link = distribution
+        .registration_url
+        .filter(|link| is_web_url(link));
+    // Sans formulaire en ligne, le lien est la page générale de l'association.
+    let action = if link == association.website {
+        "Comment s'inscrire"
+    } else {
+        "M'inscrire"
+    };
+    let registration = StoredValue::new(Registration {
+        association: association.id,
+        distribution: distribution.title,
+    });
+    let confirmed = Memo::new(move |_| registration.with_value(|r| registrations.is_confirmed(r)));
+    let pending = Memo::new(move |_| registration.with_value(|r| registrations.is_pending(r)));
+    let answer = move |done| registration.with_value(|r| registrations.answer(r, done));
     view! {
-        <div>
-        <button
-            type="button"
-            class="btn shrink-0 border border-plum bg-plum text-white hover:bg-plum/85 aria-pressed:bg-white aria-pressed:text-plum"
-            aria-label=move || {
-                let action = if active() { "Annuler mon inscription" } else { "M'inscrire" };
-                format!("{action} : {title}")
-            }
-            aria-pressed=move || active().to_string()
-            on:click=move |_| registration.with_value(|r| registrations.toggle(r))
-        >
-            {move || if active() { "Annuler mon inscription" } else { "M'inscrire" }}
-        </button>
-        <p role="status" class="mt-2 max-w-60 text-sm empty:hidden">
-            {move || active().then_some("Noté sur cet appareil. L'association n'est pas prévenue.")}
-        </p>
+        <div class="grid justify-items-start gap-3 lg:max-w-56">
+            {move || {
+                if confirmed.get() {
+                    return view! {
+                        <p role="status" class="font-medium">
+                            "Inscription faite"
+                        </p>
+                        <button
+                            type="button"
+                            class="btn-quiet"
+                            aria-label=format!("Retirer de mes inscriptions : {name}")
+                            on:click=move |_| registration.with_value(|r| registrations.remove(r))
+                        >
+                            "Retirer"
+                        </button>
+                    }
+                        .into_any();
+                }
+                link.clone()
+                    .map(|link| {
+                        view! {
+                            <a
+                                class="btn-primary"
+                                href=link
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label=format!("{action} : {name} (nouvel onglet)")
+                                on:click=move |_| registration.with_value(|r| registrations.start(r))
+                            >
+                                {action}
+                            </a>
+                        }
+                    })
+                    .into_any()
+            }}
+            <div role="status" class="empty:hidden">
+                {move || {
+                    (pending.get() && !confirmed.get())
+                        .then(|| {
+                            view! {
+                                <p class="font-medium">"Votre inscription est faite ?"</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        class="btn-primary"
+                                        on:click=move |_| answer(true)
+                                    >
+                                        "Oui"
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-quiet"
+                                        on:click=move |_| answer(false)
+                                    >
+                                        "Pas encore"
+                                    </button>
+                                </div>
+                            }
+                        })
+                }}
+            </div>
         </div>
     }
 }
 
-/// Une distribution à une date donnée, avec son bouton d'inscription.
+/// Une distribution et sa prochaine date, si elle est connue.
 #[component]
 pub fn DistributionRow(
     association: Association,
     distribution: Distribution,
-    date: Option<NaiveDate>,
-    #[prop(optional)] open_now: bool,
+    next: Option<Slot>,
 ) -> impl IntoView {
-    let registration = Registration {
-        association: association.id,
-        distribution: distribution.title.clone(),
-        date,
-    };
-    let when = match date {
-        _ if open_now => "Ouvert maintenant".to_owned(),
-        Some(date) => time::day_label(date),
+    let when = match next {
+        Some(slot) if slot.is_open(time::local_now()) => "Ouvert maintenant".to_owned(),
+        Some(slot) => time::day_label(slot.date),
         None => "Date à confirmer".to_owned(),
     };
     let address = association.full_address();
-    let button = format!("{}, {}", distribution.title, association.name);
+    let href = url(&format!("/associations/{}", association.slug));
     view! {
         <li class="grid items-center gap-x-10 gap-y-3 border-b border-plum/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
             <p class="text-lg font-medium md:text-2xl">{when}</p>
             <div class="max-lg:-mt-2">
                 <h3 class="text-xl md:text-2xl">
-                    <a
-                        class="underline-offset-4 hover:underline"
-                        href=url(&format!("/associations/{}", association.slug))
-                    >
-                        {association.name}
+                    <a class="underline-offset-4 hover:underline" href=href>
+                        {association.name.clone()}
                     </a>
                 </h3>
-                <p class="font-medium">{distribution.title}</p>
+                <p class="font-medium">{distribution.title.clone()}</p>
                 <p>{address}</p>
-                {distribution.schedule.map(|text| view! { <p>{text}</p> })}
-                {distribution.access_conditions.map(|text| view! { <p class="mt-1">{text}</p> })}
+                {distribution.schedule.clone().map(|text| view! { <p>{text}</p> })}
+                {distribution
+                    .access_conditions
+                    .clone()
+                    .map(|text| view! { <p class="mt-1">{text}</p> })}
             </div>
-            <div>
-                <RegisterButton registration title=button />
-            </div>
+            <Register association distribution />
         </li>
     }
 }

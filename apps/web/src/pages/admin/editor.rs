@@ -482,6 +482,14 @@ fn DistributionFields(
                     errors
                 />
                 <TextField
+                    name=key("registration_url")
+                    label="Lien d'inscription"
+                    value=d.registration_url
+                    errors
+                    kind="url"
+                    placeholder="https://"
+                />
+                <TextField
                     name=key("products")
                     label="Produits"
                     value=d.products

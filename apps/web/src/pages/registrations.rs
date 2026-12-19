@@ -1,7 +1,7 @@
 use super::PageHeader;
 use crate::{
     components::{DistributionRow, EmptyState, PageTitle, loaded, url},
-    services::{directory::all_associations, registrations::Registrations},
+    services::{directory::all_associations, registrations::Registrations, time},
 };
 use distrup_shared::{Association, AssociationQuery, MAX_IDS};
 use leptos::prelude::*;
@@ -33,10 +33,7 @@ pub fn RegistrationsPage() -> impl IntoView {
     });
     view! {
         <PageTitle text="Mes inscriptions" />
-        <PageHeader
-            title="Mes inscriptions"
-            text="Notées sur cet appareil. L'association n'est pas prévenue : si elle demande une réservation, contactez-la aussi."
-        />
+        <PageHeader title="Mes inscriptions" />
         <div class="wrap">
             {loaded(found, move |associations| view! { <List associations /> })}
         </div>
@@ -45,10 +42,9 @@ pub fn RegistrationsPage() -> impl IntoView {
 
 #[component]
 fn List(associations: Vec<Association>) -> impl IntoView {
-    let mut list = Registrations::expect().list();
-    // Les distributions sans date certaine viennent en dernier.
-    list.sort_by_key(|r| (r.date.is_none(), r.date));
-    let rows: Vec<_> = list
+    let now = time::local_now();
+    let mut rows: Vec<_> = Registrations::expect()
+        .list()
         .into_iter()
         .filter_map(|r| {
             let association = associations.iter().find(|a| a.id == r.association)?;
@@ -56,14 +52,16 @@ fn List(associations: Vec<Association>) -> impl IntoView {
                 .distributions
                 .iter()
                 .find(|d| d.title == r.distribution)?;
-            Some((association.clone(), distribution.clone(), r.date))
+            let slot = association.next_slot(distribution, now);
+            Some((association.clone(), distribution.clone(), slot))
         })
         .collect();
+    // Les distributions sans date certaine viennent en dernier.
+    rows.sort_by_key(|(_, _, slot)| (slot.is_none(), slot.as_ref().map(|s| s.date)));
     if rows.is_empty() {
         return view! {
             <EmptyState
                 title="Aucune inscription"
-                text="Choisissez une distribution de votre ville et touchez « M'inscrire » pour la retrouver ici."
             >
                 <a class="btn-primary" href=url("/")>
                     "Voir les distributions"
@@ -76,8 +74,8 @@ fn List(associations: Vec<Association>) -> impl IntoView {
         <ul class="border-y border-line">
             {rows
                 .into_iter()
-                .map(|(association, distribution, date)| {
-                    view! { <DistributionRow association distribution date /> }
+                .map(|(association, distribution, slot)| {
+                    view! { <DistributionRow association distribution next=slot /> }
                 })
                 .collect_view()}
         </ul>

@@ -1,4 +1,4 @@
-use super::url;
+use super::{AssociationImage, url};
 use crate::i18n::{data, fill, t};
 use crate::services::{
     registrations::{Registration, Registrations},
@@ -127,7 +127,9 @@ pub fn DistributionRow(
     view! {
         <li class="grid items-center gap-x-10 gap-y-3 border-b border-ink/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
             <p class="text-lg font-medium md:text-2xl">{when}</p>
-            <div class="max-lg:-mt-2">
+            <div class="flex items-start gap-4 max-lg:-mt-2 md:gap-6">
+                <AssociationImage association=association.clone() class="w-16 md:w-24" />
+                <div class="min-w-0">
                 <h3 class="text-xl md:text-2xl">
                     <a class="underline-offset-4 hover:underline" href=href>
                         {association.name.clone()}
@@ -140,6 +142,7 @@ pub fn DistributionRow(
                     .access_conditions
                     .clone()
                     .map(|text| view! { <p class="mt-1">{data(&text)}</p> })}
+                </div>
             </div>
             <Register association distribution />
         </li>

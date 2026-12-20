@@ -80,7 +80,7 @@ pub fn Help() -> impl IntoView {
         ),
         (
             "Les horaires sont-ils à jour ?",
-            "Chaque fiche indique la date de sa dernière vérification. Les horaires peuvent changer : appelez l'association avant de vous déplacer.",
+            "Chaque fiche indique la date de sa dernière vérification. Les horaires peuvent changer : contactez l'association avant de vous déplacer.",
         ),
         (
             "Comment corriger une erreur ?",

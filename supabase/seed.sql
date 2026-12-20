@@ -587,7 +587,7 @@ SELECT public.save_association('06984f88-8efc-413c-9547-2fb819330d44', '{
    "description": null,
    "schedule": "Samedi, 9h - 12h",
    "access_conditions": "Inscription sur place : carte étudiante et attestation de bourse. Sans bourse, quittance de loyer ou attestation d''hébergement.",
-   "registration_url": null,
+   "registration_url": "https://ad69.restosducoeur.org/centres-departementaux/ad69-centre-dactivites-lyon-4/",
    "products": []
   }
  ],
@@ -750,7 +750,7 @@ SELECT public.save_association('c2945abb-5f31-4d68-af24-62e413ca152d', '{
    "description": null,
    "schedule": "Samedi, 9h - 11h",
    "access_conditions": "Réservé aux étudiants. Inscription au centre, avec vos justificatifs.",
-   "registration_url": null,
+   "registration_url": "https://ad31.restosducoeur.org/centres-departementaux/ad31-centre-dactivites-toulouse/",
    "products": []
   }
  ],
@@ -861,7 +861,7 @@ SELECT public.save_association('82a42473-e759-48d7-9edf-00af29a38b6d', '{
    "description": null,
    "schedule": "Vendredi, 13h30 - 16h30",
    "access_conditions": "Réservé aux étudiants. Inscription au centre, avec vos justificatifs.",
-   "registration_url": null,
+   "registration_url": "https://ad29.restosducoeur.org/centres-departementaux/ad-29-centre-de-brest/",
    "products": []
   }
  ],

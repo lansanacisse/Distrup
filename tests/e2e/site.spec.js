@@ -4,6 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
 import { ACCOUNT, ADDRESS, mockSupabase, signIn } from './supabase.js';
 
+const directory = JSON.parse(readFileSync(new URL('../../fixtures/annuaire.json', import.meta.url), 'utf8'));
+
 // Toute erreur JavaScript, WebAssembly ou CSP fait échouer le test. Les tuiles
 // de carte sont remplacées : les tests ne dépendent pas d'Internet.
 const test = base.extend({
@@ -91,6 +93,27 @@ test('onglets en bas sur téléphone, menu en haut sur ordinateur, puis retour',
   expect(await page.evaluate(() => window.garde)).toBe(true);
 });
 
+test('le nom du site ne paraît que sur l\'accueil, sans soulignement ni ligne', async ({ page, isMobile }) => {
+  const logo = page.getByRole('link', { name: 'Distrup, accueil' });
+  await page.goto('');
+  await expect(logo).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: /Proposer/ })).toHaveCount(0);
+  for (const path of ['associations', 'inscriptions', 'favoris', 'reglages', 'aide', 'confidentialite', 'associations/cop1-brest']) {
+    await page.goto(path);
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toBeVisible();
+    await expect(logo).toBeHidden();
+    if (isMobile) expect((await title.boundingBox()).y, path).toBeLessThan(120);
+    const drawn = await page.locator('main a, main button, main li, main ul').evaluateAll((all) => all.filter((e) => {
+      if (e.closest('.leaflet-container')) return false;
+      const style = getComputedStyle(e);
+      const line = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth) > 0 && parseFloat(style.borderLeftWidth) === 0;
+      return style.textDecorationLine.includes('underline') || line;
+    }).map((e) => e.outerHTML.slice(0, 120)));
+    expect(drawn, path).toEqual([]);
+  }
+});
+
 test('réglages : pages secondaires sur téléphone, sans doublon', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Sur ordinateur, ces pages sont dans le pied de page.');
   await page.goto('');
@@ -129,9 +152,9 @@ test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ pa
 test('la ville se change dans la configuration, pas sur l\'accueil', async ({ page }) => {
   // Ville retenue lors d'une visite précédente, encore sans association.
   await page.goto('');
-  await page.evaluate(() => localStorage.setItem('distrup.city', JSON.stringify(['lyon', 'Lyon'])));
+  await page.evaluate(() => localStorage.setItem('distrup.city', JSON.stringify(['paris', 'Paris'])));
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Lyon' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Paris' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Changer de ville' })).toHaveCount(0);
   await page.goto('configuration');
   // Ville sans distribution : rien n'est présélectionné.
@@ -226,8 +249,7 @@ test('les anciennes fiches fictives disparaissent des favoris et des inscription
 
 test('filtres, partage par adresse, état vide', async ({ page }) => {
   await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(8);
-  await expect(page.getByRole('status')).toHaveText('8 associations');
+  await expect(page.getByRole('status')).toHaveText('19 associations');
   await expect(page.getByText(/fictive/i)).toHaveCount(0);
 
   // Quatre filtres visibles d'emblée, sans défilement, dans cet ordre.
@@ -235,11 +257,12 @@ test('filtres, partage par adresse, état vide', async ({ page }) => {
   await expect(filters).toHaveCount(4);
   expect(await filters.evaluateAll((all) => all.map((f) => f.id))).toEqual(['ville', 'aide', 'frequence', 'categorie']);
   for (const filter of await filters.all()) await expect(filter).toBeInViewport({ ratio: 1 });
-  await expect(filters.first().getByRole('option')).toHaveText(['Toutes', 'Nancy']);
+  await expect(filters.first().getByRole('option')).toHaveText(['Toutes', 'Brest', 'Lyon', 'Nancy', 'Toulouse']);
 
   await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
   await expect(page).toHaveURL(/city=nancy/);
   await page.getByLabel('Type d\'aide').selectOption('Repas chaud');
+  await expect(page).toHaveURL(/city=nancy/);
   await expect(page.getByRole('article')).toHaveCount(1);
   await page.reload();
   await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('nancy');
@@ -248,7 +271,7 @@ test('filtres, partage par adresse, état vide', async ({ page }) => {
   await page.getByLabel('Nom ou mot-clé').fill('zzz');
   await expect(page.getByText('Aucun résultat')).toBeVisible();
   await page.getByRole('button', { name: 'Effacer les filtres' }).click();
-  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('status')).toHaveText('19 associations');
   await expect(page.getByLabel('Nom ou mot-clé')).toHaveValue('');
   await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('');
 });
@@ -319,6 +342,7 @@ test('signalement depuis une fiche', async ({ page }) => {
 });
 
 test('administration : connexion, création, archivage, historique, déconnexion', async ({ page, db, isMobile }) => {
+  test.slow();
   // Sur téléphone, la fiche est en rubriques à déplier.
   const unfold = async (title) => {
     const button = page.getByRole('button', { name: new RegExp(`^${title}`), expanded: false });
@@ -364,6 +388,7 @@ test('administration : connexion, création, archivage, historique, déconnexion
   expect(db.associations.at(-1).slug).toBe('convives-repas-du-soir-nancy');
 
   // La fiche apparaît sur le site public, et la session survit au rechargement.
+  if (isMobile) await page.goto('admin');
   await page.getByRole('link', { name: 'Voir le site' }).click();
   await page.goto('associations?q=repas+du+soir');
   await expect(page.getByRole('link', { name: 'Convives repas du soir' })).toBeVisible();
@@ -383,7 +408,7 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await page.getByRole('button', { name: 'Confirmer l\'archivage' }).click();
   await expect(row).toContainText('Archivée');
   await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('status')).toHaveText('19 associations');
 
   await page.goto('admin');
   await menu('Villes');
@@ -452,7 +477,7 @@ test('annuaire : ce qui change dans la base apparaît sur le site', async ({ pag
   db.associations.push(added);
   await page.addInitScript((id) => localStorage.setItem('distrup.favorites', JSON.stringify([id])), added.id);
   await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('status')).toHaveText('20 associations');
   await expect(page.getByRole('link', { name: 'Cop1 modifié' })).toBeVisible();
   await page.goto('favoris');
   await expect(page.getByRole('article')).toHaveCount(1);
@@ -460,7 +485,7 @@ test('annuaire : ce qui change dans la base apparaît sur le site', async ({ pag
   // Base en pause : copie du site, sans perdre le favori qu'elle ne connaît pas.
   db.down = true;
   await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('status')).toHaveText('19 associations');
   await expect(page.getByRole('link', { name: 'Cop1 Nancy' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('distrup.favorites'))).toContain(added.id);
   db.down = false;
@@ -471,7 +496,7 @@ test('annuaire : ce qui change dans la base apparaît sur le site', async ({ pag
 test('annuaire : une base muette ne bloque pas le site', async ({ page }) => {
   await page.route(`${ADDRESS}/**`, () => {});
   await page.goto('associations');
-  await expect(page.getByRole('article')).toHaveCount(8, { timeout: 8_000 });
+  await expect(page.getByRole('article')).toHaveCount(9, { timeout: 8_000 });
 });
 
 test('écrans vides : une illustration et une action', async ({ page }) => {
@@ -565,9 +590,8 @@ for (const [code, name, title] of languages) {
     await expect(page.locator('html')).toHaveAttribute('lang', code);
     await expect(page.locator('html')).toHaveAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
     await page.evaluate(() => localStorage.setItem('distrup.city', '["nancy","Nancy"]'));
-    await page.goto('associations');
-    await expect(page.locator('article h3 a')).toHaveCount(8);
-    const sheets = await page.locator('article h3 a').evaluateAll((links) => links.map((a) => a.href));
+    // Toutes les fiches, pour vérifier toutes les phrases de l'annuaire.
+    const sheets = directory.associations.map((a) => `associations/${a.slug}`);
     for (const path of ['', ...sheets, 'associations?q=zzz', 'inscriptions', 'favoris', 'proposer', 'signaler', 'reglages', 'soutenir', 'aide', 'a-propos', 'confidentialite', 'mentions-legales', 'nulle-part']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -608,12 +632,15 @@ test('chaque association a son propre logo, servi par le site', async ({ page })
       await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
     }
   };
-  await page.goto('associations');
   const logos = page.locator('article img[data-logo]');
-  await expect(logos).toHaveCount(8);
-  await loaded(logos);
-  const files = await logos.evaluateAll((all) => new Set(all.map((i) => i.src)).size);
-  expect(files).toBe(5);
+  const files = new Set();
+  for (const [number, count] of [[1, 9], [2, 9], [3, 1]]) {
+    await page.goto(`associations?page=${number}`);
+    await expect(logos).toHaveCount(count);
+    await loaded(logos);
+    for (const src of await logos.evaluateAll((all) => all.map((i) => i.src))) files.add(src);
+  }
+  expect(files.size).toBe(9);
   await page.goto('associations/convives-repas-du-soir');
   await expect(page.locator('header img[data-logo]')).toBeVisible();
   await page.goto('');

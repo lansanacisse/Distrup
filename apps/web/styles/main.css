@@ -121,7 +121,7 @@
     @apply inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-0.5 text-sm font-medium text-ink;
   }
   .link {
-    @apply font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink;
+    @apply font-semibold text-ink hover:text-muted;
   }
   .input {
     @apply block min-h-11 w-full rounded-xl border border-muted/60 bg-paper px-4 py-2.5 text-base text-ink placeholder:text-muted/80 hover:border-ink focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-ink/25 aria-invalid:border-2 aria-invalid:border-ink aria-invalid:bg-mirabelle/20;

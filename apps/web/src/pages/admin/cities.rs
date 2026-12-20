@@ -40,7 +40,7 @@ pub fn Cities() -> impl IntoView {
                     .into_iter()
                     .map(|city| view! { <Row city editing /> })
                     .collect_view();
-                view! { <ul class="divide-y divide-line border-y border-line">{rows}</ul> }
+                view! { <ul>{rows}</ul> }
             },
         )}
     }

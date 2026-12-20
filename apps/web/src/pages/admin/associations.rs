@@ -80,7 +80,7 @@ pub fn List() -> impl IntoView {
                 }
                 let (number, pages) = (found.page, found.page_count());
                 view! {
-                    <ul class="divide-y divide-line border-y border-line">
+                    <ul>
                         {found
                             .items
                             .into_iter()

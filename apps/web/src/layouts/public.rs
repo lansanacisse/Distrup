@@ -7,7 +7,8 @@ use leptos::{html::Main, prelude::*};
 use leptos_router::{components::Outlet, hooks::use_location};
 
 /// Menu du haut, sur ordinateur et tablette.
-const LINKS: [(&str, &str); 3] = [
+const LINKS: [(&str, &str); 4] = [
+    ("/", "Accueil"),
     ("/associations", "Annuaire"),
     ("/inscriptions", "Mes inscriptions"),
     ("/a-propos", "À propos"),
@@ -54,13 +55,17 @@ pub fn PublicLayout() -> impl IntoView {
         </a>
         <div class="flex min-h-dvh flex-col">
             <Header />
-            <main id="contenu" node_ref=main tabindex="-1" class="flex-1 outline-none max-md:pb-32">
+            <main id="contenu" node_ref=main tabindex="-1" class="flex-1 outline-none max-md:pt-[env(safe-area-inset-top)] max-md:pb-32">
                 <Outlet />
             </main>
             <Footer />
             <TabBar />
         </div>
     }
+}
+
+fn is_home(now: &str) -> bool {
+    now.trim_end_matches('/').is_empty()
 }
 
 /// Chemin courant, sans le préfixe de publication.
@@ -83,24 +88,28 @@ fn Count(#[prop(into)] value: Signal<usize>, class: &'static str) -> impl IntoVi
 fn Header() -> impl IntoView {
     let favorites = Favorites::expect();
     let pathname = use_location().pathname;
+    // Ailleurs que sur l'accueil, la page s'ouvre sur son titre.
+    let inside = move || is_at(pathname, is_home).is_none();
     view! {
-        <header class="border-b border-line bg-paper max-md:sticky max-md:top-0 max-md:z-30">
-            <div class="wrap flex items-center justify-between gap-4 py-2 md:py-4">
-                <a href=url("/") aria-label=t("Distrup, accueil") class="rounded-full">
+        <header class=("max-md:hidden", inside)>
+            <div class="wrap flex items-center justify-between gap-4 pt-6 md:py-4">
+                <a href=url("/") aria-label=t("Distrup, accueil") class="rounded-full" class=("hidden", inside)>
                     <Logo />
                 </a>
                 <nav
                     aria-label=t("Navigation principale")
-                    class="flex items-center gap-1 max-md:hidden"
+                    class="ms-auto flex items-center gap-1 max-md:hidden"
                 >
                     {LINKS
                         .map(|(path, label)| {
                             view! {
                                 <a
                                     href=url(path)
-                                    aria-current=move || is_at(pathname, |now| now.starts_with(path))
+                                    aria-current=move || {
+                                        is_at(pathname, |now| if path == "/" { is_home(now) } else { now.starts_with(path) })
+                                    }
                                     class=("max-lg:hidden", path == "/a-propos")
-                                    class="rounded-full px-3 py-2.5 font-medium whitespace-nowrap hover:bg-mist aria-[current]:underline aria-[current]:decoration-mirabelle aria-[current]:decoration-4 aria-[current]:underline-offset-8 lg:px-4"
+                                    class="rounded-full px-3 py-2.5 font-medium whitespace-nowrap hover:bg-mist aria-[current]:bg-mirabelle aria-[current]:text-plum lg:px-4"
                                 >
                                     {t(label)}
                                 </a>
@@ -110,18 +119,13 @@ fn Header() -> impl IntoView {
                     <a
                         href=url("/favoris")
                         aria-current=move || is_at(pathname, |now| now.starts_with("/favoris"))
-                        class="flex items-center gap-2 rounded-full px-3 py-2.5 font-medium hover:bg-mist lg:px-4 aria-[current]:[&_svg]:fill-current"
+                        class="flex items-center gap-2 rounded-full px-3 py-2.5 font-medium hover:bg-mist lg:px-4 aria-[current]:bg-mirabelle aria-[current]:text-plum aria-[current]:[&_svg]:fill-current"
                     >
                         <Icon name="heart" />
                         {t("Favoris")}
-                        <Count value=Signal::derive(move || favorites.count()) class="bg-mirabelle text-plum" />
+                        <Count value=Signal::derive(move || favorites.count()) class="bg-plum text-white" />
                     </a>
                 </nav>
-                <a href=url("/proposer") class="btn-primary max-md:px-4 max-md:py-2">
-                    <span>
-                        {t("Proposer")} <span class="max-lg:sr-only">{t(" une association")}</span>
-                    </span>
-                </a>
             </div>
         </header>
     }
@@ -134,7 +138,7 @@ fn TabBar() -> impl IntoView {
     let pathname = use_location().pathname;
     let current = move |path: &'static str| {
         is_at(pathname, |now| match path {
-            "/" => now.trim_end_matches('/').is_empty(),
+            "/" => is_home(now),
             "/associations" => now.starts_with(path),
             "/reglages" => [
                 path,
@@ -212,7 +216,7 @@ fn Footer() -> impl IntoView {
                             view! {
                                 <li class=("lg:hidden", path == "/a-propos")>
                                     <a
-                                        class="inline-flex min-h-11 items-center text-white/80 hover:text-white hover:underline focus-visible:outline-mirabelle"
+                                        class="inline-flex min-h-11 items-center text-white/80 hover:text-white focus-visible:outline-mirabelle"
                                         href=url(path)
                                     >
                                         {t(label)}

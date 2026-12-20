@@ -25,7 +25,7 @@ pub fn Dashboard() -> impl IntoView {
                 ];
                 view! {
                     <h2 class="text-xl">"À faire"</h2>
-                    <ul class="mt-3 divide-y divide-line border-y border-line">
+                    <ul class="mt-3">
                         {todo
                             .into_iter()
                             .filter(|(shown, ..)| *shown)

@@ -56,7 +56,7 @@ fn AssociationRow(association: Association) -> impl IntoView {
             <div>
                 <h3 class="text-2xl leading-tight sm:text-3xl">
                     <a
-                        class="decoration-mirabelle decoration-4 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+                        class="after:absolute after:inset-0"
                         href=href
                     >
                         {a.name.clone()}
@@ -85,7 +85,7 @@ fn AssociationRow(association: Association) -> impl IntoView {
 #[component]
 pub fn AssociationList(associations: Vec<Association>) -> impl IntoView {
     view! {
-        <ul class="divide-y divide-line border-y border-line">
+        <ul>
             {associations
                 .into_iter()
                 .map(|association| {

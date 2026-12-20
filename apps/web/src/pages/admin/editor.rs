@@ -116,7 +116,7 @@ fn Group(
     });
     let closed = move || !open.get();
     view! {
-        <fieldset class="min-w-0 lg:border-t lg:border-line lg:pt-6">
+        <fieldset class="min-w-0 lg:pt-4">
             <legend class="float-left w-full text-xl font-bold lg:mb-4">
                 <span class="max-lg:hidden">{title}</span>
                 <button
@@ -455,7 +455,7 @@ fn Editor(
             // Toujours à portée de pouce sur téléphone.
             <div class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-line max-lg:bg-paper max-lg:px-4 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:max-lg:px-8">
                 <FormError errors />
-                <div class="mt-3 flex gap-3 max-lg:flex-row-reverse lg:mt-8 lg:border-t lg:border-line lg:pt-6">
+                <div class="mt-3 flex gap-3 max-lg:flex-row-reverse lg:mt-8">
                     <button
                         type="submit"
                         class="btn-primary max-lg:grow"

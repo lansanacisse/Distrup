@@ -88,7 +88,7 @@ pub fn Help() -> impl IntoView {
         ),
         (
             "Ma ville n'apparaît pas, que faire ?",
-            "Proposez une association de votre ville avec le bouton « Proposer ».",
+            "Proposez une association de votre ville depuis la page « Soutien et dons ».",
         ),
         (
             "J'ai besoin d'aide rapidement, qui contacter ?",
@@ -99,7 +99,7 @@ pub fn Help() -> impl IntoView {
         <PageTitle text=t("Aide et FAQ") />
         <PageHeader title=t("Aide et FAQ") />
         <div class="wrap">
-            <div class="max-w-3xl divide-y divide-line border-y border-line">
+            <div class="max-w-3xl">
                 {questions
                     .into_iter()
                     .map(|(question, answer)| {

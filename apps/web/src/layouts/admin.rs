@@ -78,8 +78,8 @@ fn Shell(session: AdminSession) -> impl IntoView {
     let elsewhere = move || current("/admin").is_none();
     view! {
         <div class="min-h-dvh bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
-            <header class="border-line max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:border-b max-lg:bg-paper lg:min-h-dvh lg:border-r lg:bg-mist">
-                <div class="flex items-center justify-between gap-4 px-4 py-3 lg:block lg:py-4">
+            <header class="max-lg:hidden lg:min-h-dvh lg:bg-mist">
+                <div class="flex items-center justify-between gap-4 p-4 lg:block">
                     <a href=url("/admin") aria-label="Administration de Distrup">
                         <Logo />
                     </a>
@@ -113,16 +113,19 @@ fn Shell(session: AdminSession) -> impl IntoView {
             </header>
             <div class="flex min-w-0 flex-col">
                 <p
-                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:order-last max-lg:justify-between max-lg:pb-28 sm:px-8 lg:justify-end lg:border-b lg:border-line"
+                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:order-last max-lg:justify-between max-lg:pb-28 sm:px-8 lg:justify-end"
                     class=("max-lg:hidden", elsewhere)
                 >
-                    <span>{session.email} ", " {session.role.label()}</span>
+                    <span class="max-lg:w-full">{session.email} ", " {session.role.label()}</span>
+                    <a class="link py-2.5 lg:hidden" rel="external" href=url("/")>
+                        "Voir le site"
+                    </a>
                     <button type="button" class="link min-h-11" on:click=logout>
                         "Se déconnecter"
                     </button>
                 </p>
                 <main
-                    class="w-full max-w-5xl px-4 py-6 sm:px-8 lg:py-8"
+                    class="w-full max-w-5xl px-4 py-6 max-lg:pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-8 lg:py-8"
                     class=("max-lg:pb-32", elsewhere)
                 >
                     <Outlet />
@@ -182,10 +185,10 @@ fn Login(message: Option<distrup_shared::ApiError>) -> impl IntoView {
     };
     view! {
         <main class="mx-auto grid min-h-dvh max-w-sm content-center px-4 py-12">
-            <a href=url("/") aria-label="Retour au site">
-                <Logo />
+            <a class="link" href=url("/")>
+                "Voir le site"
             </a>
-            <h1 class="mt-8 mb-6 text-3xl">"Administration"</h1>
+            <h1 class="mt-4 mb-6 text-3xl">"Administration"</h1>
             <form class="space-y-5" on:submit=submit>
                 <FormError errors />
                 <TextField

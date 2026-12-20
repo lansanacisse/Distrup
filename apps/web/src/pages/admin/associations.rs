@@ -5,8 +5,9 @@ use crate::{
 };
 use distrup_domain::AssociationStatus;
 use distrup_shared::{Association, AssociationQuery};
-use leptos::prelude::*;
+use leptos::{leptos_dom::helpers::debounce, prelude::*};
 use leptos_router::hooks::use_query_map;
+use std::time::Duration;
 
 #[component]
 pub fn List() -> impl IntoView {
@@ -16,6 +17,11 @@ pub fn List() -> impl IntoView {
     let status = RwSignal::new(initial);
     let text = RwSignal::new(String::new());
     let page = RwSignal::new(1_u32);
+    // Une requête quand la saisie s'arrête, pas à chaque lettre.
+    let mut search = debounce(Duration::from_millis(300), move |value: String| {
+        page.set(1);
+        text.set(value);
+    });
     let list = LocalResource::new(move || {
         let query = AssociationQuery {
             q: Some(text.get()).filter(|text| !text.trim().is_empty()),
@@ -28,19 +34,18 @@ pub fn List() -> impl IntoView {
     view! {
         <Heading title="Associations">
             <a class="btn-primary" href=url("/admin/associations/nouvelle")>
-                "Ajouter une association"
+                <span>
+                    "Ajouter" <span class="max-sm:sr-only">" une association"</span>
+                </span>
             </a>
         </Heading>
-        <div class="mb-6 grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <div class="mb-4 grid grid-cols-[3fr_2fr] gap-3 sm:mb-6 sm:grid-cols-[2fr_1fr] sm:gap-4">
             <label class="font-semibold">
                 "Rechercher"
                 <input
                     type="search"
                     class="input mt-1.5 font-normal"
-                    on:change:target=move |ev| {
-                        page.set(1);
-                        text.set(ev.target().value());
-                    }
+                    on:input:target=move |ev| search(ev.target().value())
                 />
             </label>
             <label class="font-semibold">

@@ -22,6 +22,8 @@ pub fn Icon(name: &'static str, #[prop(default = "size-5")] class: &'static str)
         "globe" => {
             "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a14.5 14.5 0 0 1 0 20 14.5 14.5 0 0 1 0-20Z"
         }
+        "chevron" => "m6 9 6 6 6-6",
+        "back" => "m15 18-6-6 6-6",
         "check" => "M20 6 9 17l-5-5",
         "flag" => "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1ZM4 22v-7",
         "home" => "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z",

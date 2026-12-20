@@ -1,6 +1,6 @@
 # Sécurité et données personnelles
 
-## Protections en place
+## Protections de l'API Rust
 
 | Risque | Protection |
 |---|---|
@@ -17,9 +17,9 @@
 
 Aucun mot de passe n'existe dans le code. Le premier compte se crée sur le serveur avec `distrup-api create-admin`.
 
-## La démonstration
+## Le site publié
 
-L'administration publiée sur GitHub Pages est un **aperçu sans connexion**. Il n'y a pas de fausse page de mot de passe : le site n'a rien à protéger, toutes ses données sont publiques et déjà dans le fichier téléchargé. GitHub Pages ne permet pas d'envoyer des en-têtes ; la CSP est donc une balise `meta`, qui ne peut pas interdire l'affichage du site dans un cadre.
+Le site est statique et parle directement à [Supabase](SUPABASE.md) : ce sont les règles d'accès de la base qui protègent les données, pas le site. Elles sont testées dans `tests/supabase`. Les mots de passe sont vérifiés par Supabase. La session reste dans l'onglet (`sessionStorage`) et se termine quand on le ferme. La CSP n'autorise que l'adresse de la base. GitHub Pages ne permet pas d'envoyer des en-têtes ; la CSP est donc une balise `meta`, qui ne peut pas interdire l'affichage du site dans un cadre.
 
 ## Données personnelles
 
@@ -30,7 +30,7 @@ L'administration publiée sur GitHub Pages est un **aperçu sans connexion**. Il
 | Adresse IP | limiter les abus | mémoire de l'API, non enregistrée |
 | E-mail des administrateurs | connexion | durée du compte |
 
-Pas de compte visiteur, de publicité ni de mesure d'audience. Les cartes chargent des images depuis OpenStreetMap, ce que la page de confidentialité indique. L'identifiant anonyme des anciennes suggestions Firestore n'est pas repris.
+Pas de compte visiteur, de publicité ni de mesure d'audience. L'annuaire vient de Supabase et les cartes d'OpenStreetMap, ce que la page de confidentialité indique. L'identifiant anonyme des anciennes suggestions Firestore n'est pas repris.
 
 ## À faire avant une mise en ligne réelle
 

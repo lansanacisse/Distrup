@@ -2,7 +2,6 @@
 //! ni les fixtures, ni `localStorage`.
 
 pub mod admin;
-mod admin_demo;
 pub mod device;
 pub mod directory;
 pub mod favorites;
@@ -11,18 +10,20 @@ pub mod local;
 pub mod mail;
 pub mod map;
 pub mod registrations;
+mod supabase;
 pub mod theme;
 pub mod time;
 
-/// Adresse de l'API, fixée à la compilation par `DISTRUP_API_URL` (par exemple
-/// `/api/v1`). Absente, le site fonctionne en démonstration autonome.
+/// Adresse de l'API Rust, fixée à la compilation par `DISTRUP_API_URL` (par
+/// exemple `/api/v1`). Absente, comme sur GitHub Pages, le site lit l'annuaire
+/// dans Supabase.
 pub const API_URL: Option<&str> = option_env!("DISTRUP_API_URL");
 
-pub const fn is_demo() -> bool {
+/// Sans API, les propositions et les signalements partent par e-mail.
+pub const fn is_static() -> bool {
     API_URL.is_none()
 }
 
-/// Laisse les fixtures et l'API partager la même signature.
 pub type Reply<T> = Result<T, distrup_shared::ApiError>;
 
 pub fn not_found() -> distrup_shared::ApiError {

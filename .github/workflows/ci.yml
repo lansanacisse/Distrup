@@ -55,6 +55,11 @@ jobs:
       - uses: ./.github/actions/build-web
         with:
           base: /Distrup/
+      - name: Règles d'accès Supabase
+        working-directory: tests/supabase
+        run: |
+          npm ci
+          npm test
       - name: Tests de bout en bout
         working-directory: tests/e2e
         run: |

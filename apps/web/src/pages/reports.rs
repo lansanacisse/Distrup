@@ -11,7 +11,7 @@ use crate::{
     },
     services::{
         directory::{self, all_associations},
-        is_demo, mail,
+        is_static, mail,
     },
 };
 use distrup_domain::ReportKind;
@@ -33,8 +33,8 @@ pub fn ReportPage() -> impl IntoView {
             {move || {
                 if let Some(link) = sent.get() {
                     return view! {
-                        <Confirmation title=if is_demo() { t("Plus qu'une étape") } else { t("Merci pour votre signalement") }>
-                            {if is_demo() {
+                        <Confirmation title=if is_static() { t("Plus qu'une étape") } else { t("Merci pour votre signalement") }>
+                            {if is_static() {
                                 view! { <FinishByMail link /> }.into_any()
                             } else {
                                 view! {
@@ -114,7 +114,7 @@ fn ReportForm(
         spawn_local(async move {
             match directory::report(input).await {
                 Ok(()) => {
-                    if is_demo() {
+                    if is_static() {
                         mail::open(&link);
                     }
                     sent.set(Some(link));
@@ -149,7 +149,7 @@ fn ReportForm(
                 required=true
                 max=MAX_SUGGESTION_TEXT
             />
-            {(!is_demo())
+            {(!is_static())
                 .then(|| {
                     view! {
                         <TextField

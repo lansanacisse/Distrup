@@ -4,7 +4,7 @@
 
 use crate::{
     components::base_path,
-    services::{is_demo, local},
+    services::{is_static, local},
 };
 use leptos::prelude::{document, window};
 use std::{collections::HashMap, sync::LazyLock};
@@ -115,7 +115,7 @@ fn find(text: &str) -> Option<&'static str> {
         LazyLock::new(|| serde_json::from_str(chosen().dictionary()).unwrap_or_default());
     let found = WORDS.get(text).map(String::as_str);
     // Repéré par les tests de bout en bout.
-    if found.is_none() && is_demo() {
+    if found.is_none() && is_static() {
         leptos::logging::warn!("traduction absente : {text}");
     }
     found

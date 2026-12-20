@@ -11,6 +11,7 @@ chrono.workspace = true
 console_error_panic_hook = "0.1"
 distrup-domain.workspace = true
 distrup-shared.workspace = true
+futures = { version = "0.3", default-features = false, features = ["async-await", "std"] }
 gloo-net = { version = "0.7", default-features = false, features = ["http", "json"] }
 js-sys = "0.3"
 leptos = { version = "0.8", features = ["csr"] }
@@ -23,7 +24,7 @@ serde_urlencoded = "0.7"
 uuid = { workspace = true, features = ["v4", "js"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Clipboard", "Document", "HtmlDivElement", "HtmlElement", "Location", "Navigator", "ShareData", "Storage", "Window"] }
+web-sys = { version = "0.3", features = ["AbortSignal", "Clipboard", "Document", "HtmlDivElement", "HtmlElement", "Location", "Navigator", "ShareData", "Storage", "Window"] }
 
 [lints.rust]
 # wasm-bindgen produit du code `unsafe` pour appeler JavaScript.

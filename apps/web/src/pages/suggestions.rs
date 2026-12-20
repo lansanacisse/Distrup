@@ -5,7 +5,7 @@ use crate::{
         Area, Errors, FormError, Honeypot, Icon, PageTitle, TextField, set_error, set_errors,
         text_opt,
     },
-    services::{directory, is_demo, local, mail, time},
+    services::{directory, is_static, local, mail, time},
 };
 use distrup_shared::{
     Form, MAX_ADDRESS, MAX_CITY, MAX_NAME, MAX_SCHEDULE, MAX_SUGGESTION_TEXT, Suggestion,
@@ -24,7 +24,7 @@ pub fn Suggest() -> impl IntoView {
                 Some((name, link)) => view! { <Thanks name link on_again=move || sent.set(None) /> }.into_any(),
                 None => view! { <SuggestForm sent /> }.into_any(),
             }}
-            {is_demo().then(|| view! { <LocalSuggestions sent /> })}
+            {is_static().then(|| view! { <LocalSuggestions sent /> })}
         </div>
     }
 }
@@ -59,8 +59,8 @@ pub fn Confirmation(#[prop(into)] title: String, children: Children) -> impl Int
 #[component]
 fn Thanks(name: String, link: String, on_again: impl Fn() + Send + 'static) -> impl IntoView {
     view! {
-        <Confirmation title=if is_demo() { t("Plus qu'une étape") } else { t("Merci pour votre proposition") }>
-            {if is_demo() {
+        <Confirmation title=if is_static() { t("Plus qu'une étape") } else { t("Merci pour votre proposition") }>
+            {if is_static() {
                 view! { <FinishByMail link /> }.into_any()
             } else {
                 view! {
@@ -125,7 +125,7 @@ fn SuggestForm(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
             );
             match directory::suggest(input).await {
                 Ok(()) => {
-                    if is_demo() {
+                    if is_static() {
                         mail::open(&link);
                     }
                     sent.set(Some((title, link)));
@@ -179,7 +179,7 @@ fn SuggestForm(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
             />
             <TextField name="website" label="Site internet" value=website errors kind="url" placeholder="https://" />
             // Par e-mail, l'adresse est déjà connue.
-            {(!is_demo())
+            {(!is_static())
                 .then(|| {
                     view! {
                         <TextField

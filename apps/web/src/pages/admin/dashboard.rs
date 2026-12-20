@@ -1,7 +1,7 @@
 use super::Heading;
 use crate::{
     components::{loaded, url},
-    services::admin,
+    services::{admin, is_static},
 };
 use leptos::prelude::*;
 
@@ -14,9 +14,10 @@ pub fn Dashboard() -> impl IntoView {
             data,
             |data| {
                 let todo = [
-                    (data.pending_suggestions, "Suggestions à examiner", "/admin/suggestions"),
-                    (data.open_reports, "Signalements à traiter", "/admin/signalements"),
+                    (!is_static(), data.pending_suggestions, "Suggestions à examiner", "/admin/suggestions"),
+                    (!is_static(), data.open_reports, "Signalements à traiter", "/admin/signalements"),
                     (
+                        true,
                         data.pending_associations,
                         "Fiches à vérifier",
                         "/admin/associations?status=pending",
@@ -27,7 +28,8 @@ pub fn Dashboard() -> impl IntoView {
                     <ul class="mt-3 divide-y divide-line border-y border-line">
                         {todo
                             .into_iter()
-                            .map(|(count, label, path)| {
+                            .filter(|(shown, ..)| *shown)
+                            .map(|(_, count, label, path)| {
                                 let color = if count > 0 { "text-ink" } else { "text-muted" };
                                 view! {
                                     <li>

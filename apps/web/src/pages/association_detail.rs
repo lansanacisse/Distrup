@@ -139,10 +139,16 @@ fn Sheet(association: Association) -> impl IntoView {
 #[component]
 fn DistributionCard(association: Association, distribution: Distribution) -> impl IntoView {
     let d = distribution;
-    let date = association
-        .next_slot(&d, time::local_now())
-        .map(|slot| slot.date);
     let distribution = d.clone();
+    let clock = time::clock();
+    let next = {
+        let (association, distribution) = (association.clone(), d.clone());
+        Memo::new(move |_| {
+            association
+                .next_slot(&distribution, clock.get())
+                .map(|slot| fill("Prochaine : {}", &[&time::day_label_inline(slot.date)]))
+        })
+    };
     view! {
         <article class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -169,14 +175,7 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
                     })
                     .collect_view()}
             </dl>
-            {date
-                .map(|date| {
-                    view! {
-                        <p class="mt-4 text-muted">
-                            {fill("Prochaine : {}", &[&time::day_label_inline(date)])}
-                        </p>
-                    }
-                })}
+            {move || next.get().map(|text| view! { <p class="mt-4 text-muted">{text}</p> })}
             <div class="mt-4">
                 <Register association distribution />
             </div>

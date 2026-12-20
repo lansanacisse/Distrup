@@ -1,6 +1,8 @@
 use crate::i18n::{Lang, lang, t};
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Utc};
 use distrup_shared::weekday_label;
+use leptos::{leptos_dom::helpers::set_interval_with_handle, prelude::*};
+use std::time::Duration;
 
 const MONTHS: [&str; 12] = [
     "janvier",
@@ -31,6 +33,19 @@ pub fn local_now() -> NaiveDateTime {
     )
     .and_then(|day| day.and_hms_opt(date.get_hours(), date.get_minutes(), 0))
     .unwrap_or_default()
+}
+
+/// L'heure qu'il est, tenue à jour tant que le composant est affiché : une page
+/// laissée ouverte la nuit ne dit plus « Demain » le lendemain.
+pub fn clock() -> ReadSignal<NaiveDateTime> {
+    let (now, set_now) = signal(local_now());
+    let tick = move || {
+        let _ = set_now.try_set(local_now());
+    };
+    if let Ok(handle) = set_interval_with_handle(tick, Duration::from_secs(30)) {
+        on_cleanup(move || handle.clear());
+    }
+    now
 }
 
 /// « Aujourd'hui », « Demain » ou « Jeudi 24 décembre ».

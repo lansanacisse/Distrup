@@ -236,12 +236,33 @@ test('avant l\'application, la page montre déjà son titre', async ({ page }) =
   await expect(page.locator('#chargement').getByText('Favoris')).toBeHidden();
 });
 
+test('une page laissée ouverte change de jour toute seule', async ({ page }) => {
+  // Dimanche 20 décembre 2026, peu avant minuit.
+  await page.clock.install({ time: new Date('2026-12-20T23:58:00+01:00') });
+  await page.goto('');
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  const patton = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Nancy Patton' });
+  await expect(patton).toContainText('Demain, 8h30 - 12h');
+  await page.clock.runFor('05:00');
+  await expect(patton).toContainText('Aujourd\'hui, 8h30 - 12h');
+  await page.clock.runFor('09:00:00');
+  await expect(patton).toContainText('Ouvert maintenant, 8h30 - 12h');
+  // Une fiche ouverte suit aussi.
+  await patton.getByRole('link', { name: 'Restos du Cœur, Nancy Patton', exact: true }).click();
+  await expect(page.getByText('Prochaine : aujourd\'hui')).toBeVisible();
+  await page.clock.runFor('10:00:00');
+  await expect(page.getByText('Prochaine : demain')).toBeVisible();
+});
+
 test('aucune distribution annoncée un jour férié', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-24T21:00:00+01:00'));
   await page.goto('');
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
   await page.getByRole('main').getByRole('link', { name: 'Convives', exact: true }).click();
   await expect(page.getByText('Prochaine : lundi 28 décembre')).toBeVisible();
+  // Deux vendredis fériés de suite : la date d'après, et non le rythme habituel.
+  await page.goto('associations/restos-du-coeur-brest');
+  await expect(page.getByText('Prochaine : vendredi 8 janvier')).toBeVisible();
 });
 
 test('les anciennes fiches fictives disparaissent des favoris et des inscriptions', async ({ page }) => {

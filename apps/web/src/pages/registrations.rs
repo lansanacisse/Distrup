@@ -43,8 +43,7 @@ pub fn RegistrationsPage() -> impl IntoView {
 
 #[component]
 fn List(associations: Vec<Association>) -> impl IntoView {
-    let now = time::local_now();
-    let mut rows: Vec<_> = Registrations::expect()
+    let rows: Vec<_> = Registrations::expect()
         .list()
         .into_iter()
         .filter_map(|r| {
@@ -53,12 +52,9 @@ fn List(associations: Vec<Association>) -> impl IntoView {
                 .distributions
                 .iter()
                 .find(|d| d.title == r.distribution)?;
-            let slot = association.next_slot(distribution, now);
-            Some((association.clone(), distribution.clone(), slot))
+            Some((association.clone(), distribution.clone()))
         })
         .collect();
-    // Les distributions sans date certaine viennent en dernier.
-    rows.sort_by_key(|(_, _, slot)| (slot.is_none(), slot.as_ref().map(|s| s.date)));
     if rows.is_empty() {
         return view! {
             <EmptyState
@@ -71,14 +67,34 @@ fn List(associations: Vec<Association>) -> impl IntoView {
         }
         .into_any();
     }
+    let clock = time::clock();
+    // Le jour et l'ouverture font partie des lignes : elles sont redessinées
+    // quand l'un d'eux change, et seulement alors.
+    let rows = Memo::new(move |_| {
+        let now = clock.get();
+        let mut rows: Vec<_> = rows
+            .iter()
+            .cloned()
+            .map(|(a, d)| {
+                let slot = a.next_slot(&d, now);
+                let open = slot.as_ref().is_some_and(|s| s.is_open(now));
+                (a, d, slot, open, now.date())
+            })
+            .collect();
+        // Les distributions sans date certaine viennent en dernier.
+        rows.sort_by_key(|(_, _, slot, ..)| (slot.is_none(), slot.as_ref().map(|s| s.date)));
+        rows
+    });
     view! {
         <ul>
-            {rows
-                .into_iter()
-                .map(|(association, distribution, slot)| {
-                    view! { <DistributionRow association distribution next=slot /> }
-                })
-                .collect_view()}
+            {move || {
+                rows.get()
+                    .into_iter()
+                    .map(|(association, distribution, slot, ..)| {
+                        view! { <DistributionRow association distribution next=slot /> }
+                    })
+                    .collect_view()
+            }}
         </ul>
     }
     .into_any()

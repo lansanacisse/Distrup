@@ -252,7 +252,8 @@ impl Association {
             .as_deref()
             .filter(|text| self.distributions.len() > 1 && !text.contains(" au "))
             .map(str::to_lowercase);
-        (0..=14).find_map(|days| {
+        // Assez loin pour sauter deux semaines de suite fériées (Noël, jour de l'An).
+        (0..=28).find_map(|days| {
             let date = now.date().checked_add_days(Days::new(days))?;
             if is_public_holiday(date) {
                 return None;
@@ -336,6 +337,23 @@ mod tests {
             a.next_slot(&a.distributions[0], at(18, 14)).unwrap().date,
             at(21, 0).date()
         );
+    }
+
+    #[test]
+    fn next_slot_looks_past_two_holidays_in_a_row() {
+        let data = crate::Fixtures::directory();
+        let a = data
+            .associations
+            .iter()
+            .find(|a| a.slug == "restos-du-coeur-brest")
+            .unwrap();
+        // Ouvert le vendredi : Noël et le jour de l'An tombent ce jour-là.
+        let now = NaiveDate::from_ymd_opt(2026, 12, 20)
+            .unwrap()
+            .and_hms_opt(10, 0, 0)
+            .unwrap();
+        let slot = a.next_slot(&a.distributions[0], now).unwrap();
+        assert_eq!(slot.date, NaiveDate::from_ymd_opt(2027, 1, 8).unwrap());
     }
 
     #[test]

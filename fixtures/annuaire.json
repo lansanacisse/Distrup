@@ -2,6 +2,15 @@
   "_comment": "Structures réelles publiées sur le site. Chaque fiche cite ses sources dans « _sources » ; « verified_at » est la date de leur lecture.",
   "cities": [
     {
+      "id": "e1dfef46-c3a1-402a-93eb-0a6f532fbc65",
+      "name": "Brest",
+      "slug": "brest",
+      "postal_codes": [
+        "29200"
+      ],
+      "region": "Bretagne"
+    },
+    {
       "id": "72284121-bde2-494a-a50a-9570982122d6",
       "name": "Clermont-Ferrand",
       "slug": "clermont-ferrand",
@@ -759,6 +768,593 @@
         }
       ],
       "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "ae0edaab-3572-4494-8086-21f46d1f8277",
+      "name": "Cop1 Lyon",
+      "slug": "cop1-lyon",
+      "_sources": [
+        "https://cop1.fr/ville/lyon/"
+      ],
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": null,
+      "address": "48 rue Paul Verlaine, 69100 Villeurbanne / 90 rue de Marseille, 69007 Lyon",
+      "postal_code": "69007",
+      "latitude": null,
+      "longitude": null,
+      "phone": null,
+      "email": "lyon@cop1.fr",
+      "website": "https://cop1.fr/ville/lyon/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "35dc6fc7-fa7e-42f8-879b-f42b4a27a713",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mercredi à Villeurbanne ou vendredi à Lyon",
+          "access_conditions": "Lieu et créneau à choisir en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "registration_url": "https://linktr.ee/cop1lyon",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "a21dba06-52b0-4349-9e27-468920b0750e",
+      "name": "Linkee Lyon",
+      "slug": "linkee-lyon",
+      "_sources": [
+        "https://linkee.co/distribution-lyon/",
+        "https://www.lyoncampus.com/sortir/agenda/detail-dun-evenement/distribution-alimentaire-de-linkee"
+      ],
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": null,
+      "address": "HEAT, 90 quai Perrache, 69002 Lyon / Maison des étudiants, 25 rue Jaboulay, 69007 Lyon",
+      "postal_code": "69007",
+      "latitude": null,
+      "longitude": null,
+      "phone": null,
+      "email": null,
+      "website": "https://linkee.co/distribution-lyon/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "7a0b1513-dcbe-464a-beac-02e5fddb932f",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi quai Perrache ou mardi rue Jaboulay, 19h - 20h",
+          "access_conditions": "Lieu et créneau à choisir en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "registration_url": "https://app-beneficiaire.linkee.co/",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "19:00:00",
+          "closing_time": "20:00:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "19:00:00",
+          "closing_time": "20:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "d12b931b-76e0-49b2-bcc5-e294a373b699",
+      "name": "Collectif de Solidarité Étudiante",
+      "slug": "collectif-solidarite-etudiante-lyon",
+      "_sources": [
+        "https://cselyon.org/",
+        "https://mesaides.universite-lyon.fr/me-nourrir/epicerie-solidaire-gratuite-du-cse-lyon--324901.kjsp"
+      ],
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": null,
+      "address": "53 rue Saint-Pierre de Vaise",
+      "postal_code": "69009",
+      "latitude": 45.771517,
+      "longitude": 4.803725,
+      "phone": null,
+      "email": "contact@cselyon.org",
+      "website": "https://cselyon.org/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        },
+        {
+          "id": "f5212a6a-63ed-41ef-a0d0-f9c9c92626bf",
+          "name": "Épicerie gratuite",
+          "slug": "epicerie-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "0cfc9197-cd30-41b4-951e-025ebc869b22",
+          "title": "Épicerie gratuite",
+          "kind": "grocery",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Deux vendredis par mois, 11h - 19h30, reprise le 8 janvier 2027",
+          "access_conditions": "Réservé aux étudiants. Créneau à réserver en ligne.",
+          "registration_url": "https://cselyon.org/aides/",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "06984f88-8efc-413c-9547-2fb819330d44",
+      "name": "Restos du Cœur, Lyon Maisons Neuves",
+      "slug": "restos-du-coeur-lyon-maisons-neuves",
+      "_sources": [
+        "https://ad69.restosducoeur.org/centres-departementaux/ad69-centre-dactivites-lyon-4/",
+        "https://mesaides.universite-lyon.fr/me-nourrir/distribution-etudiante-des-restos-du-c-ur-302341.kjsp"
+      ],
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": null,
+      "address": "13 bis rue Girié",
+      "postal_code": "69003",
+      "latitude": 45.753681,
+      "longitude": 4.875718,
+      "phone": "04 72 91 47 11",
+      "email": "ad69.maisonsneuves@restosducoeur.org",
+      "website": "https://ad69.restosducoeur.org/centres-departementaux/ad69-centre-dactivites-lyon-4/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "d0a0f2a6-8923-430e-acb1-ec2537310069",
+          "title": "Distribution pour les étudiants",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Samedi, 9h - 12h",
+          "access_conditions": "Inscription sur place : carte étudiante et attestation de bourse. Sans bourse, quittance de loyer ou attestation d'hébergement.",
+          "registration_url": null,
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 6,
+          "opening_time": "09:00:00",
+          "closing_time": "12:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "bf8fbe5b-89ab-4e65-a9e7-edab8991ac1b",
+      "name": "Escale Solidaire du 2",
+      "slug": "escale-solidaire-lyon-2",
+      "_sources": [
+        "https://www.habitat-humanisme.org/ateliers/diner-du-mercredi-2/",
+        "https://mesaides.universite-lyon.fr/me-nourrir/les-escales-solidaires-restaurant-solidaire--274009.kjsp"
+      ],
+      "city": {
+        "id": "d29f4652-d0a0-4393-aac6-452b7acc73e6",
+        "name": "Lyon",
+        "slug": "lyon"
+      },
+      "description": null,
+      "address": "25 rue Delandine",
+      "postal_code": "69002",
+      "latitude": 45.745096,
+      "longitude": 4.825934,
+      "phone": "04 81 09 16 93",
+      "email": "escales.solidaires@habitat-humanisme.org",
+      "website": "https://www.habitat-humanisme.org/escales/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "85a10e99-7434-4573-afd7-027bac5409f8",
+          "name": "Cuisine solidaire",
+          "slug": "cuisine-solidaire"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "8aea784c-e3d5-4bd2-be33-dc5f2e571f1d",
+          "title": "Repas des jeunes",
+          "kind": "meal",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mercredi, 19h15 - 21h",
+          "access_conditions": "Réservé aux 18-30 ans. Inscription en ligne.",
+          "registration_url": "https://www.billetweb.fr/repas-etudiants-jeunes",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 3,
+          "opening_time": "19:15:00",
+          "closing_time": "21:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "1dabe4a5-e97f-4c40-a97c-e3627b7273cf",
+      "name": "Cop1 Toulouse",
+      "slug": "cop1-toulouse",
+      "_sources": [
+        "https://cop1.fr/ville/toulouse/"
+      ],
+      "city": {
+        "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+        "name": "Toulouse",
+        "slug": "toulouse"
+      },
+      "description": null,
+      "address": "La Turbine, 17 rue Sainte-Catherine",
+      "postal_code": "31400",
+      "latitude": 43.590812,
+      "longitude": 1.446711,
+      "phone": null,
+      "email": "toulouse@cop1.fr",
+      "website": "https://cop1.fr/ville/toulouse/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "889d2361-87db-47a9-b68a-1350d0894533",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un samedi sur deux, 11h - 13h10",
+          "access_conditions": "Inscription en ligne. Le lieu y est précisé : La Turbine ou Maison des associations, 3 place Guy Hersant.",
+          "registration_url": "https://linktr.ee/cop1toulouse",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "123c01fa-fd5d-4832-8171-f8a3bf1dc0ad",
+      "name": "Linkee Toulouse",
+      "slug": "linkee-toulouse",
+      "_sources": [
+        "https://linkee.co/distribution-toulouse/",
+        "https://www.univ-tlse2.fr/accueil/vie-campus/vie-solidaire-sociale/aides-alimentaires"
+      ],
+      "city": {
+        "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+        "name": "Toulouse",
+        "slug": "toulouse"
+      },
+      "description": null,
+      "address": "Bar les 500, 1 place de la Charte des Libertés Communales, 31300 Toulouse / La Fabrique, 5 allées Antonio Machado, 31100 Toulouse",
+      "postal_code": "31300",
+      "latitude": null,
+      "longitude": null,
+      "phone": null,
+      "email": null,
+      "website": "https://linkee.co/distribution-toulouse/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "d33e695d-1e32-4a35-b2d3-27c82c44cda2",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Lundi aux 500, 18h30 - 19h30, ou mardi à La Fabrique, 18h - 19h",
+          "access_conditions": "Lieu et créneau à choisir en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "registration_url": "https://app-beneficiaire.linkee.co/",
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 1,
+          "opening_time": "18:30:00",
+          "closing_time": "19:30:00"
+        },
+        {
+          "weekday": 2,
+          "opening_time": "18:00:00",
+          "closing_time": "19:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "c2945abb-5f31-4d68-af24-62e413ca152d",
+      "name": "Restos du Cœur, Toulouse Malepère",
+      "slug": "restos-du-coeur-toulouse-malepere",
+      "_sources": [
+        "https://ad31.restosducoeur.org/centres-departementaux/ad31-centre-dactivites-toulouse/"
+      ],
+      "city": {
+        "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+        "name": "Toulouse",
+        "slug": "toulouse"
+      },
+      "description": null,
+      "address": "286 route de Revel",
+      "postal_code": "31400",
+      "latitude": 43.565954,
+      "longitude": 1.510915,
+      "phone": "09 83 98 46 19",
+      "email": null,
+      "website": "https://ad31.restosducoeur.org/centres-departementaux/ad31-centre-dactivites-toulouse/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "c7285acf-4a25-4a69-9030-b5e7593ee0cc",
+          "title": "Distribution pour les étudiants",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Samedi, 9h - 11h",
+          "access_conditions": "Réservé aux étudiants. Inscription au centre, avec vos justificatifs.",
+          "registration_url": null,
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 6,
+          "opening_time": "09:00:00",
+          "closing_time": "11:00:00"
+        }
+      ],
+      "collection_points": []
+    },
+    {
+      "id": "f7a2bb26-396a-407e-84fb-eb0a39eda306",
+      "name": "Société de Saint-Vincent-de-Paul, Toulouse",
+      "slug": "saint-vincent-de-paul-toulouse",
+      "_sources": [
+        "https://welcomedesk.univ-toulouse.fr/vie-quotidienne/aides-accompagnement-etudiants/aides-alimentaires/etudiants-en-grandes-difficultes-aides-alimentaires-existent",
+        "https://www.isdat.fr/en/admissions-student-life/student-life/student-support/",
+        "https://www.ssvp.fr/nos-actions/aide-alimentaire-aux-etudiants"
+      ],
+      "city": {
+        "id": "fb740fb9-26bf-44ce-a336-612ea2562cc0",
+        "name": "Toulouse",
+        "slug": "toulouse"
+      },
+      "description": null,
+      "address": "21-23 rue Valade",
+      "postal_code": "31000",
+      "latitude": 43.604346,
+      "longitude": 1.436532,
+      "phone": null,
+      "email": null,
+      "website": "https://www.ssvp.fr/nos-actions/aide-alimentaire-aux-etudiants",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "5d2aa0a0-31ba-42e6-950d-3e6a1a5a5dc9",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Mardi à partir de 19h30",
+          "access_conditions": "Réservé aux étudiants. Sans inscription ni conditions de ressources.",
+          "registration_url": null,
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "741ebf3d-3b4e-4019-ad2c-428b940cb6dc",
+      "name": "Cop1 Brest",
+      "slug": "cop1-brest",
+      "_sources": [
+        "https://cop1.fr/ville/brest/"
+      ],
+      "city": {
+        "id": "e1dfef46-c3a1-402a-93eb-0a6f532fbc65",
+        "name": "Brest",
+        "slug": "brest"
+      },
+      "description": null,
+      "address": "La PAM, 56 rue d'Aiguillon",
+      "postal_code": "29200",
+      "latitude": 48.38739,
+      "longitude": -4.49176,
+      "phone": null,
+      "email": "brest@cop1.fr",
+      "website": "https://cop1.fr/ville/brest/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "7fd57f00-8c48-42ca-a7cd-58252a4c0eaf",
+          "name": "Association étudiante",
+          "slug": "association-etudiante"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "36b10ec9-28ae-48f7-afb5-e86d0b169cb7",
+          "title": "Panier alimentaire",
+          "kind": "parcel",
+          "frequency": "biweekly",
+          "description": null,
+          "schedule": "Un lundi sur deux, 19h - 20h",
+          "access_conditions": "Créneau à choisir en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "registration_url": "https://linktr.ee/cop1brest",
+          "products": []
+        }
+      ],
+      "opening_hours": [],
+      "collection_points": []
+    },
+    {
+      "id": "82a42473-e759-48d7-9edf-00af29a38b6d",
+      "name": "Restos du Cœur, Brest",
+      "slug": "restos-du-coeur-brest",
+      "_sources": [
+        "https://ad29.restosducoeur.org/centres-departementaux/ad-29-centre-de-brest/",
+        "https://www.reperes-brest.net/-Les-Restos-du-Coeur-.html"
+      ],
+      "city": {
+        "id": "e1dfef46-c3a1-402a-93eb-0a6f532fbc65",
+        "name": "Brest",
+        "slug": "brest"
+      },
+      "description": null,
+      "address": "16 rue de la Villeneuve",
+      "postal_code": "29200",
+      "latitude": 48.41098,
+      "longitude": -4.45947,
+      "phone": "02 98 01 22 70",
+      "email": "ad29.brest@restosducoeur.org",
+      "website": "https://ad29.restosducoeur.org/centres-departementaux/ad-29-centre-de-brest/",
+      "logo_url": null,
+      "status": "published",
+      "is_demo": false,
+      "verified_at": "2026-12-20T12:00:00Z",
+      "updated_at": "2026-12-20T12:00:00Z",
+      "categories": [
+        {
+          "id": "767eb6ab-da9f-46a8-a313-a322f1cea3c7",
+          "name": "Association caritative",
+          "slug": "association-caritative"
+        }
+      ],
+      "distributions": [
+        {
+          "id": "ba76a315-76bd-4e40-abb1-4a0f3740c2f2",
+          "title": "Distribution pour les étudiants",
+          "kind": "parcel",
+          "frequency": "weekly",
+          "description": null,
+          "schedule": "Vendredi, 13h30 - 16h30",
+          "access_conditions": "Réservé aux étudiants. Inscription au centre, avec vos justificatifs.",
+          "registration_url": null,
+          "products": []
+        }
+      ],
+      "opening_hours": [
+        {
+          "weekday": 5,
+          "opening_time": "13:30:00",
+          "closing_time": "16:30:00"
+        }
+      ],
       "collection_points": []
     }
   ]

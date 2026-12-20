@@ -72,7 +72,7 @@ fn List(associations: Vec<Association>) -> impl IntoView {
         .into_any();
     }
     view! {
-        <ul class="border-y border-line">
+        <ul>
             {rows
                 .into_iter()
                 .map(|(association, distribution, slot)| {

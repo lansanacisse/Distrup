@@ -125,13 +125,13 @@ pub fn DistributionRow(
     let address = association.full_address();
     let href = url(&format!("/associations/{}", association.slug));
     view! {
-        <li class="grid items-center gap-x-10 gap-y-3 border-b border-ink/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
+        <li class="grid items-center gap-x-10 gap-y-3 py-5 lg:grid-cols-[14rem_1fr_auto]">
             <p class="text-lg font-medium md:text-2xl">{when}</p>
             <div class="flex items-start gap-4 max-lg:-mt-2 md:gap-6">
                 <AssociationImage association=association.clone() class="w-16 md:w-24" />
                 <div class="min-w-0">
                 <h3 class="text-xl md:text-2xl">
-                    <a class="underline-offset-4 hover:underline" href=href>
+                    <a href=href>
                         {association.name.clone()}
                     </a>
                 </h3>

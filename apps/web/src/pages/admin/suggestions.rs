@@ -91,7 +91,7 @@ fn Card(suggestion: Suggestion, cities: Vec<City>, reload: Callback<()>) -> impl
             {pending
                 .then(|| {
                     view! {
-                        <div class="mt-4 grid items-start gap-3 border-t border-line pt-4 sm:grid-cols-2">
+                        <div class="mt-4 grid items-start gap-3 sm:grid-cols-2">
                             <label class="font-semibold">
                                 "Ville de la fiche"
                                 <select

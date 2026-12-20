@@ -40,7 +40,7 @@ pub fn History() -> impl IntoView {
                     return view! { <p class="text-muted">"Aucune action enregistrée."</p> }.into_any();
                 }
                 view! {
-                    <ul class="divide-y divide-line border-y border-line">
+                    <ul>
                         {entries
                             .into_iter()
                             .map(|entry| {

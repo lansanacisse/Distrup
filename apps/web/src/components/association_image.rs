@@ -11,6 +11,10 @@ fn official_logo(slug: &str) -> Option<&'static str> {
         ("restos-du-coeur-", "restos-du-coeur.webp"),
         ("convives-", "convives.webp"),
         ("unis-et-solidaires", "unis-et-solidaires.webp"),
+        ("linkee-", "linkee.webp"),
+        ("collectif-solidarite-etudiante-", "cse-lyon.webp"),
+        ("escale-solidaire-", "escales-solidaires.webp"),
+        ("saint-vincent-de-paul-", "saint-vincent-de-paul.svg"),
     ]
     .into_iter()
     .find_map(|(prefix, file)| slug.starts_with(prefix).then_some(file))

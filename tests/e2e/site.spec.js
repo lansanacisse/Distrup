@@ -534,6 +534,49 @@ test('administration : une saisie non enregistrée n\'est pas perdue sans préve
   expect(questions).toHaveLength(4);
 });
 
+test('administration : le formulaire des villes prévient aussi', async ({ page }) => {
+  await signIn(page);
+  let asked = 0;
+  let answer = false;
+  page.on('dialog', (dialog) => {
+    asked += 1;
+    return answer ? dialog.accept() : dialog.dismiss();
+  });
+  const name = page.getByLabel('Nom', { exact: true });
+  await page.goto('admin/villes');
+  // Rien de saisi : pas de question.
+  await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await expect(name).toHaveCount(0);
+  expect(asked).toBe(0);
+
+  await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  await name.fill('Metz');
+  const ways = [
+    page.getByRole('button', { name: 'Annuler' }),
+    page.getByRole('button', { name: 'Modifier Nancy' }),
+    page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name: 'Historique' }),
+  ];
+  for (const [index, way] of ways.entries()) {
+    await way.click();
+    expect(asked).toBe(index + 1);
+    await expect(name).toHaveValue('Metz');
+  }
+  answer = true;
+  await page.getByRole('button', { name: 'Modifier Nancy' }).click();
+  await expect(name).toHaveValue('Nancy');
+  expect(asked).toBe(4);
+  // Le formulaire remplacé n'est pas modifié ; un enregistrement ne demande rien.
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  await name.fill('Metz');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Metz est enregistrée.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name: 'Historique' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Historique');
+  expect(asked).toBe(4);
+});
+
 test('administration : erreurs effacées à la correction, distributions numérotées, filtres gardés', async ({ page }) => {
   await signIn(page);
   await page.goto('admin/associations/nouvelle');

@@ -2,7 +2,7 @@ use super::{Heading, run};
 use crate::{
     components::{Errors, FormError, TextField, loaded, set_errors, text_opt},
     layouts::Notice,
-    services::admin,
+    services::{admin, leave},
 };
 use distrup_shared::{City, CityInput, Form};
 use leptos::prelude::*;
@@ -25,7 +25,7 @@ pub fn Cities() -> impl IntoView {
     });
     view! {
         <Heading title="Villes">
-            <button type="button" class="btn-primary" on:click=move |_| editing.set(Editing::New)>
+            <button type="button" class="btn-primary" data-leaves on:click=move |_| editing.set(Editing::New)>
                 "Ajouter une ville"
             </button>
         </Heading>
@@ -61,6 +61,7 @@ fn Row(city: City, editing: RwSignal<Editing>) -> impl IntoView {
             <button
                 type="button"
                 class="link min-h-11"
+                data-leaves
                 aria-label=label
                 on:click=move |_| {
                     editing.set(Editing::Existing(city.clone()));
@@ -87,6 +88,11 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
     let slug = start(|c| c.slug.clone());
     let codes = start(|c| c.postal_codes.join(", "));
     let region = start(|c| c.region.clone().unwrap_or_default());
+    leave::watch(Memo::new(move |_| {
+        [name, slug, codes, region]
+            .map(|field| field.get())
+            .to_vec()
+    }));
     let errors: Errors = RwSignal::default();
     let refresh = expect_context();
     let notice: Notice = expect_context();
@@ -140,7 +146,7 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
                 <button type="submit" class="btn-primary">
                     "Enregistrer"
                 </button>
-                <button type="button" class="btn-quiet" on:click=move |_| close.run(())>
+                <button type="button" class="btn-quiet" data-leaves on:click=move |_| close.run(())>
                     "Annuler"
                 </button>
             </div>

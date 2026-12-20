@@ -4,7 +4,7 @@ L'aide alimentaire étudiante, accessible en un instant.
 
 Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles. Il s'appuie uniquement sur des structures existantes dont les distributions sont gratuites.
 
-**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Elle présente de vraies structures de Nancy, dont les sources sont dans `fixtures/annuaire.json`.
+**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Elle présente de vraies structures de Nancy, enregistrées dans [Supabase](docs/SUPABASE.md).
 
 ## Fonctionnalités
 
@@ -13,18 +13,18 @@ Les associations qui distribuent de la nourriture aux étudiants existent, mais 
 - Inscription sur la page de l'association, confirmée au retour puis gardée dans le navigateur
 - Favoris sans compte, conservés dans le navigateur
 - Proposition d'association et signalement d'erreur, toujours vérifiés avant publication
-- Administration : fiches, villes, suggestions, signalements, historique
+- Administration : fiches, villes, historique
 
-## Démonstration et version complète
+## Deux versions
 
 Le même frontend se compile de deux façons.
 
-| | Démonstration (par défaut) | Avec l'API |
+| | Site publié (par défaut) | Avec l'API Rust |
 |---|---|---|
-| Données | structures réelles incluses dans le site (`fixtures/annuaire.json`) | PostgreSQL |
+| Données | Supabase, avec une copie dans le site (`fixtures/annuaire.json`) | PostgreSQL |
 | Propositions et signalements | envoyés par e-mail depuis la messagerie du visiteur | envoyés et modérés |
-| Administration | aperçu sans connexion, effacé au rechargement | compte, rôles, historique |
-| Hébergement | fichiers statiques (GitHub Pages) | Docker sur un serveur |
+| Administration | compte Supabase, historique | compte, rôles, suggestions, signalements, historique |
+| Hébergement | GitHub Pages et Supabase, gratuits | Docker sur un serveur |
 
 ## Technologies
 
@@ -43,7 +43,7 @@ Rust partout : [Leptos](https://leptos.dev) et WebAssembly, Tailwind CSS et Trun
 
 ```bash
 cd apps/web
-trunk serve          # http://localhost:8080, en démonstration
+trunk serve          # http://localhost:8080, sur la vraie base Supabase
 ```
 
 ### Avec l'API et PostgreSQL
@@ -82,6 +82,9 @@ cargo test --workspace --all-features           # avec DATABASE_URL
 (cd apps/web && trunk build --release --public-url /Distrup/)
 node scripts/prerender.mjs
 cd tests/e2e && npm ci && npx playwright install chromium && npm test
+
+# Règles d'accès de Supabase, sur un PostgreSQL embarqué
+cd tests/supabase && npm ci && npm test
 ```
 
 Chaque test de base de données crée puis supprime sa propre base temporaire.

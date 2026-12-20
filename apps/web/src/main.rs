@@ -9,8 +9,11 @@ mod services;
 
 fn main() {
     console_error_panic_hook::set_once();
-    if let Some(placeholder) = leptos::prelude::document().get_element_by_id("chargement") {
-        placeholder.remove();
-    }
-    leptos::mount::mount_to_body(app::App);
+    wasm_bindgen_futures::spawn_local(async {
+        services::directory::load().await;
+        if let Some(placeholder) = leptos::prelude::document().get_element_by_id("chargement") {
+            placeholder.remove();
+        }
+        leptos::mount::mount_to_body(app::App);
+    });
 }

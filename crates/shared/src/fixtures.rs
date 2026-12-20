@@ -27,16 +27,21 @@ impl Fixtures {
     }
 
     fn load(json: &str) -> Self {
-        let mut data: Self =
-            serde_json::from_str(json).expect("les fixtures sont contrôlées par les tests");
-        for city in &mut data.cities {
-            city.association_count = data
+        serde_json::from_str::<Self>(json)
+            .expect("les fixtures sont contrôlées par les tests")
+            .counted()
+    }
+
+    /// Compte les fiches publiées de chaque ville.
+    pub fn counted(mut self) -> Self {
+        for city in &mut self.cities {
+            city.association_count = self
                 .associations
                 .iter()
                 .filter(|a| a.status.is_public() && a.city.id == city.id)
                 .count() as i64;
         }
-        data
+        self
     }
 }
 

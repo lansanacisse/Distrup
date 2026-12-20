@@ -2,7 +2,7 @@ use super::PageHeader;
 use crate::i18n::t;
 use crate::{
     components::{PageTitle, url},
-    services::{is_demo, mail::CONTACT},
+    services::{is_static, mail::CONTACT},
 };
 use leptos::prelude::*;
 
@@ -52,7 +52,7 @@ pub fn Legal() -> impl IntoView {
                 </p>
                 <p>{t("Contact : ")} <ContactLink /></p>
             </Section>
-            {is_demo()
+            {is_static()
                 .then(|| {
                     view! {
                         <Section title="Hébergement">
@@ -139,7 +139,7 @@ pub fn Privacy() -> impl IntoView {
                 </p>
             </Section>
             <Section title="Propositions et signalements">
-                {if is_demo() {
+                {if is_static() {
                     view! {
                         <p>
                             {t("Vous nous les envoyez par e-mail : nous recevons donc votre adresse. Une copie reste dans votre navigateur.")}
@@ -157,11 +157,14 @@ pub fn Privacy() -> impl IntoView {
                 </p>
             </Section>
             <Section title="Services extérieurs">
-                {is_demo()
+                {is_static()
                     .then(|| {
                         view! {
                             <p>
                                 {t("Le site est hébergé par GitHub, aux États-Unis, qui reçoit votre adresse IP.")}
+                            </p>
+                            <p>
+                                {t("L'annuaire est hébergé par Supabase, en Allemagne, qui reçoit aussi votre adresse IP.")}
                             </p>
                         }
                     })}

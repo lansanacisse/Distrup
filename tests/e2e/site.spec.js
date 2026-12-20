@@ -2,15 +2,19 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
+import { ACCOUNT, ADDRESS, mockSupabase, signIn } from './supabase.js';
 
 // Toute erreur JavaScript, WebAssembly ou CSP fait échouer le test. Les tuiles
 // de carte sont remplacées : les tests ne dépendent pas d'Internet.
 const test = base.extend({
+  db: [async ({ page }, use) => use(await mockSupabase(page)), { auto: true }],
   page: async ({ page }, use) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error' && !message.text().includes('status of 404')) errors.push(message.text());
+      const refused = message.text().startsWith('Failed to load resource')
+        && (message.text().includes('status of 404') || message.location().url.startsWith(ADDRESS));
+      if (message.type() === 'error' && !refused) errors.push(message.text());
     });
     await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({
       contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -40,13 +44,12 @@ const pages = [
   ['admin/associations', 'Associations'],
   ['admin/associations/nouvelle', 'Nouvelle association'],
   ['admin/villes', 'Villes'],
-  ['admin/suggestions', 'Suggestions'],
-  ['admin/signalements', 'Signalements'],
   ['admin/historique', 'Historique'],
 ];
 
 for (const [path, title] of pages) {
   test(`/${path} : s'ouvre en direct, sans débordement ni défaut d'accessibilité`, async ({ page }) => {
+    if (path.startsWith('admin')) await signIn(page);
     const response = await page.goto(path);
     expect(response.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
@@ -279,7 +282,7 @@ test('la carte de la fiche et l\'absence de collecte', async ({ page }) => {
   for (const path of ['collectes', 'villes']) expect((await page.goto(path)).status()).toBe(404);
 });
 
-test('proposition : contrôle, e-mail préparé, examen en administration', async ({ page }) => {
+test('proposition : contrôle et e-mail préparé', async ({ page }) => {
   await page.goto('proposer');
   await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
   await expect(page.getByText('Certains champs sont à corriger.')).toBeVisible();
@@ -301,15 +304,6 @@ test('proposition : contrôle, e-mail préparé, examen en administration', asyn
   // Jamais publiée d'elle-même.
   await page.goto('associations?q=repas+du+test');
   await expect(page.getByText('Aucun résultat')).toBeVisible();
-
-  await page.goto('admin/suggestions');
-  const card = page.getByRole('article').filter({ hasText: '<b>Repas</b> du test' });
-  await card.getByRole('button', { name: 'Valider et créer la fiche' }).click();
-  await expect(card.getByText('Cette ville n\'est pas dans l\'annuaire')).toBeVisible();
-  await card.getByLabel('Ville de la fiche').selectOption('Nancy');
-  await card.getByRole('button', { name: 'Valider et créer la fiche' }).click();
-  await card.getByRole('link', { name: 'Compléter la fiche' }).click();
-  await expect(page.getByLabel('État')).toHaveValue('pending');
 });
 
 test('signalement depuis une fiche', async ({ page }) => {
@@ -322,22 +316,28 @@ test('signalement depuis une fiche', async ({ page }) => {
   const mail = new URL(await page.getByRole('link', { name: 'Ouvrir l\'e-mail' }).getAttribute('href'));
   expect(mail.pathname).toBe('contactreplay.dev@gmail.com');
   expect(mail.searchParams.get('body')).toContain('Précisions : Fermé en août.');
-  await page.goto('admin/signalements');
-  const item = page.getByRole('listitem').filter({ hasText: 'Fermé en août.' });
-  await item.getByRole('button', { name: 'Marquer comme traité' }).click();
-  await expect(item.getByText('Traité', { exact: true })).toBeVisible();
 });
 
-test('administration : création, modification, archivage, historique', async ({ page }) => {
+test('administration : connexion, création, archivage, historique, déconnexion', async ({ page, db }) => {
   const menu = (name) => page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name }).click();
   await page.goto('admin/associations/nouvelle');
-  await expect(page.getByText('Aperçu sans connexion.')).toBeVisible();
+  await page.getByLabel('E-mail').fill(ACCOUNT.email);
+  await page.getByLabel('Mot de passe').fill('faux');
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
+  await page.getByLabel('Mot de passe').fill(ACCOUNT.password);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(page.getByText(ACCOUNT.email)).toBeVisible();
+  // Proposés par e-mail seulement.
+  await expect(page.getByRole('link', { name: /Suggestions|Signalements/ })).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Ajouter une distribution' }).click();
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Choisissez une ville.')).toBeVisible();
   await expect(page.getByLabel('Titre')).toHaveAttribute('aria-invalid', 'true');
 
-  await page.getByLabel('Nom', { exact: true }).fill('Aperçu Test');
+  // Nom déjà pris : l'adresse est complétée avec la ville.
+  await page.getByLabel('Nom', { exact: true }).fill('Convives repas du soir');
   await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
   await page.getByLabel('Titre').fill('Repas du soir');
   await page.getByRole('button', { name: 'Ajouter un créneau' }).click();
@@ -345,25 +345,81 @@ test('administration : création, modification, archivage, historique', async ({
   await page.getByLabel('Fermeture', { exact: true }).fill('20:00');
   await page.getByLabel('État').selectOption('Publiée');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
+  const row = page.getByRole('link', { name: /Convives repas du soir/ });
+  await expect(row).toBeVisible();
+  expect(db.associations.at(-1).slug).toBe('convives-repas-du-soir-nancy');
 
-  await page.getByRole('link', { name: /Aperçu Test/ }).click();
+  // La fiche apparaît sur le site public, et la session survit au rechargement.
+  await page.getByRole('link', { name: 'Voir le site' }).click();
+  await page.goto('associations?q=repas+du+soir');
+  await expect(page.getByRole('link', { name: 'Convives repas du soir' })).toBeVisible();
+  await page.goto('admin/associations');
+  await row.click();
   await expect(page.getByLabel('Titre')).toHaveValue('Repas du soir');
   await expect(page.getByLabel('Fermeture', { exact: true })).toHaveValue('20:00');
   await page.getByRole('button', { name: 'Archiver' }).click();
   await page.getByRole('button', { name: 'Confirmer l\'archivage' }).click();
-  await expect(page.getByRole('link', { name: /Aperçu Test/ })).toContainText('Archivée');
+  await expect(row).toContainText('Archivée');
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(8);
 
+  await page.goto('admin');
   await menu('Villes');
   await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  await page.getByLabel('Nom', { exact: true }).fill('Nancy');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Cette ville existe déjà.')).toBeVisible();
   await page.getByLabel('Nom', { exact: true }).fill('Metz');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByRole('button', { name: 'Modifier Metz' })).toBeVisible();
 
   await menu('Historique');
   await expect(page.getByRole('listitem')).toHaveText([/Création : ville/, /Archivage : association/, /Création : association/]);
-  // Rien ne survit à un rechargement, comme annoncé.
+
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(page.getByLabel('Mot de passe')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Aucune action enregistrée.')).toBeVisible();
+  await expect(page.getByLabel('Mot de passe')).toBeVisible();
+});
+
+test('administration : une session expirée est renouvelée, une session refusée est fermée', async ({ page, db }) => {
+  await signIn(page, -10);
+  await page.goto('admin');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tableau de bord');
+  expect(db.calls).toContain('POST /auth/v1/token');
+  await page.evaluate(() => sessionStorage.setItem('distrup.admin', JSON.stringify({
+    access_token: 'x', refresh_token: 'perdu', expires_at: 0, user: { email: 'x' },
+  })));
+  await page.reload();
+  await expect(page.getByLabel('Mot de passe')).toBeVisible();
+});
+
+test('annuaire : ce qui change dans la base apparaît sur le site', async ({ page, db }) => {
+  Object.assign(db.associations.find((a) => a.slug === 'cop1-nancy'), { name: 'Cop1 modifié' });
+  const added = { ...db.associations[0], id: '11111111-1111-4111-8111-111111111111', slug: 'nouvelle', name: 'Nouvelle' };
+  db.associations.push(added);
+  await page.addInitScript((id) => localStorage.setItem('distrup.favorites', JSON.stringify([id])), added.id);
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('link', { name: 'Cop1 modifié' })).toBeVisible();
+  await page.goto('favoris');
+  await expect(page.getByRole('article')).toHaveCount(1);
+
+  // Base en pause : copie du site, sans perdre le favori qu'elle ne connaît pas.
+  db.down = true;
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('link', { name: 'Cop1 Nancy' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('distrup.favorites'))).toContain(added.id);
+  db.down = false;
+  await page.goto('favoris');
+  await expect(page.getByRole('article')).toHaveCount(1);
+});
+
+test('annuaire : une base muette ne bloque pas le site', async ({ page }) => {
+  await page.route(`${ADDRESS}/**`, () => {});
+  await page.goto('associations');
+  await expect(page.getByRole('article')).toHaveCount(8, { timeout: 8_000 });
 });
 
 test('écrans vides : une illustration et une action', async ({ page }) => {
@@ -413,6 +469,7 @@ test('configuration : la ville choisie s\'applique à l\'accueil', async ({ page
 
 test('configuration : apparence sombre, gardée et lisible sur chaque page', async ({ page }) => {
   test.setTimeout(60_000);
+  await signIn(page);
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.goto('configuration');
   expect(await background()).toBe('rgb(255, 255, 255)');

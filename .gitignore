@@ -21,3 +21,6 @@
 .DS_Store
 *.log
 .idea/
+
+# Tests des règles Supabase
+/tests/supabase/node_modules/

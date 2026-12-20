@@ -18,6 +18,10 @@ const dist = join(root, 'apps/web/dist');
 const shell = process.argv.includes('--shell');
 const data = JSON.parse(readFileSync(join(root, 'fixtures/annuaire.json'), 'utf8'));
 
+// Seule adresse extérieure que le site peut interroger.
+const [supabase] = readFileSync(join(root, 'apps/web/src/services/supabase.rs'), 'utf8')
+  .match(/https:\/\/[a-z0-9]+\.supabase\.co/);
+
 const escape = (text) => text
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -34,8 +38,8 @@ const pages = [
   ['soutenir', 'Soutenir Distrup', 'Don, partage et autres façons d\'aider Distrup.'],
   ['mentions-legales', 'Mentions légales', 'Éditeur et hébergeur de Distrup.'],
   ['confidentialite', 'Confidentialité', 'Distrup n\'a ni compte visiteur, ni publicité, ni mesure d\'audience.'],
-  ...['', '/associations', '/associations/nouvelle', '/villes', '/suggestions', '/signalements', '/historique']
-    .map((path) => [`admin${path}`, 'Administration', 'Aperçu de l\'administration de Distrup.']),
+  ...['', '/associations', '/associations/nouvelle', '/villes', '/historique']
+    .map((path) => [`admin${path}`, 'Administration', 'Administration de Distrup.']),
   ...data.associations.filter((a) => a.status === 'published')
     .map((a) => [`associations/${a.slug}`, a.name, `${a.distributions[0].title}, ${a.distributions[0].schedule}. ${a.city.name}.`]),
 ];
@@ -53,6 +57,7 @@ if (hashes.length === 0) throw new Error('script de démarrage introuvable dans 
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`,
+  ...(shell ? [] : [`connect-src 'self' ${supabase}`]),
   "img-src 'self' data: https:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -66,8 +71,11 @@ if (shell) {
   console.log('✔ politique de sécurité ajoutée');
   process.exit(0);
 }
-// Pas d'indexation tant que l'annuaire est incomplet et sans envoi de signalements.
-template = template.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
+// Connexion à la base ouverte pendant le téléchargement de l'application.
+// Pas d'indexation tant que l'annuaire est incomplet.
+template = template.replace('<meta charset="utf-8" />', `$&
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="${supabase}" crossorigin />`);
 
 const replace = (html, pattern, value) => {
   if (!pattern.test(html)) throw new Error(`motif absent de index.html : ${pattern}`);

@@ -15,7 +15,7 @@ pub fn set_csrf(token: Option<String>) {
     CSRF.set(token);
 }
 
-fn unreachable(_: gloo_net::Error) -> ApiError {
+pub(super) fn unreachable(_: gloo_net::Error) -> ApiError {
     ApiError::new("network", "Connexion impossible. Réessayez.")
 }
 

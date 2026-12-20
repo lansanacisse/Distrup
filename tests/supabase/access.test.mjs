@@ -10,6 +10,8 @@ const read = (name) =>
 const ADMIN = '00000000-0000-4000-8000-000000000001';
 const STRANGER = '00000000-0000-4000-8000-000000000002';
 const NANCY = directory.cities.find((c) => c.slug === 'nancy').id;
+// Une fiche archivée reste en base, mais aucun visiteur ne la voit.
+const PUBLIC = directory.associations.filter((a) => a.status === 'published');
 const TABLES = [
   'cities',
   'association_categories',
@@ -81,8 +83,8 @@ test("l'annuaire relu est identique au fichier publié", () =>
            'closing_time', left(closing_time::text, 5)) ORDER BY weekday, opening_time)
            FROM association_opening_hours h WHERE h.association_id = a.id) hours
       FROM associations a JOIN cities c ON c.id = a.city_id`);
-    assert.equal(rows.length, directory.associations.length);
-    for (const expected of directory.associations) {
+    assert.equal(rows.length, PUBLIC.length);
+    for (const expected of PUBLIC) {
       const found = rows.find((r) => r.id === expected.id);
       for (const key of ['name', 'slug', 'description', 'address', 'postal_code', 'latitude',
         'longitude', 'phone', 'email', 'website', 'logo_url', 'status', 'is_demo'])
@@ -135,7 +137,7 @@ for (const [who, run] of [['un visiteur', visitor], ['un compte sans droits', st
       await db.query(`UPDATE associations SET status = 'archived' WHERE slug = 'cop1-nancy'`);
       await db.query(`SELECT set_config('request.jwt.claim.sub', $1, true)`, [run === visitor ? '' : STRANGER]);
       await db.exec(`SET LOCAL ROLE ${run === visitor ? 'anon' : 'authenticated'}`);
-      assert.equal(await count('associations'), directory.associations.length - 1);
+      assert.equal(await count('associations'), PUBLIC.length - 1);
       for (const table of TABLES.slice(3))
         assert.equal((await db.query(`SELECT count(*)::int n FROM ${table} WHERE association_id = $1`, [draft])).rows[0].n, 0, table);
     } finally {

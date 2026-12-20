@@ -146,11 +146,12 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
         <ul class="mt-3">
             {rows
                 .into_iter()
-                .map(|(association, distribution, _)| {
+                .map(|(association, distribution, next)| {
                     view! {
                         <DistributionSummary
                             association=association.clone()
                             distribution=distribution.clone()
+                            next
                         />
                     }
                 })

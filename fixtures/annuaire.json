@@ -245,7 +245,8 @@
       "name": "Cop1 Nancy",
       "slug": "cop1-nancy",
       "_sources": [
-        "https://cop1.fr/ville/nancy/"
+        "https://cop1.fr/ville/nancy/",
+        "https://www.grandnancy.eu/vivre-habiter/le-grand-nancy-metropole-etudiante/restauration"
       ],
       "city": {
         "id": "65501296-24fb-4846-a340-e18537e2c7bb",
@@ -279,7 +280,7 @@
           "kind": "parcel",
           "frequency": "biweekly",
           "description": null,
-          "schedule": "Toutes les deux semaines, reprise en janvier 2027",
+          "schedule": "Un samedi sur deux, 11h - 13h, reprise en janvier 2027",
           "access_conditions": "Inscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
           "registration_url": "https://linktr.ee/cop1nancy",
           "products": []
@@ -294,7 +295,8 @@
       "slug": "secours-populaire-nancy",
       "_sources": [
         "https://www.univ-lorraine.fr/en/campus-life/food-aid-for-students-in-lorraine/",
-        "https://www.nancy.fr/fileadmin/NAN/services/solidarite/PDF/guide-sans-abri.pdf"
+        "https://www.nancy.fr/fileadmin/NAN/services/solidarite/PDF/guide-sans-abri.pdf",
+        "https://www.secourspopulaire.fr/54/nous-contacter/"
       ],
       "city": {
         "id": "65501296-24fb-4846-a340-e18537e2c7bb",
@@ -306,7 +308,7 @@
       "postal_code": "54000",
       "latitude": 48.688067,
       "longitude": 6.187428,
-      "phone": "03 83 44 53 04",
+      "phone": "03 83 51 78 26",
       "email": "contact@spf54.org",
       "website": "https://www.secourspopulaire.fr/54/",
       "logo_url": null,
@@ -330,7 +332,7 @@
           "description": null,
           "schedule": "Mardi et mercredi, 17h - 19h30",
           "access_conditions": "Réservé aux étudiants. Inscription sur place ou 100 avenue du Général Leclerc.",
-          "registration_url": "https://www.secourspopulaire.fr/54/",
+          "registration_url": null,
           "products": []
         }
       ],
@@ -665,7 +667,7 @@
       "postal_code": "54000",
       "latitude": 48.692362,
       "longitude": 6.185155,
-      "phone": null,
+      "phone": "03 54 51 16 93",
       "email": null,
       "website": "https://www.nancy.fr/services/solidarites/restaurant-solidaire-convives",
       "logo_url": null,
@@ -743,7 +745,7 @@
       "email": "asso.unisetsolidaires@gmail.com",
       "website": "https://www.facebook.com/p/Unis-Solidaires-100066975258774/",
       "logo_url": null,
-      "status": "published",
+      "status": "archived",
       "is_demo": false,
       "verified_at": "2026-12-19T12:00:00Z",
       "updated_at": "2026-12-19T12:00:00Z",

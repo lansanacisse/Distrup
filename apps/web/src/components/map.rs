@@ -1,3 +1,4 @@
+use super::Icon;
 use crate::i18n::t;
 use crate::services::map::{self, Marker};
 use leptos::{html::Div, prelude::*, task::spawn_local};
@@ -33,9 +34,12 @@ pub fn MapView(
 
     view! {
         <div class=format!(
-            "relative isolate overflow-hidden rounded-card border border-line bg-mist {size}",
+            "relative isolate overflow-hidden rounded-card border border-line bg-paper {size}",
         )>
-            <div node_ref=node class="h-full" role="region" aria-label=t("Carte interactive")></div>
+            <div aria-hidden="true" class="absolute inset-0 grid place-items-center text-muted">
+                <Icon name="pin" class="size-8 animate-pulse" />
+            </div>
+            <div node_ref=node class="relative h-full" role="region" aria-label=t("Carte interactive")></div>
             <Show when=move || failed.get()>
                 <p role="status" class="absolute inset-0 grid place-items-center bg-mist p-6 text-center text-muted">
                     {t("Carte indisponible.")}

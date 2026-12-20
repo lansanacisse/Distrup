@@ -1,6 +1,6 @@
 use crate::i18n::{fill, t};
 use crate::{
-    components::DistributionSummary,
+    components::{DistributionSummary, when_label},
     services::{
         directory::{all_associations, cities},
         local, time,
@@ -120,42 +120,48 @@ fn CityChoice(city: RwSignal<Option<(String, String)>>) -> impl IntoView {
 
 #[component]
 fn Upcoming(associations: Vec<Association>) -> impl IntoView {
-    let now = time::local_now();
-    let mut rows: Vec<_> = associations
-        .iter()
-        .flat_map(|a| {
-            a.distributions
-                .iter()
-                .map(move |d| (a, d, a.next_slot(d, now)))
-        })
-        .collect();
-    // Les distributions sans date certaine viennent en dernier.
-    rows.sort_by_key(|(_, _, slot)| {
-        (
-            slot.is_none(),
-            slot.as_ref().map(|s| (s.date, s.hour.opening_time)),
-        )
-    });
-    if rows.is_empty() {
+    if associations.iter().all(|a| a.distributions.is_empty()) {
         return view! {
             <p class="py-6 text-lg">{t("Aucune distribution annoncée.")}</p>
         }
         .into_any();
     }
+    let clock = time::clock();
+    // La liste n'est redessinée que si une date ou l'ordre change.
+    let rows = Memo::new(move |_| {
+        let now = clock.get();
+        let mut rows: Vec<_> = associations
+            .iter()
+            .flat_map(|a| {
+                a.distributions
+                    .iter()
+                    .map(move |d| (a, d, a.next_slot(d, now)))
+            })
+            .collect();
+        // Les distributions sans date certaine viennent en dernier.
+        rows.sort_by_key(|(_, _, slot)| {
+            (
+                slot.is_none(),
+                slot.as_ref().map(|s| (s.date, s.hour.opening_time)),
+            )
+        });
+        rows.into_iter()
+            .map(|(a, d, slot)| {
+                let when = when_label(a, d, slot.as_ref(), now);
+                (a.clone(), d.clone(), when)
+            })
+            .collect::<Vec<_>>()
+    });
     view! {
         <ul class="mt-3">
-            {rows
-                .into_iter()
-                .map(|(association, distribution, next)| {
-                    view! {
-                        <DistributionSummary
-                            association=association.clone()
-                            distribution=distribution.clone()
-                            next
-                        />
-                    }
-                })
-                .collect_view()}
+            {move || {
+                rows.get()
+                    .into_iter()
+                    .map(|(association, distribution, when)| {
+                        view! { <DistributionSummary association distribution when /> }
+                    })
+                    .collect_view()
+            }}
         </ul>
         <p class="mt-2 text-sm">
             {t("Contactez l'association ou inscrivez-vous avant de vous déplacer.")}

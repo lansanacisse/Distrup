@@ -4,6 +4,7 @@ use crate::services::{
     registrations::{Registration, Registrations},
     time,
 };
+use chrono::NaiveDateTime;
 use distrup_domain::validation::is_web_url;
 use distrup_shared::{Association, Distribution, Slot};
 use leptos::prelude::*;
@@ -124,31 +125,36 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
     }
 }
 
+/// « Demain, 9h - 12h ». Sans date certaine, le rythme annoncé.
+pub fn when_label(
+    association: &Association,
+    distribution: &Distribution,
+    next: Option<&Slot>,
+    now: NaiveDateTime,
+) -> Option<String> {
+    let Some(slot) = next else {
+        return distribution
+            .schedule
+            .as_deref()
+            .map(data)
+            .or_else(|| distribution.frequency.map(|f| t(f.label()).to_owned()));
+    };
+    let day = if slot.is_open(now) {
+        t("Ouvert maintenant").to_owned()
+    } else {
+        time::day_label(slot.date)
+    };
+    Some(format!("{day}, {}", association.day_hours(slot, now)))
+}
+
 /// L'essentiel, pour l'accueil : qui, quand, à quelles conditions, et
 /// l'inscription. Les adresses, parfois multiples, sont sur la fiche.
 #[component]
 pub fn DistributionSummary(
     association: Association,
     distribution: Distribution,
-    next: Option<Slot>,
+    when: Option<String>,
 ) -> impl IntoView {
-    let now = time::local_now();
-    let when = match next {
-        Some(slot) => {
-            let day = if slot.is_open(now) {
-                t("Ouvert maintenant").to_owned()
-            } else {
-                time::day_label(slot.date)
-            };
-            Some(format!("{day}, {}", association.day_hours(&slot, now)))
-        }
-        // Sans date certaine, le rythme annoncé prend sa place.
-        None => distribution
-            .schedule
-            .as_deref()
-            .map(data)
-            .or_else(|| distribution.frequency.map(|f| t(f.label()).to_owned())),
-    };
     let href = url(&format!("/associations/{}", association.slug));
     view! {
         <li class="grid items-center gap-x-10 gap-y-3 py-5 lg:grid-cols-[1fr_auto]">

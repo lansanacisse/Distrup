@@ -1,6 +1,6 @@
 use crate::i18n::{fill, t};
 use crate::{
-    components::DistributionRow,
+    components::DistributionSummary,
     services::{
         directory::{all_associations, cities},
         local, time,
@@ -146,19 +146,18 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
         <ul class="mt-3">
             {rows
                 .into_iter()
-                .map(|(association, distribution, slot)| {
+                .map(|(association, distribution, _)| {
                     view! {
-                        <DistributionRow
+                        <DistributionSummary
                             association=association.clone()
                             distribution=distribution.clone()
-                            next=slot
                         />
                     }
                 })
                 .collect_view()}
         </ul>
         <p class="mt-2 text-sm">
-            {t("Appelez avant de vous déplacer.")}
+            {t("Contactez l'association ou inscrivez-vous avant de vous déplacer.")}
         </p>
     }
     .into_any()

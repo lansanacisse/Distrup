@@ -169,7 +169,7 @@ test('la ville se change dans la configuration, pas sur l\'accueil', async ({ pa
   await expect(page.getByRole('combobox')).toHaveCount(0);
 });
 
-test('distributions de la ville : ordre et dates', async ({ page }) => {
+test('distributions de la ville : l\'essentiel, dans l\'ordre des dates', async ({ page }) => {
   // Jeudi 17 décembre 2026 au matin.
   await page.clock.setFixedTime(new Date('2026-12-17T10:00:00+01:00'));
   await page.goto('');
@@ -177,18 +177,19 @@ test('distributions de la ville : ordre et dates', async ({ page }) => {
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
   const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
   await expect(rows).toHaveText([
-    /^Ouvert maintenantRestos du Cœur, Nancy Patton/,
-    /^Ouvert maintenantRestos du Cœur, Nancy M/,
-    /^Ouvert maintenantRestos du Cœur, Nancy M/,
-    /^Aujourd'huiConvives/,
-    /^DemainRestos du Cœur, Vandœuvre Aiguillettes.*Boulevard des Aiguillettes, 54500 Vandœuvre-lès-Nancy/,
-    /^Mardi 22 décembreSecours populaire/,
-    /^Toutes les deux semaines, reprise en janvier 2027Cop1 Nancy/,
-    /^Un dimanche sur deuxUnis et Solidaires/,
+    /^Restos du Cœur, Nancy Patton/,
+    /^Restos du Cœur, Nancy M/,
+    /^Restos du Cœur, Nancy M/,
+    /^Convives/,
+    /^Restos du Cœur, Vandœuvre Aiguillettes/,
+    /^Secours populaire/,
+    // Seulement le nom, les conditions et l'inscription.
+    'Cop1 NancyInscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.M\'inscrire',
+    /^Unis et Solidaires/,
   ]);
   // Sans inscription, pas de bouton.
   await expect(rows.nth(3).getByRole('link')).toHaveText(['Convives']);
-  await expect(rows.nth(0).getByRole('link', { name: /^Comment s'inscrire/ })).toHaveAttribute('href', /^https:\/\/ad54\.restosducoeur\.org\//);
+  await expect(rows.nth(0).getByRole('link', { name: /^M'inscrire/ })).toHaveAttribute('href', /^https:\/\/ad54\.restosducoeur\.org\//);
 });
 
 test('inscription chez l\'association, confirmée au retour', async ({ page, context }) => {
@@ -226,10 +227,8 @@ test('aucune distribution annoncée un jour férié', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-24T21:00:00+01:00'));
   await page.goto('');
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
-  const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
-  await expect(rows).toHaveCount(8);
-  await expect(rows.filter({ hasText: /^(Demain|Vendredi 25)/ })).toHaveCount(0);
-  await expect(rows.filter({ hasText: 'Convives' })).toHaveText(/^Lundi 28 décembre/);
+  await page.getByRole('main').getByRole('link', { name: 'Convives', exact: true }).click();
+  await expect(page.getByText('Prochaine : lundi 28 décembre')).toBeVisible();
 });
 
 test('les anciennes fiches fictives disparaissent des favoris et des inscriptions', async ({ page }) => {

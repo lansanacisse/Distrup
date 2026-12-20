@@ -17,12 +17,7 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
     let link = distribution
         .registration_url
         .filter(|link| is_web_url(link));
-    // Sans formulaire en ligne, le lien est la page générale de l'association.
-    let action = if link == association.website {
-        t("Comment s'inscrire")
-    } else {
-        t("M'inscrire")
-    };
+    let action = t("M'inscrire");
     let registration = StoredValue::new(Registration {
         association: association.id,
         distribution: distribution.title,
@@ -93,6 +88,32 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
                 }}
             </div>
         </div>
+    }
+}
+
+/// L'essentiel, pour l'accueil : qui, à quelles conditions, et l'inscription.
+/// Les dates et les adresses, parfois multiples, sont sur la fiche.
+#[component]
+pub fn DistributionSummary(association: Association, distribution: Distribution) -> impl IntoView {
+    let href = url(&format!("/associations/{}", association.slug));
+    view! {
+        <li class="grid items-center gap-x-10 gap-y-3 py-5 lg:grid-cols-[1fr_auto]">
+            <div class="flex items-start gap-4 md:items-center md:gap-6">
+                <AssociationImage association=association.clone() class="w-16 md:w-24" />
+                <div class="min-w-0">
+                    <h3 class="text-xl md:text-2xl">
+                        <a href=href>{association.name.clone()}</a>
+                    </h3>
+                    {distribution
+                        .access_conditions
+                        .clone()
+                        .map(|text| view! { <p class="mt-1">{data(&text)}</p> })}
+                </div>
+            </div>
+            <div class="ps-20 empty:hidden md:ps-30 lg:ps-0">
+                <Register association distribution />
+            </div>
+        </li>
     }
 }
 

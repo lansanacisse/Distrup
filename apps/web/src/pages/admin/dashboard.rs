@@ -19,7 +19,7 @@ pub fn Dashboard() -> impl IntoView {
                     (
                         true,
                         data.pending_associations,
-                        "Fiches à vérifier",
+                        "Fiches en attente",
                         "/admin/associations?status=pending",
                     ),
                 ];

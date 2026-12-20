@@ -7,9 +7,11 @@ use super::{
 };
 use crate::{
     components::{
-        Area, Errors, FormError, Icon, Select, TextField, loaded, set_errors, text_opt, url,
+        Area, Errors, FormError, Icon, Select, TextField, clear_on_change, loaded, set_errors,
+        text_opt, url,
     },
-    services::{admin, directory, not_found},
+    layouts::Notice,
+    services::{admin, directory, leave::set_unsaved, not_found},
 };
 use distrup_domain::{AssociationStatus, DistributionKind, Frequency};
 use distrup_shared::{
@@ -164,6 +166,7 @@ fn Editor(
 ) -> impl IntoView {
     let errors: Errors = RwSignal::default();
     let refresh = expect_context();
+    let notice: Notice = expect_context();
     let navigate = use_navigate();
     let back = Callback::new(move |()| navigate("/admin/associations", Default::default()));
 
@@ -202,6 +205,33 @@ fn Editor(
     // Le site ne montre plus ces points, mais une fiche est enregistrée en bloc :
     // les renvoyer évite d'effacer ceux de la base.
     let points = StoredValue::new(input.collection_points);
+
+    // Tout ce qui est saisi, comparé à l'état de départ.
+    let content = Memo::new(move |_| {
+        let fields = [
+            name,
+            slug,
+            city,
+            status,
+            description,
+            address,
+            postal_code,
+            latitude,
+            longitude,
+            phone,
+            email,
+            website,
+            logo_url,
+        ];
+        let mut all = fields.map(|field| field.get()).to_vec();
+        all.push(format!("{:?} {}", chosen.get(), mark_verified.get()));
+        distributions.with(|list| all.extend(list.iter().map(|d| d.content())));
+        hours.with(|list| all.extend(list.iter().map(|hour| hour.content())));
+        all
+    });
+    let start = content.get_untracked();
+    Effect::new(move || set_unsaved(content.with(|now| *now != start)));
+    on_cleanup(|| set_unsaved(false));
 
     let read = move || -> Result<AssociationInput, BTreeMap<String, String>> {
         let mut bad = BTreeMap::new();
@@ -253,12 +283,22 @@ fn Editor(
         match read() {
             Ok(input) => {
                 sending.set(true);
+                let visible = if input.status.is_public() {
+                    "visible sur le site"
+                } else {
+                    "invisible sur le site"
+                };
+                let done = format!("« {} » est enregistrée, {visible}.", input.name);
                 let action = async move {
                     let saved = admin::save_association(id, input).await;
                     sending.set(false);
                     saved
                 };
-                run(errors, refresh, action, move |()| back.run(()));
+                run(errors, refresh, action, move |()| {
+                    set_unsaved(false);
+                    notice.show(done);
+                    back.run(());
+                });
             }
             Err(fields) => {
                 set_errors(errors, fields);
@@ -270,7 +310,14 @@ fn Editor(
     let on_confirm = id.filter(|_| !archived).map(|id| {
         Callback::new(move |()| {
             let action = admin::archive_association(id);
-            run(errors, refresh, action, move |()| back.run(()));
+            run(errors, refresh, action, move |()| {
+                set_unsaved(false);
+                notice.show(format!(
+                    "« {} » est archivée, invisible sur le site.",
+                    name.get_untracked()
+                ));
+                back.run(());
+            });
         })
     });
 
@@ -340,7 +387,7 @@ fn Editor(
                 <div class="sm:col-span-2">
                     <Area
                         name="description"
-                        label="Description"
+                        label="Description de l'association"
                         value=description
                         errors
                         max=MAX_DESCRIPTION
@@ -363,6 +410,7 @@ fn Editor(
                     "website",
                     "logo_url",
                 ]
+                open=id.is_none()
             >
                 <TextField name="address" label="Adresse" value=address errors max=MAX_ADDRESS />
                 <TextField name="postal_code" label="Code postal" value=postal_code errors />
@@ -380,11 +428,12 @@ fn Editor(
                 />
             </Group>
 
-            <Group title="Horaires d'ouverture" summary=opening errors fields=&["opening_hours"]>
+            <Group title="Horaires d'ouverture" summary=opening errors fields=&["opening_hours"] open=id.is_none()>
                 {error_at("opening_hours")} <div class="space-y-6 sm:col-span-2 sm:space-y-3">
                     <For each=move || hours.get() key=|hour| hour.key let:hour>
                         <HourRow
                             hour
+                            errors
                             on_remove=move || {
                                 hours.update(|list| list.retain(|h| h.key != hour.key))
                             }
@@ -400,7 +449,7 @@ fn Editor(
                 </div>
             </Group>
 
-            <Group title="Distributions" summary=titles errors fields=&["distributions"]>
+            <Group title="Distributions" summary=titles errors fields=&["distributions"] open=id.is_none()>
                 {error_at("distributions")} <div class="space-y-8 sm:col-span-2 lg:space-y-4">
                     <ForEnumerate
                         each=move || distributions.get()
@@ -408,6 +457,10 @@ fn Editor(
                         children=move |index, draft| {
                             let on_remove = Callback::new(move |()| {
                                 distributions.update(|list| list.retain(|d| d.key != draft.key));
+                                // Les suivantes changent de numéro : leurs erreurs aussi.
+                                errors.update(|errors| {
+                                    errors.retain(|key, _| !key.starts_with("distributions"));
+                                });
                             });
                             view! { <DistributionFields index draft errors on_remove /> }
                         }
@@ -422,7 +475,7 @@ fn Editor(
                 </div>
             </Group>
 
-            <Group title="Publication" summary=publication errors fields=&["status", "slug"]>
+            <Group title="Publication" summary=publication errors fields=&["status", "slug"] open=id.is_none()>
                 <Select
                     name="status"
                     label="État"
@@ -554,7 +607,22 @@ fn Categories(categories: Vec<Category>, chosen: RwSignal<Vec<Uuid>>) -> impl In
 }
 
 #[component]
-fn HourRow(hour: HourDraft, on_remove: impl Fn() + 'static) -> impl IntoView {
+fn HourRow(hour: HourDraft, errors: Errors, on_remove: impl Fn() + 'static) -> impl IntoView {
+    for value in [hour.weekday, hour.opening, hour.closing] {
+        clear_on_change(value, errors, "opening_hours".into());
+    }
+    // L'erreur porte sur toute la liste : seules les lignes fautives sont marquées.
+    let invalid = move || {
+        let wrong = errors.with(|errors| errors.contains_key("opening_hours"))
+            && hour
+                .read()
+                .is_none_or(|hour| hour.closing_time <= hour.opening_time);
+        wrong.to_string()
+    };
+    let remove_label = move || {
+        let day = hour.weekday.get().parse().map(weekday_label);
+        format!("Retirer le créneau : {}", day.unwrap_or_default())
+    };
     let days = (1..=7)
         .map(|day: i16| {
             let value = day.to_string();
@@ -579,13 +647,14 @@ fn HourRow(hour: HourDraft, on_remove: impl Fn() + 'static) -> impl IntoView {
                 </select>
             </div>
             <div>
-                <input type="time" class="input" aria-label="Ouverture" bind:value=hour.opening />
+                <input type="time" class="input" aria-label="Ouverture" aria-invalid=invalid bind:value=hour.opening />
             </div>
             <div>
-                <input type="time" class="input" aria-label="Fermeture" bind:value=hour.closing />
+                <input type="time" class="input" aria-label="Fermeture" aria-invalid=invalid bind:value=hour.closing />
             </div>
             <button
                 type="button"
+                aria-label=remove_label
                 class="link min-h-11 max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end"
                 on:click=move |_| on_remove()
             >
@@ -616,7 +685,8 @@ fn DistributionFields(
         let labels = Frequency::ALL.iter();
         frequencies.extend(labels.map(|f| (f.to_string(), f.label().to_owned())));
         view! {
-            <div class="grid gap-5 rounded-card bg-paper sm:grid-cols-2 lg:p-5">
+            <div class="grid gap-5 rounded-card bg-mist p-4 sm:grid-cols-2 lg:p-5">
+                <h3 class="text-lg sm:col-span-2">"Distribution " {index + 1}</h3>
                 <TextField name=key("title") label="Titre" value=d.title errors required=true />
                 <Select
                     name=key("kind")
@@ -667,7 +737,7 @@ fn DistributionFields(
                 <div class="sm:col-span-2">
                     <TextField
                         name=key("description")
-                        label="Description"
+                        label="Description de la distribution"
                         value=d.description
                         errors
                     />
@@ -677,7 +747,7 @@ fn DistributionFields(
                     class="link min-h-11 justify-self-start"
                     on:click=move |_| on_remove.run(())
                 >
-                    "Retirer cette distribution"
+                    "Retirer la distribution " {index + 1}
                 </button>
             </div>
         }

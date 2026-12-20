@@ -1,21 +1,50 @@
 use super::{Heading, Status};
 use crate::{
     components::{Pager, loaded, url},
-    services::admin,
+    services::{admin, directory::query_string},
 };
 use distrup_domain::AssociationStatus;
 use distrup_shared::{Association, AssociationQuery};
 use leptos::{leptos_dom::helpers::debounce, prelude::*};
-use leptos_router::hooks::use_query_map;
+use leptos_router::{
+    NavigateOptions,
+    hooks::{use_navigate, use_query_map},
+};
 use std::time::Duration;
 
 #[component]
 pub fn List() -> impl IntoView {
-    let initial = use_query_map()
+    let query = use_query_map();
+    let initial = query
         .with_untracked(|query| query.get("status"))
         .and_then(|status| status.parse::<AssociationStatus>().ok());
     let status = RwSignal::new(initial);
-    let text = RwSignal::new(String::new());
+    let text = RwSignal::new(
+        query
+            .with_untracked(|query| query.get("q"))
+            .unwrap_or_default(),
+    );
+    // Les filtres suivent dans l'adresse : recharger ou revenir les garde.
+    let navigate = use_navigate();
+    Effect::new(move |seen: Option<()>| {
+        let filters = AssociationQuery {
+            q: Some(text.get()).filter(|text| !text.trim().is_empty()),
+            ..Default::default()
+        };
+        let mut target = format!("/admin/associations?{}", query_string(&filters));
+        if let Some(status) = status.get() {
+            let separator = if target.ends_with('?') { "" } else { "&" };
+            target.push_str(&format!("{separator}status={status}"));
+        }
+        if seen.is_some() {
+            let options = NavigateOptions {
+                replace: true,
+                scroll: false,
+                ..Default::default()
+            };
+            navigate(target.trim_end_matches('?'), options);
+        }
+    });
     let page = RwSignal::new(1_u32);
     // Une requête quand la saisie s'arrête, pas à chaque lettre.
     let mut search = debounce(Duration::from_millis(300), move |value: String| {
@@ -44,6 +73,7 @@ pub fn List() -> impl IntoView {
                 "Rechercher"
                 <input
                     type="search"
+                    value=text.get_untracked()
                     class="input mt-1.5 font-normal"
                     on:input:target=move |ev| search(ev.target().value())
                 />

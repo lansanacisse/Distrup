@@ -101,6 +101,8 @@ pub struct AuditEntry {
     pub entity_type: String,
     #[serde(default)]
     pub entity_id: Option<Uuid>,
+    #[serde(default)]
+    pub entity_name: Option<String>,
     pub created_at: DateTime<Utc>,
 }
 

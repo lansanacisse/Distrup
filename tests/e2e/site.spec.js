@@ -379,7 +379,7 @@ test('administration : connexion, création, archivage, historique, déconnexion
   // Sur téléphone, la fiche est en rubriques à déplier.
   const unfold = async (title) => {
     const button = page.getByRole('button', { name: new RegExp(`^${title}`), expanded: false });
-    if (isMobile) await button.click();
+    if (isMobile && await button.count()) await button.click();
   };
   const menu = (name) => page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name }).click();
   await page.goto('admin/associations/nouvelle');
@@ -418,6 +418,7 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   const row = page.getByRole('link', { name: /Convives repas du soir/ });
   await expect(row).toBeVisible();
+  await expect(page.getByText('« Convives repas du soir » est enregistrée, visible sur le site.')).toBeVisible();
   expect(db.associations.at(-1).slug).toBe('convives-repas-du-soir-nancy');
 
   // La fiche apparaît sur le site public, et la session survit au rechargement.
@@ -440,21 +441,29 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await page.getByRole('button', { name: 'Archiver' }).click();
   await page.getByRole('button', { name: 'Confirmer l\'archivage' }).click();
   await expect(row).toContainText('Archivée');
+  await expect(page.getByText('est archivée, invisible sur le site.')).toBeVisible();
   await page.goto('associations');
   await expect(page.getByRole('status')).toHaveText('18 associations');
 
   await page.goto('admin');
   await menu('Villes');
   await page.getByRole('button', { name: 'Ajouter une ville' }).click();
+  // Au-dessus des onglets, sans défilement.
+  await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeInViewport({ ratio: 1 });
+  const bar = isMobile ? await page.getByRole('navigation', { name: 'Administration' }).boundingBox() : null;
+  const save = await page.getByRole('button', { name: 'Enregistrer' }).boundingBox();
+  if (bar) expect(save.y + save.height).toBeLessThanOrEqual(bar.y);
   await page.getByLabel('Nom', { exact: true }).fill('Nancy');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByText('Cette ville existe déjà.')).toBeVisible();
+  await expect(page.locator('#name-erreur')).toHaveText('Cette ville existe déjà.');
   await page.getByLabel('Nom', { exact: true }).fill('Metz');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByRole('button', { name: 'Modifier Metz' })).toBeVisible();
+  await expect(page.getByText('Metz est enregistrée.')).toBeVisible();
 
   await menu('Historique');
-  await expect(page.getByRole('main').getByRole('listitem')).toHaveText([/Création : ville/, /Archivage : association/, /Création : association/]);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveText([/Création : Metz.*\d{4}, \d+h\d{2}$/, /Archivage : Convives repas du soir/, /Création : Convives repas du soir/]);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Convives repas du soir' }).first()).toHaveAttribute('href', /\/admin\/associations\/[0-9a-f-]{36}$/);
 
   await page.goto('admin');
   await expect(page.getByText(ACCOUNT.email)).toBeVisible();
@@ -462,6 +471,97 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await expect(page.getByLabel('Mot de passe')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Mot de passe')).toBeVisible();
+});
+
+test('administration : une saisie non enregistrée n\'est pas perdue sans prévenir', async ({ page, isMobile }) => {
+  await signIn(page);
+  const questions = [];
+  let answer = false;
+  page.on('dialog', (dialog) => {
+    questions.push(dialog.type());
+    return answer ? dialog.accept() : dialog.dismiss();
+  });
+  const name = page.getByLabel('Nom', { exact: true });
+  const back = isMobile
+    ? page.getByRole('main').getByRole('link', { name: 'Associations' })
+    : page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name: 'Associations' });
+  const open = async () => {
+    await page.getByRole('link', { name: /^Cop1 Nancy/ }).click();
+    const group = page.getByRole('button', { name: /^Présentation/ });
+    if (isMobile) await group.click();
+    await expect(name).toHaveValue('Cop1 Nancy');
+  };
+  await page.goto('admin/associations');
+  await open();
+  // Rien de changé, ou remis comme avant : pas de question.
+  await name.fill('Autre');
+  await name.fill('Cop1 Nancy');
+  await back.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Associations');
+  expect(questions).toEqual([]);
+
+  await open();
+  await name.fill('Cop1 modifié');
+  await back.click();
+  await expect(name).toHaveValue('Cop1 modifié');
+  await page.getByRole('link', { name: 'Annuler' }).click();
+  await expect(name).toHaveValue('Cop1 modifié');
+  await page.evaluate(() => history.back());
+  await expect.poll(() => questions.length).toBe(3);
+  await expect(name).toHaveValue('Cop1 modifié');
+  expect(questions).toEqual(['confirm', 'confirm', 'confirm']);
+  answer = true;
+  await back.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Associations');
+  await expect(page.getByRole('link', { name: /^Cop1 Nancy/ })).toBeVisible();
+  // Ailleurs, plus de question.
+  await page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name: 'Villes' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Villes');
+  expect(questions).toHaveLength(4);
+});
+
+test('administration : erreurs effacées à la correction, distributions numérotées, filtres gardés', async ({ page }) => {
+  await signIn(page);
+  await page.goto('admin/associations/nouvelle');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('#name-erreur')).toHaveText('Ce champ est obligatoire.');
+  await page.getByLabel('Nom', { exact: true }).fill('Essai');
+  await expect(page.locator('#name-erreur')).toBeEmpty();
+  await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
+  await expect(page.getByText(/Choisissez une ville|Certains champs/)).toHaveCount(0);
+
+  // Seul le créneau à l'envers est marqué.
+  for (const [index, from, to] of [[0, '10:00', '12:00'], [1, '20:00', '18:00']]) {
+    await page.getByRole('button', { name: 'Ajouter un créneau' }).click();
+    await page.getByLabel('Ouverture', { exact: true }).nth(index).fill(from);
+    await page.getByLabel('Fermeture', { exact: true }).nth(index).fill(to);
+  }
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByLabel('Fermeture', { exact: true }).nth(1)).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Fermeture', { exact: true }).nth(0)).toHaveAttribute('aria-invalid', 'false');
+  await page.getByLabel('Fermeture', { exact: true }).nth(1).fill('21:00');
+  await expect(page.locator('[aria-invalid=true]')).toHaveCount(0);
+
+  for (const title of ['Colis', 'Repas']) {
+    await page.getByRole('button', { name: 'Ajouter une distribution' }).click();
+    await page.getByLabel('Titre').last().fill(title);
+  }
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Distribution 1', 'Distribution 2']);
+  await page.getByRole('button', { name: 'Retirer la distribution 1' }).click();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Distribution 1']);
+  await expect(page.getByLabel('Titre')).toHaveValue('Repas');
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('« Essai » est enregistrée, invisible sur le site.')).toBeVisible();
+  await page.getByLabel('État').selectOption('En attente');
+  await page.getByLabel('Rechercher').fill('essai');
+  await expect(page).toHaveURL(/\?q=essai&status=pending$/);
+  await page.reload();
+  await expect(page.getByLabel('État')).toHaveValue('pending');
+  await expect(page.getByLabel('Rechercher')).toHaveValue('essai');
+  await expect(page.locator('main li')).toHaveCount(1);
 });
 
 test('administration : onglets en bas et fiche en rubriques sur téléphone', async ({ page, isMobile }) => {

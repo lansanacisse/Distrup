@@ -73,6 +73,21 @@ impl DistributionDraft {
         }
     }
 
+    /// Suit tous les champs, pour savoir si l'un d'eux a changé.
+    pub fn content(self) -> String {
+        let fields = [
+            self.title,
+            self.kind,
+            self.frequency,
+            self.schedule,
+            self.access_conditions,
+            self.registration_url,
+            self.products,
+            self.description,
+        ];
+        format!("{:?}", fields.map(|field| field.get()))
+    }
+
     pub fn read(self) -> DistributionInput {
         let kind = self.kind.get_untracked().parse();
         DistributionInput {
@@ -120,6 +135,11 @@ impl HourDraft {
             opening: text(hour.opening_time.format("%H:%M").to_string()),
             closing: text(hour.closing_time.format("%H:%M").to_string()),
         }
+    }
+
+    pub fn content(self) -> String {
+        let fields = [self.weekday, self.opening, self.closing];
+        format!("{:?}", fields.map(|field| field.get()))
     }
 
     /// `None` si une heure manque.

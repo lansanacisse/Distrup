@@ -6,6 +6,7 @@ pub mod device;
 pub mod directory;
 pub mod favorites;
 mod http;
+pub mod leave;
 pub mod local;
 pub mod mail;
 pub mod map;

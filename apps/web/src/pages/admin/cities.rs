@@ -1,6 +1,7 @@
 use super::{Heading, run};
 use crate::{
     components::{Errors, FormError, TextField, loaded, set_errors, text_opt},
+    layouts::Notice,
     services::admin,
 };
 use distrup_shared::{City, CityInput, Form};
@@ -55,7 +56,7 @@ fn Row(city: City, editing: RwSignal<Editing>) -> impl IntoView {
         <li class="flex items-center justify-between gap-4 px-2 py-2">
             <span class="min-w-0">
                 <span class="font-semibold">{name}</span>
-                <span class="block truncate text-sm text-muted">{codes}</span>
+                <span class="block text-sm text-muted">{codes}</span>
             </span>
             <button
                 type="button"
@@ -88,6 +89,7 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
     let region = start(|c| c.region.clone().unwrap_or_default());
     let errors: Errors = RwSignal::default();
     let refresh = expect_context();
+    let notice: Notice = expect_context();
     let submit = move |ev: leptos::ev::SubmitEvent| {
         ev.prevent_default();
         let input = CityInput {
@@ -102,9 +104,13 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
             region: text_opt(region),
         };
         match input.checked() {
-            Ok(input) => run(errors, refresh, admin::save_city(id, input), move |()| {
-                saved.run(())
-            }),
+            Ok(input) => {
+                let done = format!("{} est enregistrée.", input.name);
+                run(errors, refresh, admin::save_city(id, input), move |()| {
+                    notice.show(done);
+                    saved.run(());
+                });
+            }
             Err(fields) => set_errors(errors, fields),
         }
     };
@@ -130,7 +136,7 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
                 errors
                 hint="Déduite du nom si vide."
             />
-            <div class="flex gap-3 sm:col-span-2">
+            <div class="flex gap-3 bg-paper sm:col-span-2 max-lg:sticky max-lg:bottom-22 max-lg:py-3">
                 <button type="submit" class="btn-primary">
                     "Enregistrer"
                 </button>

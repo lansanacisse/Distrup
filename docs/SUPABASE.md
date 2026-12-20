@@ -38,4 +38,13 @@ L'adresse du projet et la clé **publishable** (`sb_publishable_…`) sont publi
 
 ## Limites de l'offre gratuite
 
-Le projet est mis en pause après une semaine sans activité et n'a pas de sauvegarde quotidienne. Le site garde donc une copie de l'annuaire, affichée si la base ne répond pas. Elle ne se met pas à jour seule : après une modification, reporter la fiche dans `fixtures/annuaire.json`.
+L'offre gratuite met le projet en pause après une semaine sans activité et n'a pas de sauvegarde. La tâche GitHub « Sauvegarde de l'annuaire » (`.github/workflows/backup.yml`) lit donc la base chaque nuit. Si une fiche publiée a changé, elle garde la nouvelle version dans la branche `sauvegarde` et republie le site, dont la copie de secours est ainsi à jour.
+
+Elle ne lit que les données publiques : ni les brouillons, ni les fiches archivées, ni l'historique, ni les comptes n'y sont. Une réponse vide, ou avec moitié moins de fiches, est refusée et la tâche échoue.
+
+Pour retrouver une fiche, ouvrir l'historique de `annuaire.json` dans la branche `sauvegarde`. Pour tout remettre dans un projet neuf, après `schema.sql` :
+
+```sh
+git show origin/sauvegarde:annuaire.json > fixtures/annuaire.json
+node scripts/supabase-seed.mjs   # écrit supabase/seed.sql, à exécuter dans l'éditeur SQL
+```

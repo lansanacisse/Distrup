@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{DistributionRow, EmptyState, PageTitle, loaded, url},
+    components::{DistributionRow, EmptyState, PageTitle, Sticker, loaded, url},
     services::{directory::all_associations, registrations::Registrations, time},
 };
 use distrup_shared::{Association, AssociationQuery, MAX_IDS};
@@ -61,7 +61,7 @@ fn List(associations: Vec<Association>) -> impl IntoView {
     if rows.is_empty() {
         return view! {
             <EmptyState
-                title="Aucune inscription"
+                sticker=Sticker::Registrations title="Aucune inscription"
             >
                 <a class="btn-primary" href=url("/")>
                     "Voir les distributions"

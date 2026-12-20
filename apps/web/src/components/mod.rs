@@ -105,10 +105,35 @@ pub fn ErrorState(error: ApiError, on_retry: impl Fn() + 'static) -> impl IntoVi
     }
 }
 
+/// Mirabelle dessinée en autocollant, purement décorative.
+#[derive(Clone, Copy)]
+pub enum Sticker {
+    Favorites,
+    Registrations,
+    Search,
+    Missing,
+}
+
 #[component]
-pub fn EmptyState(#[prop(into)] title: String, children: Children) -> impl IntoView {
+pub fn StickerImage(sticker: Sticker) -> impl IntoView {
+    let svg = match sticker {
+        Sticker::Favorites => include_str!("../../stickers/favoris.svg"),
+        Sticker::Registrations => include_str!("../../stickers/inscriptions.svg"),
+        Sticker::Search => include_str!("../../stickers/recherche.svg"),
+        Sticker::Missing => include_str!("../../stickers/introuvable.svg"),
+    };
+    view! { <div class="mx-auto mb-5 w-52" aria-hidden="true" data-sticker inner_html=svg></div> }
+}
+
+#[component]
+pub fn EmptyState(
+    sticker: Sticker,
+    #[prop(into)] title: String,
+    children: Children,
+) -> impl IntoView {
     view! {
-        <div class="rounded-card border border-dashed border-line bg-mist/50 px-6 py-12 text-center">
+        <div class="py-8 text-center">
+            <StickerImage sticker />
             <h2 class="mb-6 text-xl">{title}</h2>
             <div class="flex flex-wrap justify-center gap-3">{children()}</div>
         </div>

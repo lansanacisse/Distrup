@@ -37,8 +37,8 @@ pub fn run<T: 'static>(
 #[component]
 pub fn Status(label: &'static str, tone: &'static str) -> impl IntoView {
     let color = match tone {
-        "good" => "bg-mist text-plum",
-        "wait" => "bg-mirabelle text-plum",
+        "good" => "bg-mist text-ink",
+        "wait" => "bg-mirabelle text-ink",
         _ => "bg-mist text-muted",
     };
     view! {

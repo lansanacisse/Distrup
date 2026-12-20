@@ -3,6 +3,7 @@ use super::{
     about::PrivacyLink,
     suggestions::{Confirmation, FinishByMail},
 };
+use crate::i18n::t;
 use crate::{
     components::{
         Area, Errors, FormError, Honeypot, PageTitle, Select, TextField, loaded, set_error,
@@ -26,25 +27,25 @@ pub fn ReportPage() -> impl IntoView {
         .with_untracked(|query| query.get("association"))
         .unwrap_or_default();
     view! {
-        <PageTitle text="Signaler une erreur" />
-        <PageHeader title="Signaler une erreur" />
+        <PageTitle text=t("Signaler une erreur") />
+        <PageHeader title=t("Signaler une erreur") />
         <div class="wrap max-w-3xl">
             {move || {
                 if let Some(link) = sent.get() {
                     return view! {
-                        <Confirmation title=if is_demo() { "Plus qu'une étape" } else { "Merci pour votre signalement" }>
+                        <Confirmation title=if is_demo() { t("Plus qu'une étape") } else { t("Merci pour votre signalement") }>
                             {if is_demo() {
                                 view! { <FinishByMail link /> }.into_any()
                             } else {
                                 view! {
                                     <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
-                                        "Nous allons vérifier."
+                                        {t("Nous allons vérifier.")}
                                     </p>
                                 }
                                     .into_any()
                             }}
                             <a class="btn-quiet m-2" href=url("/associations")>
-                                "Retour à l'annuaire"
+                                {t("Retour à l'annuaire")}
                             </a>
                         </Confirmation>
                     }
@@ -54,7 +55,7 @@ pub fn ReportPage() -> impl IntoView {
                 loaded(
                         all,
                         move |list| {
-                            let mut options = vec![(String::new(), "Choisir…".to_owned())];
+                            let mut options = vec![(String::new(), t("Choisir…").to_owned())];
                             options
                                 .extend(
                                     list
@@ -126,7 +127,7 @@ fn ReportForm(
 
     let kinds: Vec<_> = ReportKind::ALL
         .iter()
-        .map(|kind| (kind.to_string(), kind.label().to_owned()))
+        .map(|kind| (kind.to_string(), t(kind.label()).to_owned()))
         .collect();
     view! {
         <form class="card space-y-5 p-5 sm:p-8" novalidate on:submit=submit>
@@ -163,7 +164,7 @@ fn ReportForm(
                 })}
             <Honeypot value=nickname />
             <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>
-                {move || if sending.get() { "Envoi…" } else { "Envoyer le signalement" }}
+                {move || if sending.get() { t("Envoi…") } else { t("Envoyer le signalement") }}
             </button>
             <PrivacyLink />
         </form>

@@ -30,6 +30,8 @@ const pages = [
   ['a-propos', 'À propos', 'Pourquoi Distrup existe et comment les informations sont vérifiées.'],
   ['aide', 'Aide', 'Les questions les plus fréquentes.'],
   ['reglages', 'Réglages', 'L\'aide et les informations sur Distrup.'],
+  ['configuration', 'Configurer l\'application', 'Ville, langue et apparence.'],
+  ['soutenir', 'Soutenir Distrup', 'Don, partage et autres façons d\'aider Distrup.'],
   ['mentions-legales', 'Mentions légales', 'Éditeur et hébergeur de Distrup.'],
   ['confidentialite', 'Confidentialité', 'Distrup n\'a ni compte visiteur, ni publicité, ni mesure d\'audience.'],
   ...['', '/associations', '/associations/nouvelle', '/villes', '/suggestions', '/signalements', '/historique']

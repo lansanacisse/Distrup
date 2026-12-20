@@ -1,3 +1,4 @@
+use crate::i18n::{Lang, lang, t};
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Utc};
 use distrup_shared::weekday_label;
 
@@ -35,14 +36,30 @@ pub fn local_now() -> NaiveDateTime {
 /// « Aujourd'hui », « Demain » ou « Jeudi 24 décembre ».
 pub fn day_label(date: NaiveDate) -> String {
     match (date - local_now().date()).num_days() {
-        0 => "Aujourd'hui".to_owned(),
-        1 => "Demain".to_owned(),
-        _ => format!(
-            "{} {} {}",
-            weekday_label(date.weekday().number_from_monday() as i16),
-            date.day(),
-            MONTHS[date.month0() as usize]
-        ),
+        0 => t("Aujourd'hui").to_owned(),
+        1 => t("Demain").to_owned(),
+        _ => {
+            let weekday = t(weekday_label(date.weekday().number_from_monday() as i16));
+            let month = t(MONTHS[date.month0() as usize]);
+            let day = date.day();
+            match lang() {
+                Lang::Es => format!("{weekday} {day} de {month}"),
+                Lang::Zh => format!("{month}{day}日 {weekday}"),
+                _ => format!("{weekday} {day} {month}"),
+            }
+        }
+    }
+}
+
+/// La même date au milieu d'une phrase. L'anglais garde ses majuscules aux
+/// jours de la semaine.
+pub fn day_label_inline(date: NaiveDate) -> String {
+    let label = day_label(date);
+    let named = (date - local_now().date()).num_days() > 1;
+    if named && lang() == Lang::En {
+        label
+    } else {
+        label.to_lowercase()
     }
 }
 
@@ -56,9 +73,11 @@ pub fn today() -> i16 {
 
 /// « 1er décembre 2026 ».
 pub fn date_label(date: DateTime<Utc>) -> String {
-    let day = match date.day() {
-        1 => "1er".to_owned(),
-        day => day.to_string(),
-    };
-    format!("{day} {} {}", MONTHS[date.month0() as usize], date.year())
+    let (day, month, year) = (date.day(), t(MONTHS[date.month0() as usize]), date.year());
+    match lang() {
+        Lang::Fr if day == 1 => format!("1er {month} {year}"),
+        Lang::Es => format!("{day} de {month} de {year}"),
+        Lang::Zh => format!("{year}年{month}{day}日"),
+        _ => format!("{day} {month} {year}"),
+    }
 }

@@ -1,4 +1,5 @@
 use super::PageHeader;
+use crate::i18n::{data, t};
 use crate::{
     components::{AssociationList, EmptyState, Icon, PageTitle, Pager, Sticker, loaded, url},
     services::directory::{associations, categories, cities, query_string},
@@ -38,8 +39,8 @@ pub fn Associations() -> impl IntoView {
     let results = LocalResource::new(move || associations(query.get()));
 
     view! {
-        <PageTitle text="Annuaire des associations" />
-        <PageHeader title="Annuaire" />
+        <PageTitle text=t("Annuaire des associations") />
+        <PageHeader title=t("Annuaire") />
         <div class="wrap">
             <Filters query go />
             {loaded(results, move |page| view! { <Results page query go /> })}
@@ -113,26 +114,26 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
         _ => vec![],
     };
     let category_options = move || match all_categories.get() {
-        Some(Ok(list)) => list.into_iter().map(|c| (c.slug, c.name)).collect(),
+        Some(Ok(list)) => list.into_iter().map(|c| (c.slug, data(&c.name))).collect(),
         _ => vec![],
     };
     let kind_options = || {
         DistributionKind::ALL
             .iter()
-            .map(|kind| (kind.to_string(), kind.label().to_owned()))
+            .map(|kind| (kind.to_string(), t(kind.label()).to_owned()))
             .collect()
     };
     let frequency_options = || {
         Frequency::ALL
             .iter()
-            .map(|frequency| (frequency.to_string(), frequency.label().to_owned()))
+            .map(|frequency| (frequency.to_string(), t(frequency.label()).to_owned()))
             .collect()
     };
 
     view! {
         <form
             role="search"
-            aria-label="Filtrer l'annuaire"
+            aria-label=t("Filtrer l'annuaire")
             class="mb-4 grid grid-cols-2 gap-3 md:card md:mb-6 md:grid-cols-4 md:gap-4 md:p-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]"
             on:submit=move |ev| {
                 ev.prevent_default();
@@ -142,17 +143,17 @@ fn Filters(query: Memo<AssociationQuery>, go: Callback<(AssociationQuery, bool)>
         >
             <div class="max-lg:col-span-full">
                 <label for="nom" class="mb-1.5 block text-sm font-semibold max-md:sr-only">
-                    "Nom ou mot-clé"
+                    {t("Nom ou mot-clé")}
                 </label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-3 grid place-items-center text-muted">
+                    <span class="absolute inset-y-0 start-3 grid place-items-center text-muted">
                         <Icon name="search" />
                     </span>
                     <input
                         id="nom"
                         type="search"
-                        placeholder="Nom ou code postal"
-                        class="input pl-10"
+                        placeholder=t("Nom ou code postal")
+                        class="input ps-10"
                         prop:value=move || text.get()
                         on:input:target=move |ev| {
                             text.set(ev.target().value());
@@ -213,7 +214,7 @@ fn Filter(
     view! {
         <div class="min-w-0">
             <label for=id class="mb-1 block text-sm font-semibold">
-                {label}
+                {t(label)}
             </label>
             <select
                 id=id
@@ -223,7 +224,7 @@ fn Filter(
                 }
             >
                 <option value="" selected=move || value.get().is_none()>
-                    {all}
+                    {t(all)}
                 </option>
                 {move || {
                     options
@@ -266,13 +267,13 @@ fn Results(
         return view! {
             <div aria-live="polite">
                 <EmptyState
-                    sticker=Sticker::Search title="Aucun résultat"
+                    sticker=Sticker::Search title=t("Aucun résultat")
                 >
                     <button type="button" class="btn-primary" on:click=clear>
-                        "Effacer les filtres"
+                        {t("Effacer les filtres")}
                     </button>
                     <a class="btn-quiet" href=url("/proposer")>
-                        "Proposer une association"
+                        {t("Proposer une association")}
                     </a>
                 </EmptyState>
             </div>
@@ -296,7 +297,7 @@ fn Results(
                 .then(|| {
                     view! {
                         <button type="button" class="link min-h-11" on:click=clear>
-                            "Effacer les filtres"
+                            {t("Effacer les filtres")}
                         </button>
                     }
                 })}

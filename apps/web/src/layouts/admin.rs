@@ -21,6 +21,7 @@ pub struct Refresh(pub Callback<()>);
 
 #[component]
 pub fn AdminLayout() -> impl IntoView {
+    crate::i18n::mark_document();
     let session = LocalResource::new(admin::session);
     provide_context(Refresh(Callback::new(move |()| session.refetch())));
     // Ne recrée pas la page ouverte (et sa saisie) si la session est inchangée.
@@ -60,7 +61,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
         })
     };
     view! {
-        <div class="min-h-dvh bg-white lg:grid lg:grid-cols-[15rem_1fr]">
+        <div class="min-h-dvh bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
             <header class="border-line bg-mist max-lg:border-b lg:min-h-dvh lg:border-r">
                 <div class="flex items-center justify-between gap-4 p-4 lg:block">
                     <a href=url("/admin") aria-label="Administration de Distrup">
@@ -82,7 +83,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
                                 <a
                                     href=url(path)
                                     aria-current=move || current(path)
-                                    class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-white aria-[current]:bg-plum aria-[current]:text-white"
+                                    class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-paper aria-[current]:bg-plum aria-[current]:text-white"
                                 >
                                     {label}
                                 </a>

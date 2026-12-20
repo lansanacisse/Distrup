@@ -1,4 +1,5 @@
 use super::PageHeader;
+use crate::i18n::t;
 use crate::{
     components::{DistributionRow, EmptyState, PageTitle, Sticker, loaded, url},
     services::{directory::all_associations, registrations::Registrations, time},
@@ -32,8 +33,8 @@ pub fn RegistrationsPage() -> impl IntoView {
         }
     });
     view! {
-        <PageTitle text="Mes inscriptions" />
-        <PageHeader title="Mes inscriptions" />
+        <PageTitle text=t("Mes inscriptions") />
+        <PageHeader title=t("Mes inscriptions") />
         <div class="wrap">
             {loaded(found, move |associations| view! { <List associations /> })}
         </div>
@@ -61,10 +62,10 @@ fn List(associations: Vec<Association>) -> impl IntoView {
     if rows.is_empty() {
         return view! {
             <EmptyState
-                sticker=Sticker::Registrations title="Aucune inscription"
+                sticker=Sticker::Registrations title=t("Aucune inscription")
             >
                 <a class="btn-primary" href=url("/")>
-                    "Voir les distributions"
+                    {t("Voir les distributions")}
                 </a>
             </EmptyState>
         }

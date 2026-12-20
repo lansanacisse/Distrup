@@ -17,10 +17,51 @@
   --color-white: #fff;
   --color-plum: #35102f;
   --color-mirabelle: #ffc22e;
+  /* Texte, fond et bouton principal : ils changent en mode sombre. */
+  --color-ink: #35102f;
+  --color-paper: #fff;
+  --color-panel: #ffc22e;
+  --color-action: #35102f;
+  --color-on-action: #fff;
   --color-muted: #70586c;
   --color-line: #e2d9e0;
   --color-mist: #f6f2f5;
   --radius-card: 1.25rem;
+}
+
+:root {
+  color-scheme: light;
+  --arrow-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6eaf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335102f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tiles: none;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #f6eaf3;
+  --color-paper: #1c0a19;
+  --color-muted: #c3adbe;
+  --color-line: #4a2c43;
+  --color-mist: #2e152a;
+  --color-panel: #2e152a;
+  --color-action: #ffc22e;
+  --color-on-action: #35102f;
+  --arrow: var(--arrow-light);
+  --tiles: invert(1) hue-rotate(180deg) brightness(0.9);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    color-scheme: dark;
+    --color-ink: #f6eaf3;
+    --color-paper: #1c0a19;
+    --color-muted: #c3adbe;
+    --color-line: #4a2c43;
+    --color-mist: #2e152a;
+    --color-panel: #2e152a;
+    --color-action: #ffc22e;
+    --color-on-action: #35102f;
+    --arrow: var(--arrow-light);
+    --tiles: invert(1) hue-rotate(180deg) brightness(0.9);
+  }
 }
 
 @layer base {
@@ -28,7 +69,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white font-sans text-plum tracking-[-0.01em] antialiased;
+    @apply bg-paper font-sans text-ink tracking-[-0.01em] antialiased;
   }
   h1,
   h2,
@@ -36,7 +77,7 @@
     @apply font-medium tracking-[-0.04em] text-balance;
   }
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-plum;
+    @apply outline-3 outline-offset-2 outline-ink;
   }
   button:not(:disabled),
   [role='button'],
@@ -63,37 +104,49 @@
 }
 
 @utility card {
-  @apply rounded-card border border-line bg-white;
+  @apply rounded-card border border-line bg-paper;
 }
 
 @layer components {
   .btn-primary {
-    @apply btn bg-plum text-white hover:bg-plum/85;
+    @apply btn bg-action text-on-action hover:bg-action/85;
   }
   .btn-quiet {
-    @apply btn border border-plum bg-white text-plum hover:bg-mist;
+    @apply btn border border-ink bg-paper text-ink hover:bg-mist;
   }
   .btn-danger {
-    @apply btn border border-plum bg-white text-plum hover:bg-mirabelle;
+    @apply btn border border-ink bg-paper text-ink hover:bg-mirabelle hover:text-plum;
   }
   .tag {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-0.5 text-sm font-medium text-plum;
+    @apply inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-0.5 text-sm font-medium text-ink;
   }
   .link {
-    @apply font-medium text-plum underline decoration-plum/30 underline-offset-4 hover:decoration-plum;
+    @apply font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink;
   }
   .input {
-    @apply block min-h-11 w-full rounded-xl border border-muted/60 bg-white px-4 py-2.5 text-base text-plum placeholder:text-muted/80 hover:border-plum focus:border-plum focus:outline-3 focus:outline-offset-0 focus:outline-plum/25 aria-invalid:border-2 aria-invalid:border-plum aria-invalid:bg-mirabelle/20;
+    @apply block min-h-11 w-full rounded-xl border border-muted/60 bg-paper px-4 py-2.5 text-base text-ink placeholder:text-muted/80 hover:border-ink focus:border-ink focus:outline-3 focus:outline-offset-0 focus:outline-ink/25 aria-invalid:border-2 aria-invalid:border-ink aria-invalid:bg-mirabelle/20;
   }
   select.input {
-    @apply appearance-none bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335102f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    @apply appearance-none bg-no-repeat pe-10;
+    background-image: var(--arrow);
     background-position: right 0.75rem center;
     background-size: 1.25rem;
+  }
+  select.input:dir(rtl) {
+    background-position-x: 0.75rem;
   }
   .prose-text {
     @apply max-w-2xl space-y-4 text-lg leading-relaxed text-muted;
   }
+}
+
+/* L'arabe se lie d'une lettre à l'autre et monte plus haut que le latin. */
+:root:lang(ar) *,
+:root:lang(zh) * {
+  letter-spacing: normal !important;
+}
+:root:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.35 !important;
 }
 
 /* Carte */
@@ -119,4 +172,7 @@
 .leaflet-container .leaflet-popup-content a {
   color: var(--color-plum);
   font-weight: 600;
+}
+.leaflet-tile-pane {
+  filter: var(--tiles);
 }

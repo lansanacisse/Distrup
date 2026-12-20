@@ -1,3 +1,4 @@
+use crate::i18n::{data, fill, t};
 use crate::{
     components::{DemoBadge, FavoriteButton, Icon, MapView, PageTitle, Register, loaded, url},
     services::{directory::association, map::Marker, time},
@@ -14,7 +15,7 @@ pub fn AssociationDetail() -> impl IntoView {
     view! {
         <div class="wrap pt-4 md:pt-8">
             <a class="link" href=url("/associations")>
-                "Retour à l'annuaire"
+                {t("Retour à l'annuaire")}
             </a>
             {loaded(found, |association| view! { <Sheet association /> })}
         </div>
@@ -53,7 +54,7 @@ fn Sheet(association: Association) -> impl IntoView {
                                 alt=""
                                 loading="lazy"
                                 referrerpolicy="no-referrer"
-                                class="size-20 rounded-card border border-line bg-white object-contain"
+                                class="size-20 rounded-card border border-line bg-paper object-contain"
                             />
                         }
                     })}
@@ -65,7 +66,7 @@ fn Sheet(association: Association) -> impl IntoView {
                             {a
                                 .categories
                                 .iter()
-                                .map(|c| c.name.clone())
+                                .map(|c| data(&c.name))
                                 .collect::<Vec<_>>()
                                 .join(", ")}
                         </span>
@@ -77,15 +78,15 @@ fn Sheet(association: Association) -> impl IntoView {
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
             <div class="space-y-10">
-                {a.description.clone().map(|text| view! { <p class="prose-text whitespace-pre-line">{text}</p> })}
+                {a.description.clone().map(|text| view! { <p class="prose-text whitespace-pre-line">{data(&text)}</p> })}
                 <section aria-labelledby="distributions">
                     <h2 id="distributions" class="text-2xl">
-                        "Distributions"
+                        {t("Distributions")}
                     </h2>
                     {if a.distributions.is_empty() {
                         view! {
                             <p class="mt-3 text-muted">
-                                "Contactez l'association."
+                                {t("Contactez l'association.")}
                             </p>
                         }
                             .into_any()
@@ -109,10 +110,10 @@ fn Sheet(association: Association) -> impl IntoView {
                 <div class="card space-y-5 p-5">
                     <div>
                         <h2 class="flex items-center gap-2 text-lg">
-                            <Icon name="pin" class="size-5 text-plum" />
-                            "Adresse"
+                            <Icon name="pin" class="size-5 text-ink" />
+                            {t("Adresse")}
                         </h2>
-                        <p class="mt-1">{address}</p>
+                        <p class="mt-1"><bdi>{address}</bdi></p>
                     </div>
                     // Déjà écrits dans les distributions, sauf fiche incomplète.
                     {a
@@ -134,10 +135,10 @@ fn Sheet(association: Association) -> impl IntoView {
                         }
                     })}
                 <div class="text-muted">
-                    {verified.map(|date| view! { <p>"Vérifié le " {date} "."</p> })}
+                    {verified.map(|date| view! { <p>{fill("Vérifié le {}.", &[&date])}</p> })}
                     <a class="link mt-1 inline-flex min-h-11 items-center gap-2" href=report>
                         <Icon name="flag" class="size-4" />
-                        "Signaler une erreur"
+                        {t("Signaler une erreur")}
                     </a>
                 </div>
             </aside>
@@ -155,14 +156,14 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
     view! {
         <article class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-xl">{d.title}</h3>
-                <span class="tag">{d.kind.label()}</span>
+                <h3 class="text-xl">{data(&d.title)}</h3>
+                <span class="tag">{t(d.kind.label())}</span>
             </div>
-            {d.description.map(|text| view! { <p class="mt-2 text-muted">{text}</p> })}
+            {d.description.map(|text| view! { <p class="mt-2 text-muted">{data(&text)}</p> })}
             <dl class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
                 {[
-                    ("Quand", d.schedule.or_else(|| d.frequency.map(|f| f.label().to_owned()))),
-                    ("Conditions d'accès", d.access_conditions),
+                    ("Quand", d.schedule.as_deref().map(data).or_else(|| d.frequency.map(|f| t(f.label()).to_owned()))),
+                    ("Conditions d'accès", d.access_conditions.as_deref().map(data)),
                     (
                         "En général",
                         Some(d.products.join(", ")).filter(|products| !products.is_empty()),
@@ -172,7 +173,7 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
                     .filter_map(|(label, value)| Some((label, value?)))
                     .map(|(label, value)| {
                         view! {
-                            <dt class="font-semibold">{label}</dt>
+                            <dt class="font-semibold">{t(label)}</dt>
                             <dd class="max-sm:-mt-3">{value}</dd>
                         }
                     })
@@ -182,7 +183,7 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
                 .map(|date| {
                     view! {
                         <p class="mt-4 text-muted">
-                            {format!("Prochaine : {}", time::day_label(date).to_lowercase())}
+                            {fill("Prochaine : {}", &[&time::day_label_inline(date)])}
                         </p>
                     }
                 })}
@@ -199,11 +200,11 @@ fn Hours(hours: Vec<OpeningHour>) -> impl IntoView {
     view! {
         <div>
             <h2 class="flex items-center gap-2 text-lg">
-                <Icon name="clock" class="size-5 text-plum" />
-                "Horaires"
+                <Icon name="clock" class="size-5 text-ink" />
+                {t("Horaires")}
             </h2>
             {if hours.is_empty() {
-                view! { <p class="mt-1 text-muted">"Non précisés."</p> }
+                view! { <p class="mt-1 text-muted">{t("Non précisés.")}</p> }
                     .into_any()
             } else {
                 view! {
@@ -216,11 +217,11 @@ fn Hours(hours: Vec<OpeningHour>) -> impl IntoView {
                                     <li
                                         class="flex justify-between gap-4 rounded-md py-1"
                                         class=("font-bold", is_today)
-                                        class=("text-plum", is_today)
+                                        class=("text-ink", is_today)
                                     >
                                         <span>
-                                            {weekday_label(hour.weekday)}
-                                            {is_today.then_some(" (aujourd'hui)")}
+                                            {t(weekday_label(hour.weekday))}
+                                            {is_today.then_some(t(" (aujourd'hui)"))}
                                         </span>
                                         <span class="tabular-nums">{hour.range_label()}</span>
                                     </li>
@@ -250,14 +251,14 @@ fn Contact(association: Association) -> impl IntoView {
             .map(|email| ("mail", format!("mailto:{email}"), email)),
         a.website
             .filter(|url| distrup_domain::validation::is_web_url(url))
-            .map(|site| ("globe", site, "Site internet".to_owned())),
+            .map(|site| ("globe", site, t("Site internet").to_owned())),
     ];
     if rows.iter().all(Option::is_none) {
         return ().into_any();
     }
     view! {
         <div>
-            <h2 class="text-lg">"Contact"</h2>
+            <h2 class="text-lg">{t("Contact")}</h2>
             <ul class="mt-1">
                 {rows
                     .into_iter()
@@ -271,7 +272,8 @@ fn Contact(association: Association) -> impl IntoView {
                                     rel="noopener noreferrer nofollow"
                                 >
                                     <Icon name=icon class="size-4" />
-                                    {text}
+                                    // Un numéro se lit toujours de gauche à droite.
+                                    <span dir=if icon == "globe" { "auto" } else { "ltr" }>{text}</span>
                                 </a>
                             </li>
                         }

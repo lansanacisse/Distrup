@@ -1,4 +1,5 @@
 use super::{PageHeader, about::PrivacyLink};
+use crate::i18n::{fill, t};
 use crate::{
     components::{
         Area, Errors, FormError, Honeypot, Icon, PageTitle, TextField, set_error, set_errors,
@@ -16,8 +17,8 @@ use leptos::{prelude::*, task::spawn_local};
 pub fn Suggest() -> impl IntoView {
     let sent = RwSignal::new(None::<(String, String)>);
     view! {
-        <PageTitle text="Proposer une association" />
-        <PageHeader title="Proposer une association" />
+        <PageTitle text=t("Proposer une association") />
+        <PageHeader title=t("Proposer une association") />
         <div class="wrap max-w-3xl">
             {move || match sent.get() {
                 Some((name, link)) => view! { <Thanks name link on_again=move || sent.set(None) /> }.into_any(),
@@ -33,11 +34,11 @@ pub fn Suggest() -> impl IntoView {
 pub fn FinishByMail(link: String) -> impl IntoView {
     view! {
         <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
-            "Envoyez l'e-mail préparé."
-            <span class="block font-medium text-plum">{mail::CONTACT}</span>
+            {t("Envoyez l'e-mail préparé.")}
+            <span class="block font-medium text-ink">{mail::CONTACT}</span>
         </p>
         <a class="btn-primary" href=link>
-            "Ouvrir l'e-mail"
+            {t("Ouvrir l'e-mail")}
         </a>
     }
 }
@@ -46,7 +47,7 @@ pub fn FinishByMail(link: String) -> impl IntoView {
 pub fn Confirmation(#[prop(into)] title: String, children: Children) -> impl IntoView {
     view! {
         <div role="status" class="card p-8 text-center">
-            <span class="mx-auto grid size-14 place-items-center rounded-full bg-mist text-plum">
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-mist text-ink">
                 <Icon name="check" class="size-7" />
             </span>
             <h2 class="mt-4 text-2xl">{title}</h2>
@@ -58,19 +59,19 @@ pub fn Confirmation(#[prop(into)] title: String, children: Children) -> impl Int
 #[component]
 fn Thanks(name: String, link: String, on_again: impl Fn() + Send + 'static) -> impl IntoView {
     view! {
-        <Confirmation title=if is_demo() { "Plus qu'une étape" } else { "Merci pour votre proposition" }>
+        <Confirmation title=if is_demo() { t("Plus qu'une étape") } else { t("Merci pour votre proposition") }>
             {if is_demo() {
                 view! { <FinishByMail link /> }.into_any()
             } else {
                 view! {
                     <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
-                        {format!("« {name} » sera vérifiée.")}
+                        {fill("« {} » sera vérifiée.", &[&name])}
                     </p>
                 }
                     .into_any()
             }}
             <button type="button" class="btn-quiet m-2" on:click=move |_| on_again()>
-                "Nouvelle proposition"
+                {t("Nouvelle proposition")}
             </button>
         </Confirmation>
     }
@@ -167,7 +168,7 @@ fn SuggestForm(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
                 value=schedule
                 errors
                 max=MAX_SCHEDULE
-                placeholder="Mercredi, 14h - 17h"
+                placeholder=t("Mercredi, 14h - 17h")
             />
             <Area
                 name="description"
@@ -193,7 +194,7 @@ fn SuggestForm(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
                 })}
             <Honeypot value=nickname />
             <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>
-                {move || if sending.get() { "Envoi…" } else { "Envoyer la proposition" }}
+                {move || if sending.get() { t("Envoi…") } else { t("Envoyer la proposition") }}
             </button>
             <PrivacyLink />
         </form>
@@ -216,7 +217,7 @@ fn LocalSuggestions(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
         <Show when=move || !list.get().is_empty()>
             <section class="mt-10" aria-labelledby="locales">
                 <h2 id="locales" class="text-2xl">
-                    "Vos propositions"
+                    {t("Vos propositions")}
                 </h2>
                 <ul class="mt-4 space-y-2">
                     <For each=move || list.get() key=|s| s.id let:suggestion>
@@ -234,10 +235,10 @@ fn LocalSuggestions(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
                             <button
                                 type="button"
                                 class="link min-h-11"
-                                aria-label=format!("Effacer {}", suggestion.name)
+                                aria-label=fill("Effacer {}", &[&suggestion.name])
                                 on:click=move |_| remove(suggestion.id)
                             >
-                                "Effacer"
+                                {t("Effacer")}
                             </button>
                         </li>
                     </For>

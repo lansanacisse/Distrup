@@ -1,4 +1,5 @@
 use super::{DemoBadge, Icon, url};
+use crate::i18n::{data, fill, t};
 use crate::services::favorites::Favorites;
 use distrup_shared::Association;
 use leptos::prelude::*;
@@ -14,13 +15,13 @@ pub fn FavoriteButton(
 ) -> impl IntoView {
     let favorites = Favorites::expect();
     let active = move || favorites.contains(id);
-    let label = format!("Ajouter {name} aux favoris");
+    let label = fill("Ajouter {} aux favoris", &[&name]);
     view! {
         <button
             type="button"
             class=move || {
-                let shape = if labelled { "btn-quiet" } else { "grid size-11 place-items-center rounded-full hover:bg-mirabelle" };
-                let color = if active() { "text-plum [&_svg]:fill-current" } else { "text-muted" };
+                let shape = if labelled { "btn-quiet" } else { "grid size-11 place-items-center rounded-full hover:bg-mirabelle hover:text-plum" };
+                let color = if active() { "text-ink [&_svg]:fill-current" } else { "text-muted" };
                 format!("{shape} {color}")
             }
             aria-label=(!labelled).then_some(label)
@@ -30,7 +31,7 @@ pub fn FavoriteButton(
             <Icon name="heart" />
             {labelled
                 .then_some(
-                    move || if active() { "Dans vos favoris" } else { "Ajouter aux favoris" },
+                    move || if active() { t("Dans vos favoris") } else { t("Ajouter aux favoris") },
                 )}
         </button>
     }
@@ -49,7 +50,7 @@ fn AssociationRow(association: Association) -> impl IntoView {
         .and_then(|d| d.access_conditions.clone());
     let kinds = a.kinds();
     view! {
-        <article class="group relative grid gap-x-8 gap-y-2 py-6 pr-12 md:grid-cols-[1.2fr_1fr]">
+        <article class="group relative grid gap-x-8 gap-y-2 py-6 pe-12 md:grid-cols-[1.2fr_1fr]">
             <div>
                 <h3 class="text-2xl leading-tight sm:text-3xl">
                     <a
@@ -62,16 +63,16 @@ fn AssociationRow(association: Association) -> impl IntoView {
                 <p class="mt-1 text-lg text-muted">{a.city.name.clone()}</p>
             </div>
             <div>
-                {schedule.map(|text| view! { <p class="text-lg font-medium">{text}</p> })}
-                {conditions.map(|text| view! { <p class="line-clamp-2 text-muted">{text}</p> })}
+                {schedule.map(|text| view! { <p class="text-lg font-medium">{data(&text)}</p> })}
+                {conditions.map(|text| view! { <p class="line-clamp-2 text-muted">{data(&text)}</p> })}
                 <div class="mt-3 flex flex-wrap gap-1.5">
                     {kinds
                         .into_iter()
-                        .map(|kind| view! { <span class="tag">{kind.label()}</span> })
+                        .map(|kind| view! { <span class="tag">{t(kind.label())}</span> })
                         .collect_view()} {a.is_demo.then(|| view! { <DemoBadge /> })}
                 </div>
             </div>
-            <div class="absolute top-4 -right-2 z-10">
+            <div class="absolute top-4 -end-2 z-10">
                 <FavoriteButton id=a.id name=a.name.clone() />
             </div>
         </article>

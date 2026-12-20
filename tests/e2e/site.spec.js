@@ -1,4 +1,5 @@
 // Parcours du site statique, tel qu'il est publié, avec l'annuaire réel.
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base } from '@playwright/test';
 
@@ -33,6 +34,8 @@ const pages = [
   ['reglages', 'Réglages'],
   ['confidentialite', 'Confidentialité'],
   ['mentions-legales', 'Mentions légales'],
+  ['soutenir', 'Soutenir Distrup'],
+  ['configuration', 'Configurer l\'application'],
   ['admin', 'Tableau de bord'],
   ['admin/associations', 'Associations'],
   ['admin/associations/nouvelle', 'Nouvelle association'],
@@ -93,7 +96,7 @@ test('réglages : pages secondaires sur téléphone, sans doublon', async ({ pag
     await expect(page.getByRole('main').locator(`a[href="/Distrup/${path}"]`)).toHaveCount(0);
   }
   const tab = page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: 'Réglages' });
-  for (const name of ['Aide', 'Signaler une erreur', 'Confidentialité', 'Mentions légales', 'À propos']) {
+  for (const name of ['Configurer l\'application', 'Aide', 'Signaler une erreur', 'Confidentialité', 'Mentions légales', 'Soutien et dons', 'À propos']) {
     await tab.click();
     await page.getByRole('main').getByRole('link', { name }).click();
     await expect(page).not.toHaveURL(/reglages/);
@@ -120,14 +123,18 @@ test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ pa
   await expect(search).toHaveValue('');
 });
 
-test('la ville se change sur l\'accueil, pas dans les réglages', async ({ page }) => {
+test('la ville se change dans la configuration, pas sur l\'accueil', async ({ page }) => {
   // Ville retenue lors d'une visite précédente, encore sans association.
   await page.goto('');
   await page.evaluate(() => localStorage.setItem('distrup.city', JSON.stringify(['lyon', 'Lyon'])));
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Prochaines distributions à Lyon' })).toBeVisible();
-  await page.getByRole('button', { name: 'Changer de ville' }).click();
-  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Changer de ville' })).toHaveCount(0);
+  await page.goto('configuration');
+  // Ville sans distribution : rien n'est présélectionné.
+  await expect(page.getByLabel('Ville')).toHaveValue('');
+  await page.getByLabel('Ville').selectOption('Nancy');
+  await page.goto('');
   await expect(page.getByRole('heading', { name: 'Prochaines distributions à Nancy' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Prochaines distributions à Nancy' })).toBeVisible();
@@ -371,4 +378,115 @@ test('écrans vides : une illustration et une action', async ({ page }) => {
     await expect(page.locator('[data-sticker] svg')).toBeVisible();
     await expect(page.locator('main .btn-primary').last()).toBeVisible();
   }
+});
+
+test('soutien : don, partage du lien et autres façons d\'aider', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (data) => { window.partage = data.url; } });
+  });
+  await page.goto('soutenir');
+  await expect(page.getByRole('link', { name: 'Donner sur Ko-fi' })).toHaveAttribute('href', 'https://ko-fi.com/tandian');
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await expect.poll(() => page.evaluate(() => window.partage)).toMatch(/^http.*\/Distrup\/$/);
+  for (const name of ['Proposer', 'Signaler']) {
+    await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toBeVisible();
+  }
+});
+
+test('soutien : sans partage natif, le lien est copié', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => { delete Navigator.prototype.share; });
+  await page.goto('soutenir');
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await expect(page.getByText('Lien copié.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/Distrup\/$/);
+});
+
+test('configuration : la ville choisie s\'applique à l\'accueil', async ({ page }) => {
+  await page.goto('configuration');
+  await page.getByLabel('Ville').selectOption('Nancy');
+  await page.goto('');
+  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Nancy' })).toBeVisible();
+  await page.goto('configuration');
+  await expect(page.getByLabel('Ville')).toHaveValue('nancy');
+});
+
+test('configuration : apparence sombre, gardée et lisible sur chaque page', async ({ page }) => {
+  test.setTimeout(60_000);
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto('configuration');
+  expect(await background()).toBe('rgb(255, 255, 255)');
+  await page.getByLabel('Apparence').selectOption('Sombre');
+  await expect.poll(background).toBe('rgb(28, 10, 25)');
+  await page.evaluate(() => localStorage.setItem('distrup.city', '["nancy","Nancy"]'));
+  for (const path of ['', 'associations', 'associations/unis-et-solidaires', 'favoris', 'proposer', 'signaler', 'reglages', 'configuration', 'soutenir', 'aide', 'confidentialite', 'nulle-part', 'admin', 'admin/associations']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Chargement…')).toHaveCount(0);
+    expect(await background()).toBe('rgb(28, 10, 25)');
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+    expect(violations.map((v) => `${path} ${v.id} : ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
+  }
+  // « Comme l'appareil » suit le réglage du téléphone.
+  await page.goto('configuration');
+  await page.getByLabel('Apparence').selectOption('auto');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(background).toBe('rgb(255, 255, 255)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(background).toBe('rgb(28, 10, 25)');
+});
+
+const languages = [
+  ['en', 'English', 'App settings'],
+  ['es', 'Español', 'Configurar la aplicación'],
+  ['ar', 'العربية', 'إعداد التطبيق'],
+  ['zh', '中文', '应用设置'],
+  ['it', 'Italiano', 'Configura l\'applicazione'],
+];
+for (const [code, name, title] of languages) {
+  test(`configuration : tout le site public est traduit (${code})`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const missing = [];
+    page.on('console', (message) => {
+      if (message.text().includes('traduction absente')) missing.push(message.text());
+    });
+    await page.goto('configuration');
+    await page.getByLabel('Langue').selectOption(name);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    await expect(page.locator('html')).toHaveAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
+    await page.evaluate(() => localStorage.setItem('distrup.city', '["nancy","Nancy"]'));
+    await page.goto('associations');
+    await expect(page.locator('article h3 a')).toHaveCount(8);
+    const sheets = await page.locator('article h3 a').evaluateAll((links) => links.map((a) => a.href));
+    for (const path of ['', ...sheets, 'associations?q=zzz', 'inscriptions', 'favoris', 'proposer', 'signaler', 'reglages', 'soutenir', 'aide', 'a-propos', 'confidentialite', 'mentions-legales', 'nulle-part']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('main [role=status]').filter({ hasText: /…$/ })).toHaveCount(0);
+      // Mots français courants, hors noms propres et adresses.
+      const text = await page.locator('body').innerText();
+      expect(text.match(/\b(vous|votre|vos|avec|sont|pour|dans|aux|proposer|accueil|aide)\b/gi), path).toBeNull();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    }
+    expect(missing).toEqual([]);
+    // L'administration reste en français.
+    await page.goto('admin');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await page.goto('configuration');
+    await page.locator('#langue').selectOption('Français');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Configurer l\'application');
+  });
+}
+
+test('les messages d\'erreur suivent la langue', async ({ page }) => {
+  await page.goto('');
+  await page.evaluate(() => localStorage.setItem('distrup.lang', '"en"'));
+  await page.goto('signaler');
+  await page.getByRole('button', { name: 'Send the report' }).click();
+  await expect(page.getByText('This field is required.').first()).toBeVisible();
+});
+
+test('les traductions couvrent les mêmes textes', () => {
+  const keys = (code) => Object.keys(JSON.parse(readFileSync(new URL(`../../apps/web/locales/${code}.json`, import.meta.url), 'utf8')));
+  for (const [code] of languages) expect(keys(code)).toEqual(keys('en'));
 });

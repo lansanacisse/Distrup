@@ -51,6 +51,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("aide") view=about::Help />
                     <Route path=path!("reglages") view=about::Settings />
                     <Route path=path!("confidentialite") view=about::Privacy />
+                    <Route path=path!("mentions-legales") view=about::Legal />
                     <Route path=path!("*any") view=NotFound />
                 </ParentRoute>
             </Routes>

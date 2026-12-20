@@ -32,6 +32,7 @@ const pages = [
   ['aide', 'Aide'],
   ['reglages', 'Réglages'],
   ['confidentialite', 'Confidentialité'],
+  ['mentions-legales', 'Mentions légales'],
   ['admin', 'Tableau de bord'],
   ['admin/associations', 'Associations'],
   ['admin/associations/nouvelle', 'Nouvelle association'],
@@ -92,7 +93,7 @@ test('réglages : pages secondaires sur téléphone, sans doublon', async ({ pag
     await expect(page.getByRole('main').locator(`a[href="/Distrup/${path}"]`)).toHaveCount(0);
   }
   const tab = page.getByRole('navigation', { name: 'Onglets' }).getByRole('link', { name: 'Réglages' });
-  for (const name of ['Aide', 'Signaler une erreur', 'Confidentialité', 'À propos']) {
+  for (const name of ['Aide', 'Signaler une erreur', 'Confidentialité', 'Mentions légales', 'À propos']) {
     await tab.click();
     await page.getByRole('main').getByRole('link', { name }).click();
     await expect(page).not.toHaveURL(/reglages/);

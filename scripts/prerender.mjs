@@ -30,6 +30,7 @@ const pages = [
   ['a-propos', 'À propos', 'Pourquoi Distrup existe et comment les informations sont vérifiées.'],
   ['aide', 'Aide', 'Les questions les plus fréquentes.'],
   ['reglages', 'Réglages', 'L\'aide et les informations sur Distrup.'],
+  ['mentions-legales', 'Mentions légales', 'Éditeur et hébergeur de Distrup.'],
   ['confidentialite', 'Confidentialité', 'Distrup n\'a ni compte visiteur, ni publicité, ni mesure d\'audience.'],
   ...['', '/associations', '/associations/nouvelle', '/villes', '/suggestions', '/signalements', '/historique']
     .map((path) => [`admin${path}`, 'Administration', 'Aperçu de l\'administration de Distrup.']),

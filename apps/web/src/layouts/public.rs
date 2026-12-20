@@ -134,9 +134,16 @@ fn TabBar() -> impl IntoView {
         is_at(pathname, |now| match path {
             "/" => now.trim_end_matches('/').is_empty(),
             "/associations" => now.starts_with(path),
-            "/reglages" => [path, "/aide", "/signaler", "/confidentialite", "/a-propos"]
-                .iter()
-                .any(|page| now.starts_with(page)),
+            "/reglages" => [
+                path,
+                "/aide",
+                "/signaler",
+                "/confidentialite",
+                "/mentions-legales",
+                "/a-propos",
+            ]
+            .iter()
+            .any(|page| now.starts_with(page)),
             _ => now.starts_with(path),
         })
     };
@@ -186,6 +193,7 @@ fn Footer() -> impl IntoView {
         ("/aide", "Aide"),
         ("/signaler", "Signaler une erreur"),
         ("/confidentialite", "Confidentialité"),
+        ("/mentions-legales", "Mentions légales"),
         ("/admin", "Administration"),
     ];
     view! {

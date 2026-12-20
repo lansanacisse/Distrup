@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{AssociationList, EmptyState, PageTitle, loaded, url},
+    components::{AssociationList, EmptyState, PageTitle, Sticker, loaded, url},
     services::{directory::all_associations, favorites::Favorites},
 };
 use distrup_shared::{AssociationQuery, MAX_IDS};
@@ -37,7 +37,7 @@ pub fn FavoritesPage() -> impl IntoView {
                     if associations.is_empty() {
                         view! {
                             <EmptyState
-                                title="Aucun favori"
+                                sticker=Sticker::Favorites title="Aucun favori"
                             >
                                 <a class="btn-primary" href=url("/associations")>
                                     "Parcourir l'annuaire"

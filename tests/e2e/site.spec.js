@@ -357,3 +357,17 @@ test('administration : création, modification, archivage, historique', async ({
   await page.reload();
   await expect(page.getByText('Aucune action enregistrée.')).toBeVisible();
 });
+
+test('écrans vides : une illustration et une action', async ({ page }) => {
+  for (const [path, title] of [
+    ['favoris', 'Aucun favori'],
+    ['inscriptions', 'Aucune inscription'],
+    ['associations?q=zzzzzz', 'Aucun résultat'],
+    ['nulle-part', 'Cette page n\'existe pas'],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.locator('[data-sticker] svg')).toBeVisible();
+    await expect(page.locator('main .btn-primary').last()).toBeVisible();
+  }
+});

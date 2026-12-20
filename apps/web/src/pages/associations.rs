@@ -1,6 +1,6 @@
 use super::PageHeader;
 use crate::{
-    components::{AssociationList, EmptyState, Icon, PageTitle, Pager, loaded, url},
+    components::{AssociationList, EmptyState, Icon, PageTitle, Pager, Sticker, loaded, url},
     services::directory::{associations, categories, cities, query_string},
 };
 use distrup_domain::{DistributionKind, Frequency};
@@ -266,7 +266,7 @@ fn Results(
         return view! {
             <div aria-live="polite">
                 <EmptyState
-                    title="Aucun résultat"
+                    sticker=Sticker::Search title="Aucun résultat"
                 >
                     <button type="button" class="btn-primary" on:click=clear>
                         "Effacer les filtres"

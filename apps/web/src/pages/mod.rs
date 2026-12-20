@@ -8,14 +8,15 @@ pub mod registrations;
 pub mod reports;
 pub mod suggestions;
 
-use crate::components::{PageTitle, url};
+use crate::components::{PageTitle, Sticker, StickerImage, url};
 use leptos::prelude::*;
 
 #[component]
 pub fn NotFound() -> impl IntoView {
     view! {
         <PageTitle text="Page introuvable" />
-        <div class="wrap py-24 text-center">
+        <div class="wrap py-12 text-center md:py-20">
+            <StickerImage sticker=Sticker::Missing />
             <h1 class="mb-8 text-4xl">"Cette page n'existe pas"</h1>
             <a class="btn-primary" href=url("/associations")>
                 "Voir l'annuaire"

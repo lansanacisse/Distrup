@@ -44,16 +44,37 @@ pub fn About() -> impl IntoView {
                     </a>
                 </p>
             </Section>
-            <Section title="Mentions légales">
+        </div>
+    }
+}
+
+/// L'éditeur a choisi l'anonymat : n'ajouter aucun nom ici.
+#[component]
+pub fn Legal() -> impl IntoView {
+    view! {
+        <PageTitle text="Mentions légales" />
+        <PageHeader title="Mentions légales" />
+        <div class="wrap space-y-10">
+            <Section title="Éditeur">
+                <p>
+                    "Ce site est un projet non commercial, édité au service des étudiants par une personne physique non professionnelle. Conformément à l'article 1-1, II de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique, l'éditeur a choisi de rester anonyme\u{a0}; ses coordonnées ont été communiquées à l'hébergeur."
+                </p>
                 <p>"Contact : " <ContactLink /></p>
-                {is_demo()
-                    .then(|| {
-                        view! {
+            </Section>
+            {is_demo()
+                .then(|| {
+                    view! {
+                        <Section title="Hébergement">
                             <p>
-                                "Hébergement : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis."
+                                "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis."
                             </p>
-                        }
-                    })}
+                        </Section>
+                    }
+                })}
+            <Section title="Contenu">
+                <p>
+                    "Les noms des associations leur appartiennent. Distrup est indépendant et ne les représente pas."
+                </p>
             </Section>
         </div>
     }
@@ -116,6 +137,7 @@ pub fn Settings() -> impl IntoView {
         ("/aide", "help", "Aide"),
         ("/signaler", "flag", "Signaler une erreur"),
         ("/confidentialite", "lock", "Confidentialité"),
+        ("/mentions-legales", "file", "Mentions légales"),
         ("/a-propos", "info", "À propos"),
         ("/admin", "key", "Administration"),
     ];

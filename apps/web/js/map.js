@@ -39,11 +39,15 @@ export async function show(element, json) {
   let entry = maps.get(element);
   if (!entry) {
     const map = L.map(element, { scrollWheelZoom: false });
+    // Rien de gris : la carte paraît une fois ses images reçues, ou après 4 s.
+    element.dataset.drawing = '';
+    const reveal = () => delete element.dataset.drawing;
+    setTimeout(reveal, 4000);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    }).once('load', reveal).addTo(map);
     entry = { map, layer: L.featureGroup().addTo(map) };
     maps.set(element, entry);
   }

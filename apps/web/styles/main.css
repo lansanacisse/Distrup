@@ -73,7 +73,8 @@
   }
   h1,
   h2,
-  h3 {
+  h3,
+  #chargement p {
     @apply font-medium tracking-[-0.04em] text-balance;
   }
   :focus-visible {
@@ -149,7 +150,18 @@
   line-height: 1.35 !important;
 }
 
-/* Carte */
+/* Avant l'application, la page montre déjà son titre, écrit en français. */
+:root[data-translated] #chargement {
+  visibility: hidden;
+}
+
+/* Carte : visible une fois dessinée. */
+.leaflet-container {
+  transition: opacity 0.2s;
+}
+[data-drawing] {
+  opacity: 0;
+}
 .map-pin::before {
   content: '';
   display: block;

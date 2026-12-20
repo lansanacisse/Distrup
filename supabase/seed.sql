@@ -47,7 +47,7 @@ SELECT public.save_association('a2eabbeb-8927-425a-8916-7aaee08a2a18', '{
    "kind": "parcel",
    "frequency": "biweekly",
    "description": null,
-   "schedule": "Toutes les deux semaines, reprise en janvier 2027",
+   "schedule": "Un samedi sur deux, 11h - 13h, reprise en janvier 2027",
    "access_conditions": "Inscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
    "registration_url": "https://linktr.ee/cop1nancy",
    "products": []
@@ -69,7 +69,7 @@ SELECT public.save_association('b6963cce-25ef-4998-b1fb-580a6905a164', '{
  "postal_code": "54000",
  "latitude": 48.688067,
  "longitude": 6.187428,
- "phone": "03 83 44 53 04",
+ "phone": "03 83 51 78 26",
  "email": "contact@spf54.org",
  "website": "https://www.secourspopulaire.fr/54/",
  "logo_url": null,
@@ -84,7 +84,7 @@ SELECT public.save_association('b6963cce-25ef-4998-b1fb-580a6905a164', '{
    "description": null,
    "schedule": "Mardi et mercredi, 17h - 19h30",
    "access_conditions": "Réservé aux étudiants. Inscription sur place ou 100 avenue du Général Leclerc.",
-   "registration_url": "https://www.secourspopulaire.fr/54/",
+   "registration_url": null,
    "products": []
   }
  ],
@@ -359,7 +359,7 @@ SELECT public.save_association('08591007-cd8f-4da8-b094-2eba530937e5', '{
  "postal_code": "54000",
  "latitude": 48.692362,
  "longitude": 6.185155,
- "phone": null,
+ "phone": "03 54 51 16 93",
  "email": null,
  "website": "https://www.nancy.fr/services/solidarites/restaurant-solidaire-convives",
  "logo_url": null,
@@ -424,7 +424,7 @@ SELECT public.save_association('bef41462-caa6-43b7-8590-81ba2c2a163e', '{
  "email": "asso.unisetsolidaires@gmail.com",
  "website": "https://www.facebook.com/p/Unis-Solidaires-100066975258774/",
  "logo_url": null,
- "status": "published",
+ "status": "archived",
  "is_demo": false,
  "verified_at": "2026-12-19T12:00:00Z",
  "distributions": [

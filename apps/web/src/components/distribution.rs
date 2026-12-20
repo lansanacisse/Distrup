@@ -8,8 +8,22 @@ use distrup_domain::validation::is_web_url;
 use distrup_shared::{Association, Distribution, Slot};
 use leptos::prelude::*;
 
+/// Le moyen le plus direct de joindre l'association : e-mail, téléphone, puis site.
+fn contact_link(association: &Association) -> Option<String> {
+    let email = association.email.as_ref().map(|e| format!("mailto:{e}"));
+    let phone = association.phone.as_ref().map(|p| {
+        let dial: String = p
+            .chars()
+            .filter(|c| c.is_ascii_digit() || *c == '+')
+            .collect();
+        format!("tel:{dial}")
+    });
+    let website = association.website.clone().filter(|w| is_web_url(w));
+    email.or(phone).or(website)
+}
+
 /// Ouvre la page d'inscription de l'association, puis demande au retour si
-/// l'inscription est faite. Rien si la distribution n'en demande pas.
+/// l'inscription est faite. Sans inscription, propose de contacter l'association.
 #[component]
 pub fn Register(association: Association, distribution: Distribution) -> impl IntoView {
     let registrations = Registrations::expect();
@@ -18,6 +32,24 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
         .registration_url
         .filter(|link| is_web_url(link));
     let action = t("M'inscrire");
+    let contact = link
+        .is_none()
+        .then(|| contact_link(&association))
+        .flatten()
+        .map(|href| {
+            let action = t("Contacter");
+            let (label, target) = if is_web_url(&href) {
+                let label = fill("{} : {} (nouvel onglet)", &[action, &association.name]);
+                (label, Some("_blank"))
+            } else {
+                (format!("{action} : {}", association.name), None)
+            };
+            view! {
+                <a class="btn-primary" href=href target=target rel="noopener noreferrer" aria-label=label>
+                    {action}
+                </a>
+            }
+        });
     let registration = StoredValue::new(Registration {
         association: association.id,
         distribution: distribution.title,
@@ -61,6 +93,7 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
                     })
                     .into_any()
             }}
+            {contact}
             <div role="status" class="empty:hidden">
                 {move || {
                     (pending.get() && !confirmed.get())
@@ -91,10 +124,31 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
     }
 }
 
-/// L'essentiel, pour l'accueil : qui, à quelles conditions, et l'inscription.
-/// Les dates et les adresses, parfois multiples, sont sur la fiche.
+/// L'essentiel, pour l'accueil : qui, quand, à quelles conditions, et
+/// l'inscription. Les adresses, parfois multiples, sont sur la fiche.
 #[component]
-pub fn DistributionSummary(association: Association, distribution: Distribution) -> impl IntoView {
+pub fn DistributionSummary(
+    association: Association,
+    distribution: Distribution,
+    next: Option<Slot>,
+) -> impl IntoView {
+    let now = time::local_now();
+    let when = match next {
+        Some(slot) => {
+            let day = if slot.is_open(now) {
+                t("Ouvert maintenant").to_owned()
+            } else {
+                time::day_label(slot.date)
+            };
+            Some(format!("{day}, {}", association.day_hours(&slot, now)))
+        }
+        // Sans date certaine, le rythme annoncé prend sa place.
+        None => distribution
+            .schedule
+            .as_deref()
+            .map(data)
+            .or_else(|| distribution.frequency.map(|f| t(f.label()).to_owned())),
+    };
     let href = url(&format!("/associations/{}", association.slug));
     view! {
         <li class="grid items-center gap-x-10 gap-y-3 py-5 lg:grid-cols-[1fr_auto]">
@@ -104,6 +158,7 @@ pub fn DistributionSummary(association: Association, distribution: Distribution)
                     <h3 class="text-xl md:text-2xl">
                         <a href=href>{association.name.clone()}</a>
                     </h3>
+                    {when.map(|when| view! { <p class="mt-1 text-lg font-semibold">{when}</p> })}
                     {distribution
                         .access_conditions
                         .clone()

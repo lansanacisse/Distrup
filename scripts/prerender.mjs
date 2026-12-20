@@ -71,27 +71,48 @@ if (shell) {
   console.log('✔ politique de sécurité ajoutée');
   process.exit(0);
 }
-// Connexion à la base ouverte pendant le téléchargement de l'application.
+// L'annuaire se charge en même temps que l'application : mêmes adresses que
+// dans supabase.rs, sinon le navigateur le demanderait deux fois.
+const code = readFileSync(join(root, 'apps/web/src/services/supabase.rs'), 'utf8').replaceAll('\r\n', '\n');
+const constant = (name) => {
+  const value = code.match(new RegExp(`const ${name}: &str =\\s*"([^"]*)"`))?.[1];
+  if (!value) throw new Error(`constante absente de supabase.rs : ${name}`);
+  return value.replace(/\\\n\s*/g, '');
+};
+const preloads = ['CITIES', 'CATEGORIES', 'ASSOCIATIONS']
+  .map((name) => `${supabase}/rest/v1${constant(name)}&apikey=${constant('KEY')}`)
+  .map((href) => `<link rel="preload" as="fetch" crossorigin href="${escape(href)}" />`)
+  .join('\n    ');
 // Pas d'indexation tant que l'annuaire est incomplet.
 template = template.replace('<meta charset="utf-8" />', `$&
     <meta name="robots" content="noindex" />
-    <link rel="preconnect" href="${supabase}" crossorigin />`);
+    ${preloads}`);
 
 const replace = (html, pattern, value) => {
   if (!pattern.test(html)) throw new Error(`motif absent de index.html : ${pattern}`);
   return html.replace(pattern, () => value);
 };
-const render = (title, description) => replace(
-  replace(template, /<title>[^<]*<\/title>/, `<title>${escape(title)} | Distrup</title>`),
+// Ailleurs que sur l'accueil, la page s'ouvre sur son titre seul.
+const shellOf = (title) => `<div id="chargement" aria-hidden="true">
+      <div class="max-md:hidden md:min-h-19"></div>
+      <div class="wrap pt-6 pb-5 md:pt-14 md:pb-8">${title ? `<p class="text-4xl leading-none md:text-7xl">${escape(title)}</p>` : ''}</div>
+      <div class="fixed inset-x-0 bottom-0 h-[4.375rem] bg-plum md:hidden"></div>
+    </div>
+    <noscript>`;
+const render = (title, description, heading = title) => replace(
+  replace(replace(template, /<div id="chargement"[\s\S]*?<noscript>/, shellOf(heading)), /<title>[^<]*<\/title>/, `<title>${escape(title)} | Distrup</title>`),
   /<meta name="description" content="[^"]*" \/>/,
   `<meta name="description" content="${escape(description)}" />`,
 );
 
 for (const [path, title, description] of pages) {
   mkdirSync(join(dist, path), { recursive: true });
-  writeFileSync(join(dist, path, 'index.html'), render(title, description));
+  const heading = { associations: 'Annuaire', aide: 'Aide et FAQ' }[path] ?? title;
+  // Une fiche et l'administration ont leur propre disposition : pas de titre.
+  const bare = path.startsWith('associations/') || path.startsWith('admin');
+  writeFileSync(join(dist, path, 'index.html'), render(title, description, bare ? '' : heading));
 }
-writeFileSync(join(dist, '404.html'), render('Page introuvable', 'Cette page n\'existe pas.'));
+writeFileSync(join(dist, '404.html'), render('Page introuvable', 'Cette page n\'existe pas.', ''));
 writeFileSync(join(dist, 'index.html'), template);
 writeFileSync(join(dist, '.nojekyll'), '');
 console.log(`✔ ${pages.length + 2} pages dans ${dist}`);

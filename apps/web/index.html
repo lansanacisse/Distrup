@@ -12,6 +12,8 @@
       try {
         const theme = JSON.parse(localStorage.getItem('distrup.theme'));
         if (theme) document.documentElement.dataset.theme = theme;
+        const lang = JSON.parse(localStorage.getItem('distrup.lang'));
+        if (lang && lang !== 'fr') document.documentElement.dataset.translated = '';
       } catch {}
     </script>
     <link rel="icon" type="image/svg+xml" href="public/logo.svg" />
@@ -21,7 +23,20 @@
     <link data-trunk rel="rust" data-wasm-opt="z" data-cargo-profile="wasm-release" />
   </head>
   <body>
-    <p id="chargement" class="grid min-h-dvh place-items-center text-2xl font-medium text-ink">distrup</p>
+    <!-- Remplacé par l'application. Même disposition, pour que rien ne bouge. -->
+    <div id="chargement" aria-hidden="true">
+      <div class="wrap flex min-h-15 items-center pt-6 md:min-h-19 md:py-4">
+        <span class="inline-flex items-center gap-2">
+          <svg viewBox="0 0 32 32" class="size-7"><path d="M15 4v13h13A13 13 0 1 1 15 4Z" class="fill-mirabelle" /><path d="M19 2a11 11 0 0 1 11 11H19Z" class="fill-ink" /></svg>
+          <span class="text-2xl font-medium tracking-[-0.05em] text-ink">distrup</span>
+        </span>
+      </div>
+      <div class="wrap pt-6 pb-8 md:pt-20 md:pb-12">
+        <p class="max-w-4xl text-4xl leading-none md:text-7xl lg:text-8xl">Un repas, un colis, tout près de votre campus</p>
+      </div>
+      <div class="md:wrap"><div class="min-h-dvh bg-panel px-4 py-6 sm:px-6 md:rounded-3xl md:p-10"></div></div>
+      <div class="fixed inset-x-0 bottom-0 h-[4.375rem] bg-plum md:hidden"></div>
+    </div>
     <noscript>
       <p class="wrap py-16 text-center">
         Activez JavaScript ou utilisez un navigateur récent.

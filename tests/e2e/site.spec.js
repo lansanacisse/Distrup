@@ -177,18 +177,19 @@ test('distributions de la ville : l\'essentiel, dans l\'ordre des dates', async 
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
   const rows = page.getByRole('region', { name: 'Prochaines distributions à Nancy' }).getByRole('listitem');
   await expect(rows).toHaveText([
-    /^Restos du Cœur, Nancy Patton/,
-    /^Restos du Cœur, Nancy M/,
-    /^Restos du Cœur, Nancy M/,
-    /^Convives/,
-    /^Restos du Cœur, Vandœuvre Aiguillettes/,
-    /^Secours populaire/,
-    // Seulement le nom, les conditions et l'inscription.
-    'Cop1 NancyInscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.M\'inscrire',
-    /^Unis et Solidaires/,
+    /^Restos du Cœur, Nancy PattonOuvert maintenant, 8h30 - 12h, 13h30 - 18h/,
+    /^Restos du Cœur, Nancy M.*Ouvert maintenant, 9h - 12h/,
+    /^Restos du Cœur, Nancy M.*Ouvert maintenant, 9h - 12h/,
+    /^ConvivesAujourd'hui, 18h30 - 20h30/,
+    /^Restos du Cœur, Vandœuvre AiguillettesDemain, 15h - 19h/,
+    /^Secours populaire, NancyMardi 22 décembre, 17h - 19h30/,
+    // Seulement le nom, la date, les conditions et l'inscription.
+    'Cop1 NancyUn samedi sur deux, 11h - 13h, reprise en janvier 2027Inscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.M\'inscrire',
   ]);
-  // Sans inscription, pas de bouton.
-  await expect(rows.nth(3).getByRole('link')).toHaveText(['Convives']);
+  // Sans inscription, le bouton mène à l'association.
+  await expect(rows.nth(3).getByRole('link')).toHaveText(['Convives', 'Contacter']);
+  await expect(rows.nth(3).getByRole('link', { name: /^Contacter/ })).toHaveAttribute('href', 'tel:0354511693');
+  await expect(rows.nth(5).getByRole('link', { name: /^Contacter/ })).toHaveAttribute('href', /^mailto:/);
   await expect(rows.nth(0).getByRole('link', { name: /^M'inscrire/ })).toHaveAttribute('href', /^https:\/\/ad54\.restosducoeur\.org\//);
 });
 
@@ -223,6 +224,18 @@ test('inscription chez l\'association, confirmée au retour', async ({ page, con
   await expect(page.getByText('Aucune inscription')).toBeVisible();
 });
 
+test('avant l\'application, la page montre déjà son titre', async ({ page }) => {
+  await page.route('**/*.wasm', () => {}); // Reste en attente.
+  for (const [path, title] of [['', 'Un repas, un colis, tout près de votre campus'], ['associations', 'Annuaire'], ['favoris', 'Favoris']]) {
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('#chargement').getByText(title)).toBeVisible();
+  }
+  // Dans une autre langue, pas d'éclair de français.
+  await page.evaluate(() => localStorage.setItem('distrup.lang', '"en"'));
+  await page.goto('favoris', { waitUntil: 'commit' });
+  await expect(page.locator('#chargement').getByText('Favoris')).toBeHidden();
+});
+
 test('aucune distribution annoncée un jour férié', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-24T21:00:00+01:00'));
   await page.goto('');
@@ -248,7 +261,7 @@ test('les anciennes fiches fictives disparaissent des favoris et des inscription
 
 test('filtres, partage par adresse, état vide', async ({ page }) => {
   await page.goto('associations');
-  await expect(page.getByRole('status')).toHaveText('19 associations');
+  await expect(page.getByRole('status')).toHaveText('18 associations');
   await expect(page.getByText(/fictive/i)).toHaveCount(0);
 
   // Quatre filtres visibles d'emblée, sans défilement, dans cet ordre.
@@ -270,7 +283,7 @@ test('filtres, partage par adresse, état vide', async ({ page }) => {
   await page.getByLabel('Nom ou mot-clé').fill('zzz');
   await expect(page.getByText('Aucun résultat')).toBeVisible();
   await page.getByRole('button', { name: 'Effacer les filtres' }).click();
-  await expect(page.getByRole('status')).toHaveText('19 associations');
+  await expect(page.getByRole('status')).toHaveText('18 associations');
   await expect(page.getByLabel('Nom ou mot-clé')).toHaveValue('');
   await expect(page.getByLabel('Ville', { exact: true })).toHaveValue('');
 });
@@ -407,7 +420,7 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await page.getByRole('button', { name: 'Confirmer l\'archivage' }).click();
   await expect(row).toContainText('Archivée');
   await page.goto('associations');
-  await expect(page.getByRole('status')).toHaveText('19 associations');
+  await expect(page.getByRole('status')).toHaveText('18 associations');
 
   await page.goto('admin');
   await menu('Villes');
@@ -476,7 +489,7 @@ test('annuaire : ce qui change dans la base apparaît sur le site', async ({ pag
   db.associations.push(added);
   await page.addInitScript((id) => localStorage.setItem('distrup.favorites', JSON.stringify([id])), added.id);
   await page.goto('associations');
-  await expect(page.getByRole('status')).toHaveText('20 associations');
+  await expect(page.getByRole('status')).toHaveText('19 associations');
   await expect(page.getByRole('link', { name: 'Cop1 modifié' })).toBeVisible();
   await page.goto('favoris');
   await expect(page.getByRole('article')).toHaveCount(1);
@@ -484,7 +497,7 @@ test('annuaire : ce qui change dans la base apparaît sur le site', async ({ pag
   // Base en pause : copie du site, sans perdre le favori qu'elle ne connaît pas.
   db.down = true;
   await page.goto('associations');
-  await expect(page.getByRole('status')).toHaveText('19 associations');
+  await expect(page.getByRole('status')).toHaveText('18 associations');
   await expect(page.getByRole('link', { name: 'Cop1 Nancy' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('distrup.favorites'))).toContain(added.id);
   db.down = false;
@@ -552,7 +565,7 @@ test('configuration : apparence sombre, gardée et lisible sur chaque page', asy
   await page.getByLabel('Apparence').selectOption('Sombre');
   await expect.poll(background).toBe('rgb(28, 10, 25)');
   await page.evaluate(() => localStorage.setItem('distrup.city', '["nancy","Nancy"]'));
-  for (const path of ['', 'associations', 'associations/unis-et-solidaires', 'favoris', 'proposer', 'signaler', 'reglages', 'configuration', 'soutenir', 'aide', 'confidentialite', 'nulle-part', 'admin', 'admin/associations']) {
+  for (const path of ['', 'associations', 'associations/convives-repas-du-soir', 'favoris', 'proposer', 'signaler', 'reglages', 'configuration', 'soutenir', 'aide', 'confidentialite', 'nulle-part', 'admin', 'admin/associations']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Chargement…')).toHaveCount(0);
@@ -590,7 +603,7 @@ for (const [code, name, title] of languages) {
     await expect(page.locator('html')).toHaveAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
     await page.evaluate(() => localStorage.setItem('distrup.city', '["nancy","Nancy"]'));
     // Toutes les fiches, pour vérifier toutes les phrases de l'annuaire.
-    const sheets = directory.associations.map((a) => `associations/${a.slug}`);
+    const sheets = directory.associations.filter((a) => a.status === 'published').map((a) => `associations/${a.slug}`);
     for (const path of ['', ...sheets, 'associations?q=zzz', 'inscriptions', 'favoris', 'proposer', 'signaler', 'reglages', 'soutenir', 'aide', 'a-propos', 'confidentialite', 'mentions-legales', 'nulle-part']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -633,17 +646,17 @@ test('chaque association a son propre logo, servi par le site', async ({ page })
   };
   const logos = page.locator('article img[data-logo]');
   const files = new Set();
-  for (const [number, count] of [[1, 9], [2, 9], [3, 1]]) {
+  for (const [number, count] of [[1, 9], [2, 9]]) {
     await page.goto(`associations?page=${number}`);
     await expect(logos).toHaveCount(count);
     await loaded(logos);
     for (const src of await logos.evaluateAll((all) => all.map((i) => i.src))) files.add(src);
   }
-  expect(files.size).toBe(9);
+  expect(files.size).toBe(8);
   await page.goto('associations/convives-repas-du-soir');
   await expect(page.locator('header img[data-logo]')).toBeVisible();
   await page.goto('');
   await page.getByRole('button', { name: 'Nancy', exact: true }).click();
-  await expect(page.locator('main li img[data-logo]')).toHaveCount(8);
+  await expect(page.locator('main li img[data-logo]')).toHaveCount(7);
   await loaded(page.locator('main li img[data-logo]'));
 });

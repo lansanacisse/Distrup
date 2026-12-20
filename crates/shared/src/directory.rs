@@ -275,6 +275,21 @@ impl Association {
         })
     }
 
+    /// Horaires encore à venir le jour du créneau : « 9h - 12h, 13h30 - 17h ».
+    pub fn day_hours(&self, slot: &Slot, now: NaiveDateTime) -> String {
+        // Plusieurs distributions : seul le créneau trouvé est certain.
+        let whole_day = self.distributions.len() == 1;
+        let mut hours: Vec<_> = self
+            .opening_hours
+            .iter()
+            .filter(|hour| **hour == slot.hour || whole_day && hour.weekday == slot.hour.weekday)
+            .filter(|hour| slot.date > now.date() || hour.closing_time > now.time())
+            .collect();
+        hours.sort_by_key(|hour| hour.opening_time);
+        let hours: Vec<_> = hours.into_iter().map(OpeningHour::range_label).collect();
+        hours.join(", ")
+    }
+
     /// Résumé des horaires pour les cartes de l'annuaire.
     pub fn schedule_summary(&self) -> Option<String> {
         self.distributions
@@ -321,6 +336,28 @@ mod tests {
             a.next_slot(&a.distributions[0], at(18, 14)).unwrap().date,
             at(21, 0).date()
         );
+    }
+
+    #[test]
+    fn day_hours_lists_what_remains_of_the_day() {
+        let data = crate::Fixtures::directory();
+        let a = data
+            .associations
+            .iter()
+            .find(|a| a.slug == "restos-du-coeur-nancy-patton")
+            .unwrap();
+        let hours = |day, hour| {
+            let now = NaiveDate::from_ymd_opt(2026, 12, day)
+                .unwrap()
+                .and_hms_opt(hour, 0, 0)
+                .unwrap();
+            let slot = a.next_slot(&a.distributions[0], now).unwrap();
+            a.day_hours(&slot, now)
+        };
+        // Dimanche, puis lundi matin et lundi après-midi.
+        assert_eq!(hours(20, 10), "8h30 - 12h, 13h30 - 18h");
+        assert_eq!(hours(21, 10), "8h30 - 12h, 13h30 - 18h");
+        assert_eq!(hours(21, 13), "13h30 - 18h");
     }
 
     #[test]

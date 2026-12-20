@@ -1,5 +1,5 @@
 use crate::{
-    components::{Errors, FormError, Logo, PageTitle, TextField, set_error, url},
+    components::{Errors, FormError, Icon, Logo, PageTitle, TextField, set_error, url},
     services::{Reply, admin, is_static},
 };
 use distrup_shared::{AdminSession, LoginInput};
@@ -11,6 +11,14 @@ const LINKS: [(&str, &str); 4] = [
     ("/admin/associations", "Associations"),
     ("/admin/villes", "Villes"),
     ("/admin/historique", "Historique"),
+];
+
+/// Onglets du bas, sur téléphone, comme sur le site public.
+const TABS: [(&str, &str, &str); 4] = [
+    ("/admin", "home", "Accueil"),
+    ("/admin/associations", "store", "Associations"),
+    ("/admin/villes", "pin", "Villes"),
+    ("/admin/historique", "clock", "Historique"),
 ];
 
 /// Avec l'API seulement : sans elle, ces messages arrivent par e-mail.
@@ -64,54 +72,88 @@ fn Shell(session: AdminSession) -> impl IntoView {
             here.then_some("page")
         })
     };
+    // Une fiche ouverte occupe tout l'écran du téléphone.
+    let in_sheet =
+        move || pathname.with(|now| now.trim_end_matches('/').contains("/admin/associations/"));
+    let elsewhere = move || current("/admin").is_none();
     view! {
-            <div class="min-h-dvh bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
-                <header class="border-line bg-mist max-lg:border-b lg:min-h-dvh lg:border-r">
-                    <div class="flex items-center justify-between gap-4 p-4 lg:block">
-                        <a href=url("/admin") aria-label="Administration de Distrup">
-                            <Logo />
+        <div class="min-h-dvh bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
+            <header class="border-line max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:border-b max-lg:bg-paper lg:min-h-dvh lg:border-r lg:bg-mist">
+                <div class="flex items-center justify-between gap-4 px-4 py-3 lg:block lg:py-4">
+                    <a href=url("/admin") aria-label="Administration de Distrup">
+                        <Logo />
+                    </a>
+                    <p class="text-sm lg:mt-3">
+                        // Recharge la page, donc l'annuaire modifié.
+                        <a class="link" rel="external" href=url("/")>
+                            "Voir le site"
                         </a>
-                        <p class="text-sm lg:mt-3">
-                            // Recharge la page, donc l'annuaire modifié.
-                            <a class="link" rel="external" href=url("/")>
-                                "Voir le site"
-                            </a>
-                        </p>
-                    </div>
-                    <nav
-                        aria-label="Administration"
-                        class="flex gap-1 overflow-x-auto px-2 pb-2 lg:flex-col"
-                    >
-                        {LINKS
-                            .into_iter()
-                            .chain(INBOX.into_iter().filter(|_| !is_static()))
-                            .map(|(path, label)| {
-                                view! {
-                                    <a
-                                        href=url(path)
-                                        aria-current=move || current(path)
-                                        class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-paper aria-[current]:bg-plum aria-[current]:text-white"
-                                    >
-                                        {label}
-                                    </a>
-                                }
-                            })
-                            .collect_view()}
-                    </nav>
-                </header>
-                <div class="min-w-0">
-                                            <p class="flex flex-wrap items-center justify-end gap-x-4 border-b border-line px-4 py-2 text-sm text-muted sm:px-8">
-                                <span>{session.email} ", " {session.role.label()}</span>
-                                <button type="button" class="link min-h-11" on:click=logout>
-                                    "Se déconnecter"
-                                </button>
-                            </p>
-    <main class="max-w-5xl px-4 py-8 sm:px-8">
-                        <Outlet />
-                    </main>
+                    </p>
                 </div>
+                <nav
+                    aria-label="Administration"
+                    class="flex flex-col gap-1 px-2 pb-2 max-lg:hidden"
+                >
+                    {LINKS
+                    .into_iter()
+                    .chain(INBOX.into_iter().filter(|_| !is_static()))
+                    .map(|(path, label)| {
+                        view! {
+                            <a
+                                href=url(path)
+                                aria-current=move || current(path)
+                                class="rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-paper aria-[current]:bg-plum aria-[current]:text-white"
+                            >
+                                {label}
+                            </a>
+                        }
+                    })
+                    .collect_view()}
+                </nav>
+            </header>
+            <div class="flex min-w-0 flex-col">
+                <p
+                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:order-last max-lg:justify-between max-lg:pb-28 sm:px-8 lg:justify-end lg:border-b lg:border-line"
+                    class=("max-lg:hidden", elsewhere)
+                >
+                    <span>{session.email} ", " {session.role.label()}</span>
+                    <button type="button" class="link min-h-11" on:click=logout>
+                        "Se déconnecter"
+                    </button>
+                </p>
+                <main
+                    class="w-full max-w-5xl px-4 py-6 sm:px-8 lg:py-8"
+                    class=("max-lg:pb-32", elsewhere)
+                >
+                    <Outlet />
+                </main>
             </div>
-        }
+            <nav
+                aria-label="Administration"
+                class="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] lg:hidden"
+                class=("hidden", in_sheet)
+            >
+                <ul class="mx-auto grid max-w-xl grid-cols-4 p-2">
+                    {TABS
+                    .map(|(path, icon, label)| {
+                        view! {
+                            <li>
+                                <a
+                                    href=url(path)
+                                    aria-current=move || current(path)
+                                    class="flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-xs font-medium text-white/75 transition-colors focus-visible:outline-mirabelle aria-[current]:bg-mirabelle aria-[current]:text-plum"
+                                >
+                                    <Icon name=icon class="size-6" />
+                                    {label}
+                                </a>
+                            </li>
+                        }
+                    })
+                    .collect_view()}
+                </ul>
+            </nav>
+        </div>
+    }
 }
 
 #[component]

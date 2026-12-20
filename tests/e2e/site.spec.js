@@ -318,7 +318,12 @@ test('signalement depuis une fiche', async ({ page }) => {
   expect(mail.searchParams.get('body')).toContain('Précisions : Fermé en août.');
 });
 
-test('administration : connexion, création, archivage, historique, déconnexion', async ({ page, db }) => {
+test('administration : connexion, création, archivage, historique, déconnexion', async ({ page, db, isMobile }) => {
+  // Sur téléphone, la fiche est en rubriques à déplier.
+  const unfold = async (title) => {
+    const button = page.getByRole('button', { name: new RegExp(`^${title}`), expanded: false });
+    if (isMobile) await button.click();
+  };
   const menu = (name) => page.getByRole('navigation', { name: 'Administration' }).getByRole('link', { name }).click();
   await page.goto('admin/associations/nouvelle');
   await page.getByLabel('E-mail').fill(ACCOUNT.email);
@@ -327,22 +332,31 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await expect(page.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
   await page.getByLabel('Mot de passe').fill(ACCOUNT.password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByText(ACCOUNT.email)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nouvelle association');
   // Proposés par e-mail seulement.
   await expect(page.getByRole('link', { name: /Suggestions|Signalements/ })).toHaveCount(0);
 
+  await unfold('Distributions');
   await page.getByRole('button', { name: 'Ajouter une distribution' }).click();
+  if (isMobile) {
+    for (const title of ['Distributions', 'Présentation']) await page.getByRole('button', { name: title, expanded: true }).click();
+  }
+  // L'erreur déplie sa rubrique et on arrive sur le premier champ fautif.
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Choisissez une ville.')).toBeVisible();
+  await expect(page.getByLabel('Nom', { exact: true })).toBeFocused();
   await expect(page.getByLabel('Titre')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Titre')).toBeVisible();
 
   // Nom déjà pris : l'adresse est complétée avec la ville.
   await page.getByLabel('Nom', { exact: true }).fill('Convives repas du soir');
   await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
   await page.getByLabel('Titre').fill('Repas du soir');
+  await unfold('Horaires');
   await page.getByRole('button', { name: 'Ajouter un créneau' }).click();
   await page.getByLabel('Ouverture', { exact: true }).fill('18:00');
   await page.getByLabel('Fermeture', { exact: true }).fill('20:00');
+  await unfold('Publication');
   await page.getByLabel('État').selectOption('Publiée');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   const row = page.getByRole('link', { name: /Convives repas du soir/ });
@@ -354,7 +368,15 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await page.goto('associations?q=repas+du+soir');
   await expect(page.getByRole('link', { name: 'Convives repas du soir' })).toBeVisible();
   await page.goto('admin/associations');
+  await page.getByLabel('Rechercher').fill('repas du soir');
+  await expect(page.locator('main li')).toHaveCount(1);
   await row.click();
+  if (isMobile) {
+    // Enregistrer reste à portée, sans défilement.
+    await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: /^Horaires/ })).toContainText('1 créneau');
+    for (const title of ['Horaires', 'Distributions', 'Publication']) await unfold(title);
+  }
   await expect(page.getByLabel('Titre')).toHaveValue('Repas du soir');
   await expect(page.getByLabel('Fermeture', { exact: true })).toHaveValue('20:00');
   await page.getByRole('button', { name: 'Archiver' }).click();
@@ -374,12 +396,42 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await expect(page.getByRole('button', { name: 'Modifier Metz' })).toBeVisible();
 
   await menu('Historique');
-  await expect(page.getByRole('listitem')).toHaveText([/Création : ville/, /Archivage : association/, /Création : association/]);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveText([/Création : ville/, /Archivage : association/, /Création : association/]);
 
+  await page.goto('admin');
+  await expect(page.getByText(ACCOUNT.email)).toBeVisible();
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page.getByLabel('Mot de passe')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Mot de passe')).toBeVisible();
+});
+
+test('administration : onglets en bas et fiche en rubriques sur téléphone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'téléphone seulement');
+  await signIn(page);
+  await page.goto('admin');
+  const tabs = page.getByRole('navigation', { name: 'Administration' });
+  await expect(tabs.getByRole('link')).toHaveText(['Accueil', 'Associations', 'Villes', 'Historique']);
+  for (const [tab, title] of [['Associations', 'Associations'], ['Villes', 'Villes'], ['Historique', 'Historique'], ['Accueil', 'Tableau de bord']]) {
+    await tabs.getByRole('link', { name: tab }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(tabs.locator('[aria-current]')).toHaveText(tab);
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+  }
+  await page.goto('admin/associations');
+  await expect(tabs).toBeInViewport({ ratio: 1 });
+  // Une fiche prend tout l'écran ; on revient par la flèche.
+  await page.getByRole('link', { name: /Cop1 Nancy/ }).click();
+  await expect(page.getByRole('button', { name: /^Présentation/ })).toContainText('Cop1 Nancy, Nancy');
+  await expect(tabs).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  for (const title of ['Présentation', 'Lieu', 'Horaires', 'Distributions', 'Publication']) {
+    await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
+  }
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
+  await page.getByRole('link', { name: 'Associations' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Associations');
 });
 
 test('administration : une session expirée est renouvelée, une session refusée est fermée', async ({ page, db }) => {

@@ -6,7 +6,9 @@ use super::{
     run,
 };
 use crate::{
-    components::{Area, Errors, FormError, Select, TextField, loaded, set_errors, text_opt, url},
+    components::{
+        Area, Errors, FormError, Icon, Select, TextField, loaded, set_errors, text_opt, url,
+    },
     services::{admin, directory, not_found},
 };
 use distrup_domain::{AssociationStatus, DistributionKind, Frequency};
@@ -18,6 +20,7 @@ use leptos::prelude::*;
 use leptos_router::hooks::{use_navigate, use_params_map};
 use std::collections::BTreeMap;
 use uuid::Uuid;
+use wasm_bindgen::JsCast;
 
 #[component]
 pub fn New() -> impl IntoView {
@@ -25,6 +28,7 @@ pub fn New() -> impl IntoView {
         Ok((admin::cities().await?, directory::categories().await?))
     });
     view! {
+        <Back />
         <Heading title="Nouvelle association" />
         {loaded(
             options,
@@ -57,6 +61,7 @@ pub fn Edit() -> impl IntoView {
             .is_public()
             .then(|| url(&format!("/associations/{}", association.slug)));
         view! {
+            <Back />
             <Heading title="Modifier l'association">
                 {public
                     .map(|href| {
@@ -72,12 +77,71 @@ pub fn Edit() -> impl IntoView {
     })
 }
 
+/// Retour à la liste, sur téléphone : les onglets sont masqués.
 #[component]
-fn Group(title: &'static str, children: Children) -> impl IntoView {
+fn Back() -> impl IntoView {
     view! {
-        <fieldset class="border-t border-line pt-6">
-            <legend class="float-left mb-4 w-full text-xl font-bold">{title}</legend>
-            <div class="clear-both grid gap-5 sm:grid-cols-2">{children()}</div>
+        <a
+            href=url("/admin/associations")
+            class="-ms-1 mb-2 inline-flex min-h-11 items-center gap-1 font-medium lg:hidden"
+        >
+            <Icon name="back" />
+            "Associations"
+        </a>
+    }
+}
+
+/// Rubrique de la fiche. Sur téléphone elle se déplie, et s'ouvre d'elle-même
+/// si l'un de ses champs est à corriger ; sur ordinateur elle est toujours
+/// visible. `fields` : débuts des noms de ses champs.
+#[component]
+fn Group(
+    title: &'static str,
+    #[prop(into)] summary: Signal<String>,
+    errors: Errors,
+    fields: &'static [&'static str],
+    #[prop(optional)] open: bool,
+    children: Children,
+) -> impl IntoView {
+    let open = RwSignal::new(open);
+    Effect::new(move || {
+        let wrong = errors.with(|errors| {
+            errors
+                .keys()
+                .any(|key| fields.iter().any(|field| key.starts_with(field)))
+        });
+        if wrong {
+            open.set(true);
+        }
+    });
+    let closed = move || !open.get();
+    view! {
+        <fieldset class="min-w-0 lg:border-t lg:border-line lg:pt-6">
+            <legend class="float-left w-full text-xl font-bold lg:mb-4">
+                <span class="max-lg:hidden">{title}</span>
+                <button
+                    type="button"
+                    class="flex min-h-16 w-full items-center gap-4 text-start lg:hidden"
+                    aria-expanded=move || open.get().to_string()
+                    on:click=move |_| open.update(|open| *open = !*open)
+                >
+                    <span class="min-w-0 grow">
+                        <span class="block text-lg">{title}</span>
+                        <span class="block truncate text-base font-normal text-muted">
+                            {move || closed().then(|| summary.get())}
+                        </span>
+                    </span>
+                    <span class="transition-transform" class=("rotate-180", move || open.get())>
+                        <Icon name="chevron" />
+                    </span>
+                </button>
+            </legend>
+            <div
+                class="clear-both grid gap-5 max-lg:pt-2 max-lg:pb-6 sm:grid-cols-2"
+                class=("max-lg:hidden", closed)
+            >
+                {children()}
+            </div>
         </fieldset>
     }
 }
@@ -183,19 +247,36 @@ fn Editor(
             }
         }
     };
+    let sending = RwSignal::new(false);
     let submit = move |ev: leptos::ev::SubmitEvent| {
         ev.prevent_default();
         match read() {
             Ok(input) => {
-                let action = admin::save_association(id, input);
+                sending.set(true);
+                let action = async move {
+                    let saved = admin::save_association(id, input).await;
+                    sending.set(false);
+                    saved
+                };
                 run(errors, refresh, action, move |()| back.run(()));
             }
-            Err(fields) => set_errors(errors, fields),
+            Err(fields) => {
+                set_errors(errors, fields);
+                // Une fois la rubrique dépliée.
+                request_animation_frame(show_first_error);
+            }
         }
     };
+    let on_confirm = id.filter(|_| !archived).map(|id| {
+        Callback::new(move |()| {
+            let action = admin::archive_association(id);
+            run(errors, refresh, action, move |()| back.run(()));
+        })
+    });
 
     let mut city_options = vec![(String::new(), "Choisir…".to_owned())];
     city_options.extend(cities.into_iter().map(|c| (c.id.to_string(), c.name)));
+    let city_names = StoredValue::new(city_options.clone());
     let status_options: Vec<_> = AssociationStatus::ALL
         .iter()
         .map(|s| (s.to_string(), s.label().to_owned()))
@@ -208,9 +289,45 @@ fn Editor(
         }
     };
 
+    let presentation = Signal::derive(move || {
+        let city = city_names.with_value(|all| {
+            let chosen = city.get();
+            let found = all.iter().find(|(id, _)| !id.is_empty() && *id == chosen);
+            found.map(|(_, name)| name.clone()).unwrap_or_default()
+        });
+        join([name.get(), city])
+    });
+    let contact = Signal::derive(move || join([address.get(), phone.get(), email.get()]));
+    let opening = Signal::derive(move || match hours.with(Vec::len) {
+        0 => "Aucun créneau".to_owned(),
+        1 => "1 créneau".to_owned(),
+        count => format!("{count} créneaux"),
+    });
+    let titles = Signal::derive(move || {
+        let titles =
+            distributions.with(|all| all.iter().map(|d| d.title.get()).collect::<Vec<_>>());
+        if titles.is_empty() {
+            "Aucune distribution".to_owned()
+        } else {
+            join(titles)
+        }
+    });
+    let publication = Signal::derive(move || {
+        let status = status.get().parse::<AssociationStatus>();
+        status
+            .map(|status| status.label().to_owned())
+            .unwrap_or_default()
+    });
+
     view! {
-        <form class="space-y-8" novalidate on:submit=submit>
-            <Group title="Présentation">
+        <form class="max-lg:pb-28 lg:space-y-8" novalidate on:submit=submit>
+            <Group
+                title="Présentation"
+                summary=presentation
+                errors
+                fields=&["name", "city_id", "description"]
+                open=id.is_none()
+            >
                 <TextField name="name" label="Nom" value=name errors required=true max=MAX_NAME />
                 <Select
                     name="city_id"
@@ -232,7 +349,21 @@ fn Editor(
                 <Categories categories chosen />
             </Group>
 
-            <Group title="Lieu et contact">
+            <Group
+                title="Lieu et contact"
+                summary=contact
+                errors
+                fields=&[
+                    "address",
+                    "postal_code",
+                    "latitude",
+                    "longitude",
+                    "phone",
+                    "email",
+                    "website",
+                    "logo_url",
+                ]
+            >
                 <TextField name="address" label="Adresse" value=address errors max=MAX_ADDRESS />
                 <TextField name="postal_code" label="Code postal" value=postal_code errors />
                 <TextField name="latitude" label="Latitude" value=latitude errors />
@@ -249,8 +380,8 @@ fn Editor(
                 />
             </Group>
 
-            <Group title="Horaires d'ouverture">
-                {error_at("opening_hours")} <div class="space-y-3 sm:col-span-2">
+            <Group title="Horaires d'ouverture" summary=opening errors fields=&["opening_hours"]>
+                {error_at("opening_hours")} <div class="space-y-6 sm:col-span-2 sm:space-y-3">
                     <For each=move || hours.get() key=|hour| hour.key let:hour>
                         <HourRow
                             hour
@@ -269,8 +400,8 @@ fn Editor(
                 </div>
             </Group>
 
-            <Group title="Distributions">
-                {error_at("distributions")} <div class="space-y-4 sm:col-span-2">
+            <Group title="Distributions" summary=titles errors fields=&["distributions"]>
+                {error_at("distributions")} <div class="space-y-8 sm:col-span-2 lg:space-y-4">
                     <ForEnumerate
                         each=move || distributions.get()
                         key=|d| d.key
@@ -291,7 +422,7 @@ fn Editor(
                 </div>
             </Group>
 
-            <Group title="Publication">
+            <Group title="Publication" summary=publication errors fields=&["status", "slug"]>
                 <Select
                     name="status"
                     label="État"
@@ -311,27 +442,57 @@ fn Editor(
                     <input type="checkbox" class="size-5 accent-plum" bind:checked=mark_verified />
                     "J'ai vérifié ces informations aujourd'hui"
                 </label>
+                {on_confirm
+                    .map(|on_confirm| {
+                        view! {
+                            <div class="grid lg:hidden">
+                                <ArchiveButton on_confirm />
+                            </div>
+                        }
+                    })}
             </Group>
 
-            <FormError errors />
-            <div class="flex flex-wrap gap-3 border-t border-line pt-6">
-                <button type="submit" class="btn-primary">
-                    "Enregistrer"
-                </button>
-                <a class="btn-quiet" href=url("/admin/associations")>
-                    "Annuler"
-                </a>
-                {id
-                    .filter(|_| !archived)
-                    .map(|id| {
-                        let on_confirm = Callback::new(move |()| {
-                            let action = admin::archive_association(id);
-                            run(errors, refresh, action, move |()| back.run(()));
-                        });
-                        view! { <ArchiveButton on_confirm /> }
-                    })}
+            // Toujours à portée de pouce sur téléphone.
+            <div class="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-line max-lg:bg-paper max-lg:px-4 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:max-lg:px-8">
+                <FormError errors />
+                <div class="mt-3 flex gap-3 max-lg:flex-row-reverse lg:mt-8 lg:border-t lg:border-line lg:pt-6">
+                    <button
+                        type="submit"
+                        class="btn-primary max-lg:grow"
+                        disabled=move || sending.get()
+                    >
+                        "Enregistrer"
+                    </button>
+                    <a class="btn-quiet" href=url("/admin/associations")>
+                        "Annuler"
+                    </a>
+                    {on_confirm
+                        .map(|on_confirm| {
+                            view! {
+                                <div class="ms-auto max-lg:hidden">
+                                    <ArchiveButton on_confirm />
+                                </div>
+                            }
+                        })}
+                </div>
             </div>
         </form>
+    }
+}
+
+/// Résumé d'une rubrique repliée.
+fn join(parts: impl IntoIterator<Item = String>) -> String {
+    let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+    parts.join(", ")
+}
+
+/// Amène au premier champ à corriger, parfois loin du bouton.
+fn show_first_error() {
+    let found = document().query_selector("form [aria-invalid=true]");
+    if let Ok(Some(field)) = found
+        && let Ok(field) = field.dyn_into::<web_sys::HtmlElement>()
+    {
+        let _ = field.focus();
     }
 }
 
@@ -342,7 +503,7 @@ fn ArchiveButton(on_confirm: Callback<()>) -> impl IntoView {
     view! {
         <button
             type="button"
-            class="btn-danger sm:ml-auto"
+            class="btn-danger"
             on:click=move |_| {
                 if confirming.get_untracked() {
                     on_confirm.run(());
@@ -406,7 +567,8 @@ fn HourRow(hour: HourDraft, on_remove: impl Fn() + 'static) -> impl IntoView {
         })
         .collect_view();
     view! {
-        <div class="flex flex-wrap items-center gap-3">
+        // Téléphone : le jour, puis les deux heures côte à côte.
+        <div class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <div>
                 <select
                     class="input"
@@ -422,7 +584,11 @@ fn HourRow(hour: HourDraft, on_remove: impl Fn() + 'static) -> impl IntoView {
             <div>
                 <input type="time" class="input" aria-label="Fermeture" bind:value=hour.closing />
             </div>
-            <button type="button" class="link min-h-11" on:click=move |_| on_remove()>
+            <button
+                type="button"
+                class="link min-h-11 max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end"
+                on:click=move |_| on_remove()
+            >
                 "Retirer"
             </button>
         </div>
@@ -450,7 +616,7 @@ fn DistributionFields(
         let labels = Frequency::ALL.iter();
         frequencies.extend(labels.map(|f| (f.to_string(), f.label().to_owned())));
         view! {
-            <div class="grid gap-5 rounded-card bg-paper p-5 sm:grid-cols-2">
+            <div class="grid gap-5 rounded-card bg-paper sm:grid-cols-2 lg:p-5">
                 <TextField name=key("title") label="Titre" value=d.title errors required=true />
                 <Select
                     name=key("kind")
@@ -474,12 +640,15 @@ fn DistributionFields(
                     errors
                     max=MAX_SCHEDULE
                 />
-                <TextField
-                    name=key("access_conditions")
-                    label="Conditions d'accès"
-                    value=d.access_conditions
-                    errors
-                />
+                <div class="sm:col-span-2">
+                    <Area
+                        name=key("access_conditions")
+                        label="Conditions d'accès"
+                        value=d.access_conditions
+                        errors
+                        max=500
+                    />
+                </div>
                 <TextField
                     name=key("registration_url")
                     label="Lien d'inscription"

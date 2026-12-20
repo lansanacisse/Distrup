@@ -466,7 +466,21 @@ test('administration : connexion, création, archivage, historique, déconnexion
   await expect(page.getByRole('main').getByRole('link', { name: 'Convives repas du soir' }).first()).toHaveAttribute('href', /\/admin\/associations\/[0-9a-f-]{36}$/);
 
   await page.goto('admin');
-  await expect(page.getByText(ACCOUNT.email)).toBeVisible();
+  const account = page.getByText(ACCOUNT.email).filter({ visible: true });
+  if (!isMobile) {
+    const profile = page.getByRole('button', { name: 'Profil' });
+    await expect(profile).toBeInViewport({ ratio: 1 });
+    await expect(account).toHaveCount(0);
+    await profile.click();
+    await expect(account).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(account).toHaveCount(0);
+    await profile.click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(account).toHaveCount(0);
+    await profile.click();
+  }
+  await expect(account).toBeVisible();
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page.getByLabel('Mot de passe')).toBeVisible();
   await page.reload();

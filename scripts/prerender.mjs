@@ -29,7 +29,7 @@ const pages = [
   ['signaler', 'Signaler une erreur', 'Un horaire a changé, un lieu a fermé ? Dites-le-nous.'],
   ['a-propos', 'À propos', 'Pourquoi Distrup existe et comment les informations sont vérifiées.'],
   ['aide', 'Aide', 'Les questions les plus fréquentes.'],
-  ['reglages', 'Réglages', 'Votre ville, l\'aide et les informations sur Distrup.'],
+  ['reglages', 'Réglages', 'L\'aide et les informations sur Distrup.'],
   ['confidentialite', 'Confidentialité', 'Distrup n\'a ni compte visiteur, ni publicité, ni mesure d\'audience.'],
   ...['', '/associations', '/associations/nouvelle', '/villes', '/suggestions', '/signalements', '/historique']
     .map((path) => [`admin${path}`, 'Administration', 'Aperçu de l\'administration de Distrup.']),

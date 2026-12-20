@@ -1,12 +1,11 @@
 use super::PageHeader;
 use crate::{
     components::{Icon, PageTitle, url},
-    services::{directory::cities, is_demo, local},
+    services::{is_demo, mail::CONTACT},
 };
 use leptos::prelude::*;
 
-/// Adresse et page de dons reprises de l'application foodCampus.
-pub const CONTACT: &str = "foodcampus.dev@gmail.com";
+/// Page de dons reprise de l'application foodCampus.
 const DONATE: &str = "https://paypal.me/tandian7?locale.x=fr_FR&country.x=FR";
 
 #[component]
@@ -24,19 +23,37 @@ pub fn About() -> impl IntoView {
     view! {
         <PageTitle text="À propos" />
         <PageHeader
-            title="Rendre l'aide visible"
-            text="Distrup recense les distributions alimentaires gratuites ouvertes aux étudiants : où, quand, à quelles conditions."
+            title="À propos"
+            text="Distrup aide les étudiants à trouver les distributions alimentaires gratuites près de chez eux."
         />
-        <div class="wrap space-y-12">
+        <div class="wrap space-y-10">
+            <Section title="Les associations">
+                <p>
+                    "Nous présentons uniquement des structures qui existent déjà et dont les distributions sont gratuites. Elles organisent elles-mêmes leurs distributions et leurs inscriptions. Distrup est indépendant et ne les représente pas."
+                </p>
+            </Section>
+            <Section title="Les informations">
+                <p>
+                    "Elles viennent des associations et d'organismes publics. Chaque fiche indique la date de sa dernière vérification."
+                </p>
+            </Section>
             <Section title="Soutenir le projet">
                 <p>
-                    "Les dons servent au développement et à l'hébergement."
-                </p>
-                <p>
-                    <a class="link" href=DONATE target="_blank" rel="noopener noreferrer">
-                        "Faire un don avec PayPal"
+                    <a class="btn-primary" href=DONATE target="_blank" rel="noopener noreferrer">
+                        "Faire un don"
                     </a>
                 </p>
+            </Section>
+            <Section title="Mentions légales">
+                <p>"Contact : " <ContactLink /></p>
+                {is_demo()
+                    .then(|| {
+                        view! {
+                            <p>
+                                "Hébergement : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis."
+                            </p>
+                        }
+                    })}
             </Section>
         </div>
     }
@@ -46,16 +63,24 @@ pub fn About() -> impl IntoView {
 pub fn Help() -> impl IntoView {
     let questions = [
         (
-            "Que fait le bouton « M'inscrire » ?",
-            "Il ouvre la page de l'association. Au retour, confirmez votre inscription pour la retrouver dans Mes inscriptions.",
+            "Comment m'inscrire à une distribution ?",
+            "Touchez le bouton d'inscription : la page de l'association s'ouvre. À votre retour, confirmez votre inscription pour la retrouver dans l'onglet Inscriptions.",
         ),
         (
-            "Les informations sont-elles fiables ?",
-            "Chaque fiche porte la date de sa vérification. Les horaires peuvent changer : appelez avant de vous déplacer.",
+            "Les horaires sont-ils à jour ?",
+            "Chaque fiche indique la date de sa dernière vérification. Les horaires peuvent changer : appelez l'association avant de vous déplacer.",
         ),
         (
-            "Ma ville n'est pas disponible, que faire ?",
-            "Proposez une association : la ville sera ajoutée avec elle.",
+            "Comment corriger une erreur ?",
+            "Ouvrez la fiche de l'association et touchez « Signaler une erreur ».",
+        ),
+        (
+            "Ma ville n'apparaît pas, que faire ?",
+            "Proposez une association de votre ville avec le bouton « Proposer ».",
+        ),
+        (
+            "J'ai besoin d'aide rapidement, qui contacter ?",
+            "Contactez le service social de votre Crous. Si vous êtes sans abri, appelez le 115 : c'est gratuit, jour et nuit.",
         ),
     ];
     view! {
@@ -84,58 +109,7 @@ pub fn Help() -> impl IntoView {
     }
 }
 
-#[component]
-fn CitySetting() -> impl IntoView {
-    let all = LocalResource::new(cities);
-    let saved = RwSignal::new(local::last_city().map(|(slug, _)| slug));
-    let changed = RwSignal::new(false);
-    let pick = move |slug: String| {
-        if let Some(Ok(list)) = all.get_untracked()
-            && let Some(city) = list.iter().find(|city| city.slug == slug)
-        {
-            local::remember_city(&city.slug, &city.name);
-            saved.set(Some(slug));
-            changed.set(true);
-        }
-    };
-    view! {
-        <div class="mb-8 max-w-3xl rounded-3xl bg-mist p-5 md:p-8">
-            <label for="ma-ville" class="mb-4 block text-2xl font-medium tracking-[-0.04em]">
-                "Ma ville"
-            </label>
-            <select
-                id="ma-ville"
-                class="input max-w-sm"
-                on:change:target=move |ev| pick(ev.target().value())
-            >
-                <option value="" disabled=true selected=move || saved.get().is_none()>
-                    "Choisir une ville"
-                </option>
-                {move || {
-                    all.get()
-                        .and_then(Result::ok)
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(|city| {
-                            let slug = city.slug.clone();
-                            let selected = move || saved.with(|s| s.as_ref() == Some(&slug));
-                            view! {
-                                <option value=city.slug selected=selected>
-                                    {city.name}
-                                </option>
-                            }
-                        })
-                        .collect_view()
-                }}
-            </select>
-            <p role="status" class="mt-3 empty:hidden">
-                {move || changed.get().then_some("Ville enregistrée.")}
-            </p>
-        </div>
-    }
-}
-
-/// Réglage de la ville et pages secondaires, réunies pour alléger les autres écrans du téléphone.
+/// Pages secondaires, réunies pour alléger les autres écrans du téléphone.
 #[component]
 pub fn Settings() -> impl IntoView {
     let links = [
@@ -149,7 +123,6 @@ pub fn Settings() -> impl IntoView {
         <PageTitle text="Réglages" />
         <PageHeader title="Réglages" />
         <div class="wrap">
-            <CitySetting />
             <ul class="max-w-3xl divide-y divide-line border-y border-line">
                 {links
                     .map(|(path, icon, title)| {
@@ -176,45 +149,82 @@ pub fn Privacy() -> impl IntoView {
         <PageTitle text="Confidentialité" />
         <PageHeader
             title="Confidentialité"
-            text="Distrup n'a ni compte visiteur, ni publicité, ni mesure d'audience."
+            text="Distrup fonctionne sans compte, sans publicité et sans mesure d'audience."
         />
-        <div class="wrap space-y-12">
-            <Section title="Dans votre navigateur">
+        <div class="wrap space-y-10">
+            <Section title="Qui est responsable ?">
+                <p>"Distrup est responsable de vos données. Contact : " <ContactLink /></p>
+            </Section>
+            <Section title="Ce qui reste sur votre appareil">
                 <p>
-                    "Vos favoris, vos inscriptions et votre ville restent sur votre appareil."
+                    "Vos favoris, vos inscriptions et votre ville sont enregistrés dans votre navigateur, car le site en a besoin pour fonctionner. Nous n'y avons pas accès. Pour les supprimer, effacez les données du site dans votre navigateur."
                 </p>
             </Section>
             <Section title="Propositions et signalements">
                 {if is_demo() {
                     view! {
                         <p>
-                            "Rien n'est envoyé : vos saisies restent dans votre navigateur."
+                            "Vous nous les envoyez par e-mail : nous recevons donc votre adresse. Une copie reste dans votre navigateur."
                         </p>
                     }
                 } else {
                     view! {
                         <p>
-                            "Nous utilisons ce que vous saisissez uniquement pour vérifier et corriger l'annuaire. Votre e-mail est facultatif et effacé 90 jours après le traitement. Votre adresse IP sert, en mémoire seulement, à limiter les envois abusifs."
+                            "Votre e-mail est facultatif. Votre adresse IP sert à limiter les envois abusifs et n'est pas enregistrée."
                         </p>
                     }
                 }}
-            </Section>
-            <Section title="Cartes">
                 <p>
-                    "Les cartes viennent d'OpenStreetMap, qui reçoit alors votre adresse IP."
+                    "Nous les utilisons uniquement pour vérifier et corriger l'annuaire, dans notre intérêt légitime à publier des informations exactes. Votre adresse e-mail est effacée au plus tard 90 jours après le traitement."
+                </p>
+            </Section>
+            <Section title="Services extérieurs">
+                {is_demo()
+                    .then(|| {
+                        view! {
+                            <p>
+                                "Le site est hébergé par GitHub, aux États-Unis, qui reçoit votre adresse IP."
+                            </p>
+                        }
+                    })}
+                <p>
+                    "Les cartes viennent d'OpenStreetMap, qui reçoit aussi votre adresse IP. Les sites des associations et PayPal appliquent leurs propres règles."
                 </p>
             </Section>
             <Section title="Vos droits">
                 <p>
-                    "Pour consulter ou supprimer une information vous concernant, écrivez à "
-                    <a class="link" href=format!("mailto:{CONTACT}")>
-                        {CONTACT}
-                    </a> ". Vous pouvez aussi "
-                    <a class="link" href=url("/signaler")>
-                        "signaler une fiche"
+                    "Vous pouvez demander à consulter, corriger ou effacer vos données, en limiter l'utilisation ou vous y opposer. Écrivez à "
+                    <ContactLink />
+                </p>
+                <p>
+                    "Vous pouvez aussi adresser une réclamation à la "
+                    <a class="link" href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">
+                        "CNIL"
                     </a> "."
                 </p>
             </Section>
+            <p class="text-muted">"Mis à jour le 20 décembre 2026."</p>
         </div>
+    }
+}
+
+#[component]
+fn ContactLink() -> impl IntoView {
+    view! {
+        <a class="link break-all" href=format!("mailto:{CONTACT}")>
+            {CONTACT}
+        </a>
+    }
+}
+
+/// Information exigée là où des données sont demandées.
+#[component]
+pub fn PrivacyLink() -> impl IntoView {
+    view! {
+        <p class="text-sm">
+            <a class="link" href=url("/confidentialite")>
+                "Comment vos données sont utilisées"
+            </a>
+        </p>
     }
 }

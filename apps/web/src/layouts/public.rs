@@ -183,7 +183,6 @@ fn Footer() -> impl IntoView {
     let links = [
         // Absente du menu sur tablette, faute de place.
         ("/a-propos", "À propos"),
-        ("/reglages", "Réglages"),
         ("/aide", "Aide"),
         ("/signaler", "Signaler une erreur"),
         ("/confidentialite", "Confidentialité"),

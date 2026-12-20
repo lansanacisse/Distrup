@@ -14,9 +14,6 @@ pub fn Suggestions() -> impl IntoView {
     let reload = Callback::new(move |()| data.refetch());
     view! {
         <Heading title="Suggestions" />
-        <p class="mb-6 max-w-2xl text-muted">
-            "Valider crée une fiche en attente, à vérifier et à compléter avant de la publier."
-        </p>
         {loaded(
             data,
             move |(suggestions, cities)| {

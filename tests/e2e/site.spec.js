@@ -28,7 +28,7 @@ const pages = [
   ['inscriptions', 'Mes inscriptions'],
   ['proposer', 'Proposer une association'],
   ['signaler', 'Signaler une erreur'],
-  ['a-propos', 'Rendre l\'aide visible'],
+  ['a-propos', 'À propos'],
   ['aide', 'Aide'],
   ['reglages', 'Réglages'],
   ['confidentialite', 'Confidentialité'],
@@ -119,22 +119,20 @@ test('recherche dans l\'annuaire seulement, par nom ou code postal', async ({ pa
   await expect(search).toHaveValue('');
 });
 
-test('la ville se change dans les réglages', async ({ page }) => {
+test('la ville se change sur l\'accueil, pas dans les réglages', async ({ page }) => {
+  // Ville retenue lors d'une visite précédente, encore sans association.
   await page.goto('');
-  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
-  await page.goto('reglages');
-  const city = page.getByLabel('Ma ville');
-  await expect(city).toHaveValue('nancy');
-  await city.selectOption('Lyon');
-  await expect(page.getByRole('status')).toHaveText('Ville enregistrée.');
-  await page.getByRole('link', { name: 'Distrup, accueil' }).click();
+  await page.evaluate(() => localStorage.setItem('distrup.city', JSON.stringify(['lyon', 'Lyon'])));
+  await page.reload();
   await expect(page.getByRole('heading', { name: 'Prochaines distributions à Lyon' })).toBeVisible();
-  // Filtrer l'annuaire ne change pas le réglage.
-  await page.goto('associations');
-  await page.getByLabel('Ville', { exact: true }).selectOption('Nancy');
-  await expect(page).toHaveURL(/city=nancy/);
+  await page.getByRole('button', { name: 'Changer de ville' }).click();
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Nancy' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Prochaines distributions à Nancy' })).toBeVisible();
   await page.goto('reglages');
-  await expect(city).toHaveValue('lyon');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réglages');
+  await expect(page.getByRole('combobox')).toHaveCount(0);
 });
 
 test('distributions de la ville : ordre et dates', async ({ page }) => {
@@ -151,8 +149,8 @@ test('distributions de la ville : ordre et dates', async ({ page }) => {
     /^Aujourd'huiConvives/,
     /^DemainRestos du Cœur, Vandœuvre Aiguillettes.*Boulevard des Aiguillettes, 54500 Vandœuvre-lès-Nancy/,
     /^Mardi 22 décembreSecours populaire/,
-    /^Date à confirmerCop1 Nancy/,
-    /^Date à confirmerUnis et Solidaires/,
+    /^Toutes les deux semaines, reprise en janvier 2027Cop1 Nancy/,
+    /^Un dimanche sur deuxUnis et Solidaires/,
   ]);
   // Sans inscription, pas de bouton.
   await expect(rows.nth(3).getByRole('link')).toHaveText(['Convives']);
@@ -207,7 +205,7 @@ test('les anciennes fiches fictives disparaissent des favoris et des inscription
     localStorage.setItem('distrup.registered', JSON.stringify([{ association: id, distribution: 'Panier de saison' }]));
   });
   await page.goto('favoris');
-  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+  await expect(page.getByText('Aucun favori')).toBeVisible();
   for (const link of await page.getByRole('link', { name: /^(Favoris|Inscriptions|Mes inscriptions)/ }).all()) {
     await expect(link).not.toContainText('1');
   }
@@ -237,7 +235,7 @@ test('filtres, partage par adresse, état vide', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(1);
 
   await page.getByLabel('Nom ou mot-clé').fill('zzz');
-  await expect(page.getByText('Aucune association ne correspond')).toBeVisible();
+  await expect(page.getByText('Aucun résultat')).toBeVisible();
   await page.getByRole('button', { name: 'Effacer les filtres' }).click();
   await expect(page.getByRole('article')).toHaveCount(8);
   await expect(page.getByLabel('Nom ou mot-clé')).toHaveValue('');
@@ -251,7 +249,7 @@ test('les fiches fictives ne sont plus publiées', async ({ page }) => {
 
 test('favoris : ajout, persistance, retrait', async ({ page }) => {
   await page.goto('favoris');
-  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+  await expect(page.getByText('Aucun favori')).toBeVisible();
   await page.goto('associations/cop1-nancy');
   await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
   await expect(page.getByRole('button', { name: 'Dans vos favoris' })).toBeVisible();
@@ -259,19 +257,22 @@ test('favoris : ajout, persistance, retrait', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(1);
   await page.reload();
   await page.getByRole('button', { name: 'Ajouter Cop1 Nancy aux favoris', pressed: true }).click();
-  await expect(page.getByText('Pas encore de favori')).toBeVisible();
+  await expect(page.getByText('Aucun favori')).toBeVisible();
 });
 
 test('la carte de la fiche et l\'absence de collecte', async ({ page }) => {
   await page.goto('associations/cop1-nancy');
   await expect(page.locator('.map-pin')).toHaveCount(1);
+  await page.locator('.map-pin').click();
+  await expect(page.locator('.leaflet-popup-content')).toContainText('32 rue Sainte-Anne');
+  // Seule la mention légale de la carte cite OpenStreetMap.
+  await expect(page.locator('a[href*="openstreetmap"]')).toHaveCount(1);
   await expect(page.getByText(/collecte|où donner/i)).toHaveCount(0);
   for (const path of ['collectes', 'villes']) expect((await page.goto(path)).status()).toBe(404);
 });
 
-test('proposition : contrôle, confirmation honnête, examen en administration', async ({ page }) => {
+test('proposition : contrôle, e-mail préparé, examen en administration', async ({ page }) => {
   await page.goto('proposer');
-  await expect(page.getByText('personne ne reçoit ce formulaire')).toBeVisible();
   await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
   await expect(page.getByText('Certains champs sont à corriger.')).toBeVisible();
   await expect(page.getByLabel('Nom de l\'association')).toHaveAttribute('aria-invalid', 'true');
@@ -283,11 +284,15 @@ test('proposition : contrôle, confirmation honnête, examen en administration',
   await expect(page.getByLabel('Lien pour vérifier')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Lien pour vérifier').fill('https://example.org/');
   await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
-  await expect(page.getByRole('heading', { name: 'Merci pour votre proposition' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plus qu\'une étape' })).toBeVisible();
+  const mail = new URL(await page.getByRole('link', { name: 'Ouvrir l\'e-mail' }).getAttribute('href'));
+  expect(mail.pathname).toBe('contactreplay.dev@gmail.com');
+  expect(mail.searchParams.get('subject')).toBe('Proposition : <b>Repas</b> du test');
+  expect(mail.searchParams.get('body')).toContain('Lien pour vérifier : https://example.org/');
 
   // Jamais publiée d'elle-même.
   await page.goto('associations?q=repas+du+test');
-  await expect(page.getByText('Aucune association ne correspond')).toBeVisible();
+  await expect(page.getByText('Aucun résultat')).toBeVisible();
 
   await page.goto('admin/suggestions');
   const card = page.getByRole('article').filter({ hasText: '<b>Repas</b> du test' });
@@ -305,7 +310,10 @@ test('signalement depuis une fiche', async ({ page }) => {
   await expect(page.getByLabel('Association', { exact: true })).toHaveValue('cop1-nancy');
   await page.getByLabel('Précisions').fill('Fermé en août.');
   await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
-  await expect(page.getByRole('heading', { name: 'Merci pour votre signalement' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plus qu\'une étape' })).toBeVisible();
+  const mail = new URL(await page.getByRole('link', { name: 'Ouvrir l\'e-mail' }).getAttribute('href'));
+  expect(mail.pathname).toBe('contactreplay.dev@gmail.com');
+  expect(mail.searchParams.get('body')).toContain('Précisions : Fermé en août.');
   await page.goto('admin/signalements');
   const item = page.getByRole('listitem').filter({ hasText: 'Fermé en août.' });
   await item.getByRole('button', { name: 'Marquer comme traité' }).click();

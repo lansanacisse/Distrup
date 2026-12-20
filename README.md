@@ -22,7 +22,7 @@ Le même frontend se compile de deux façons.
 | | Démonstration (par défaut) | Avec l'API |
 |---|---|---|
 | Données | structures réelles incluses dans le site (`fixtures/annuaire.json`) | PostgreSQL |
-| Propositions et signalements | restent dans le navigateur | envoyés et modérés |
+| Propositions et signalements | envoyés par e-mail depuis la messagerie du visiteur | envoyés et modérés |
 | Administration | aperçu sans connexion, effacé au rechargement | compte, rôles, historique |
 | Hébergement | fichiers statiques (GitHub Pages) | Docker sur un serveur |
 

@@ -41,4 +41,4 @@ Pas de compte visiteur, de publicité ni de mesure d'audience. Les cartes charge
 
 ## Signaler une faille
 
-Écrivez à foodcampus.dev@gmail.com plutôt que d'ouvrir une issue publique.
+Écrivez à contactreplay.dev@gmail.com plutôt que d'ouvrir une issue publique.

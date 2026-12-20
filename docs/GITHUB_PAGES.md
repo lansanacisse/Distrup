@@ -26,5 +26,5 @@ node scripts/serve-static.mjs --base=/Distrup/     # http://127.0.0.1:4173/Distr
 ## Limites
 
 - Les horaires ont été lus sur des sites officiels à la date de vérification de la fiche. Ils sont à relire régulièrement ; les repas du soir de Convives s'arrêtent à la fin de l'hiver.
-- Propositions et signalements restent dans le navigateur.
+- Propositions et signalements passent par la messagerie du visiteur (`mailto:`).
 - L'administration est un aperçu, effacé au rechargement.

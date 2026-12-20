@@ -37,7 +37,7 @@ pub fn FavoritesPage() -> impl IntoView {
                     if associations.is_empty() {
                         view! {
                             <EmptyState
-                                title="Pas encore de favori"
+                                title="Aucun favori"
                             >
                                 <a class="btn-primary" href=url("/associations")>
                                     "Parcourir l'annuaire"

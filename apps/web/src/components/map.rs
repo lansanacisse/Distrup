@@ -37,7 +37,7 @@ pub fn MapView(
             <div node_ref=node class="h-full" role="region" aria-label="Carte interactive"></div>
             <Show when=move || failed.get()>
                 <p role="status" class="absolute inset-0 grid place-items-center bg-mist p-6 text-center text-muted">
-                    "La carte n'a pas pu être chargée. Les adresses restent disponibles dans la page."
+                    "Carte indisponible."
                 </p>
             </Show>
         </div>

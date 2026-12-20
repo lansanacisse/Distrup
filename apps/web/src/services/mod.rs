@@ -7,6 +7,7 @@ pub mod directory;
 pub mod favorites;
 mod http;
 pub mod local;
+pub mod mail;
 pub mod map;
 pub mod registrations;
 pub mod time;

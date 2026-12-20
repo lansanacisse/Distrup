@@ -266,7 +266,7 @@ fn Results(
         return view! {
             <div aria-live="polite">
                 <EmptyState
-                    title="Aucune association ne correspond"
+                    title="Aucun résultat"
                 >
                     <button type="button" class="btn-primary" on:click=clear>
                         "Effacer les filtres"

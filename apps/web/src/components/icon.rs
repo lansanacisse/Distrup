@@ -41,6 +41,7 @@ pub fn Icon(name: &'static str, #[prop(default = "size-5")] class: &'static str)
         "file" => {
             "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"
         }
+        "user" => "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM4 21a8 8 0 0 1 16 0",
         "lock" => "M5 11h14v10H5ZM8 11V7a4 4 0 0 1 8 0v4",
         "key" => "M15.5 7.5 19 4M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z",
         _ => "",

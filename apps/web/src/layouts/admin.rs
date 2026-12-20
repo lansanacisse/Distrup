@@ -6,6 +6,7 @@ use distrup_shared::{AdminSession, LoginInput};
 use leptos::{leptos_dom::helpers::TimeoutHandle, prelude::*, task::spawn_local};
 use leptos_router::{components::Outlet, hooks::use_location};
 use std::time::Duration;
+use wasm_bindgen::JsCast;
 
 const LINKS: [(&str, &str); 4] = [
     ("/admin", "Tableau de bord"),
@@ -107,12 +108,13 @@ pub fn AdminLayout() -> impl IntoView {
 fn Shell(session: AdminSession) -> impl IntoView {
     let pathname = use_location().pathname;
     let Refresh(refresh) = expect_context();
-    let logout = move |_| {
+    let logout = Callback::new(move |()| {
         spawn_local(async move {
             let _ = admin::logout().await;
             refresh.run(());
         });
-    };
+    });
+    let account = format!("{}, {}", session.email, session.role.label());
     let current = move |path: &'static str| {
         let target = url(path);
         pathname.with(|now| {
@@ -127,7 +129,7 @@ fn Shell(session: AdminSession) -> impl IntoView {
     let elsewhere = move || current("/admin").is_none();
     view! {
         <div class="min-h-dvh bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
-            <header class="max-lg:hidden lg:min-h-dvh lg:bg-mist">
+            <header class="sticky top-0 z-30 flex h-dvh flex-col bg-mist max-lg:hidden">
                 <div class="flex items-center justify-between gap-4 p-4 lg:block">
                     <a href=url("/admin") aria-label="Administration de Distrup">
                         <Logo />
@@ -159,17 +161,18 @@ fn Shell(session: AdminSession) -> impl IntoView {
                     })
                     .collect_view()}
                 </nav>
+                <Profile account=account.clone() logout />
             </header>
             <div class="flex min-w-0 flex-col">
                 <p
-                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:justify-between max-lg:pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-8 lg:justify-end"
-                    class=("max-lg:hidden", in_sheet)
+                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 justify-between pt-[calc(0.5rem+env(safe-area-inset-top))] text-sm text-muted sm:px-8 lg:hidden"
+                    class=("hidden", in_sheet)
                 >
-                    <span class="max-lg:w-full" class=("max-lg:hidden", elsewhere)>{session.email} ", " {session.role.label()}</span>
-                    <a class="link py-2.5 lg:hidden" rel="external" href=url("/")>
+                    <span class="w-full" class=("hidden", elsewhere)>{account}</span>
+                    <a class="link py-2.5" rel="external" href=url("/")>
                         "Voir le site"
                     </a>
-                    <button type="button" class="link min-h-11" data-leaves on:click=logout>
+                    <button type="button" class="link min-h-11" data-leaves on:click=move |_| logout.run(())>
                         "Se déconnecter"
                     </button>
                 </p>
@@ -206,6 +209,61 @@ fn Shell(session: AdminSession) -> impl IntoView {
                     .collect_view()}
                 </ul>
             </nav>
+        </div>
+    }
+}
+
+/// Compte et déconnexion, sur ordinateur. Se referme par Échap ou par un clic
+/// ailleurs.
+#[component]
+fn Profile(account: String, logout: Callback<()>) -> impl IntoView {
+    let open = RwSignal::new(false);
+    let root = NodeRef::<leptos::html::Div>::new();
+    let click = window_event_listener(leptos::ev::click, move |ev| {
+        let target = ev.target().and_then(|t| t.dyn_into::<web_sys::Node>().ok());
+        let inside = root
+            .get_untracked()
+            .is_some_and(|root| root.contains(target.as_ref()));
+        if !inside {
+            open.set(false);
+        }
+    });
+    let key = window_event_listener(leptos::ev::keydown, move |ev| {
+        if ev.key() == "Escape" {
+            open.set(false);
+        }
+    });
+    on_cleanup(move || {
+        click.remove();
+        key.remove();
+    });
+    view! {
+        <div node_ref=root class="relative mt-auto p-2">
+            <button
+                type="button"
+                class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 font-medium hover:bg-paper"
+                aria-expanded=move || open.get().to_string()
+                aria-controls="profil"
+                on:click=move |_| open.update(|open| *open = !*open)
+            >
+                <Icon name="user" />
+                "Profil"
+            </button>
+            <div
+                id="profil"
+                class="absolute start-2 bottom-full rounded-2xl bg-paper p-4 whitespace-nowrap shadow-lg"
+                class=("hidden", move || !open.get())
+            >
+                <p class="text-sm text-muted">{account}</p>
+                <button
+                    type="button"
+                    class="link mt-1 min-h-11"
+                    data-leaves
+                    on:click=move |_| logout.run(())
+                >
+                    "Se déconnecter"
+                </button>
+            </div>
         </div>
     }
 }

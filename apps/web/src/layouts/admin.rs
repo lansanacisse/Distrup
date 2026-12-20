@@ -3,8 +3,9 @@ use crate::{
     services::{Reply, admin, is_static},
 };
 use distrup_shared::{AdminSession, LoginInput};
-use leptos::{prelude::*, task::spawn_local};
+use leptos::{leptos_dom::helpers::TimeoutHandle, prelude::*, task::spawn_local};
 use leptos_router::{components::Outlet, hooks::use_location};
+use std::time::Duration;
 
 const LINKS: [(&str, &str); 4] = [
     ("/admin", "Tableau de bord"),
@@ -31,11 +32,59 @@ const INBOX: [(&str, &str); 2] = [
 #[derive(Clone, Copy)]
 pub struct Refresh(pub Callback<()>);
 
+/// Confirme une action réussie, sur l'écran où elle ramène.
+#[derive(Clone, Copy)]
+pub struct Notice(RwSignal<Option<String>>);
+
+impl Notice {
+    pub fn show(self, text: String) {
+        self.0.set(Some(text));
+    }
+}
+
+#[component]
+fn NoticeBar(notice: Notice) -> impl IntoView {
+    let Notice(text) = notice;
+    // Chaque message reste affiché six secondes.
+    let timer = StoredValue::new(None::<TimeoutHandle>);
+    let stop = move || {
+        if let Some(Some(handle)) = timer.try_update_value(Option::take) {
+            handle.clear();
+        }
+    };
+    Effect::new(move || {
+        if text.with(Option::is_some) {
+            stop();
+            let hide = move || text.set(None);
+            timer.set_value(set_timeout_with_handle(hide, Duration::from_secs(6)).ok());
+        }
+    });
+    on_cleanup(stop);
+    view! {
+        <div
+            role="status"
+            class="pointer-events-none fixed inset-x-4 bottom-24 z-50 grid justify-items-center lg:bottom-8"
+        >
+            {move || {
+                text.get()
+                    .map(|text| {
+                        view! {
+                            <p class="rounded-2xl bg-plum px-5 py-3 font-medium text-white shadow-lg">
+                                {text}
+                            </p>
+                        }
+                    })
+            }}
+        </div>
+    }
+}
+
 #[component]
 pub fn AdminLayout() -> impl IntoView {
     crate::i18n::mark_document();
     let session = LocalResource::new(admin::session);
     provide_context(Refresh(Callback::new(move |()| session.refetch())));
+    provide_context(Notice(RwSignal::new(None)));
     // Ne recrée pas la page ouverte (et sa saisie) si la session est inchangée.
     let state = Memo::new_with_compare(
         move |_| session.get(),
@@ -113,24 +162,26 @@ fn Shell(session: AdminSession) -> impl IntoView {
             </header>
             <div class="flex min-w-0 flex-col">
                 <p
-                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:order-last max-lg:justify-between max-lg:pb-28 sm:px-8 lg:justify-end"
-                    class=("max-lg:hidden", elsewhere)
+                    class="flex flex-wrap items-center gap-x-4 px-4 py-2 text-sm text-muted max-lg:justify-between max-lg:pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-8 lg:justify-end"
+                    class=("max-lg:hidden", in_sheet)
                 >
-                    <span class="max-lg:w-full">{session.email} ", " {session.role.label()}</span>
+                    <span class="max-lg:w-full" class=("max-lg:hidden", elsewhere)>{session.email} ", " {session.role.label()}</span>
                     <a class="link py-2.5 lg:hidden" rel="external" href=url("/")>
                         "Voir le site"
                     </a>
-                    <button type="button" class="link min-h-11" on:click=logout>
+                    <button type="button" class="link min-h-11" data-leaves on:click=logout>
                         "Se déconnecter"
                     </button>
                 </p>
                 <main
-                    class="w-full max-w-5xl px-4 py-6 max-lg:pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-8 lg:py-8"
-                    class=("max-lg:pb-32", elsewhere)
+                    class="w-full max-w-5xl px-4 pt-2 pb-6 sm:px-8 lg:py-8"
+                    class=("max-lg:pt-[calc(1.5rem+env(safe-area-inset-top))]", in_sheet)
+                    class=("max-lg:pb-32", move || !in_sheet())
                 >
                     <Outlet />
                 </main>
             </div>
+            <NoticeBar notice=expect_context() />
             <nav
                 aria-label="Administration"
                 class="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] lg:hidden"

@@ -9,7 +9,8 @@ pub use association_image::AssociationImage;
 pub use card::{AssociationList, FavoriteButton};
 pub use distribution::{DistributionRow, DistributionSummary, Register, when_label};
 pub use form::{
-    Area, Errors, FormError, Honeypot, Select, TextField, set_error, set_errors, text_opt,
+    Area, Errors, FormError, Honeypot, Select, TextField, clear_on_change, set_error, set_errors,
+    text_opt,
 };
 pub use icon::{Icon, SolidIcon};
 pub use map::MapView;

@@ -268,11 +268,18 @@ pub async fn audit_logs() -> Reply<Vec<AuditEntry>> {
         entry: AuditEntry,
     }
     let path = "/audit_logs?select=*&order=created_at.desc&limit=200";
-    let rows: Vec<Row> = rest(Method::GET, path, None).await?;
+    let rows = rest::<Vec<Row>>(Method::GET, path, None);
+    let (rows, associations, cities) = futures::try_join!(rows, all(), cities())?;
+    let names: BTreeMap<Uuid, String> = associations
+        .into_iter()
+        .map(|a| (a.id, a.name))
+        .chain(cities.into_iter().map(|c| (c.id, c.name)))
+        .collect();
     Ok(rows
         .into_iter()
         .map(|row| AuditEntry {
             admin_email: row.admin_id.map(|_| "Administrateur".into()),
+            entity_name: row.entry.entity_id.and_then(|id| names.get(&id).cloned()),
             ..row.entry
         })
         .collect())
@@ -353,6 +360,8 @@ pub async fn cities() -> Reply<Vec<City>> {
 
 pub async fn save_city(id: Option<Uuid>, input: CityInput) -> Reply<()> {
     let body = json!(input);
+    // Sans adresse choisie, c'est le nom qui fait doublon.
+    let same = distrup_domain::text::slugify(&input.name) == input.slug;
     let saved = match id {
         Some(id) => patch("cities", id, body).await,
         None => rest::<Value>(Method::POST, "/cities?select=id", Some(body))
@@ -360,7 +369,11 @@ pub async fn save_city(id: Option<Uuid>, input: CityInput) -> Reply<()> {
             .map(|_| ()),
     };
     match saved {
-        Err(error) if slug_taken(&error) => Err(field_error("slug", "Cette ville existe déjà.")),
+        Err(error) if slug_taken(&error) => Err(if same {
+            field_error("name", "Cette ville existe déjà.")
+        } else {
+            field_error("slug", "Une autre ville utilise déjà cette adresse.")
+        }),
         other => other,
     }
 }

@@ -86,6 +86,21 @@ pub fn today() -> i16 {
     }
 }
 
+/// « 20 décembre 2026, 17h34 », dans le fuseau du visiteur.
+pub fn moment_label(date: DateTime<Utc>) -> String {
+    let local = js_sys::Date::new(&(date.timestamp_millis() as f64).into());
+    let day = NaiveDate::from_ymd_opt(
+        local.get_full_year() as i32,
+        local.get_month() + 1,
+        local.get_date(),
+    );
+    let day = day
+        .and_then(|day| day.and_hms_opt(0, 0, 0))
+        .unwrap_or_default();
+    let (hour, minute) = (local.get_hours(), local.get_minutes());
+    format!("{}, {hour}h{minute:02}", date_label(day.and_utc()))
+}
+
 /// « 1er décembre 2026 ».
 pub fn date_label(date: DateTime<Utc>) -> String {
     let (day, month, year) = (date.day(), t(MONTHS[date.month0() as usize]), date.year());

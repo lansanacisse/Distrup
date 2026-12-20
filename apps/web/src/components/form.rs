@@ -22,6 +22,22 @@ pub fn text_opt(value: RwSignal<String>) -> Option<String> {
     Some(value.get_untracked()).filter(|text| !text.trim().is_empty())
 }
 
+/// Efface l'erreur d'un champ dès que sa valeur change.
+pub fn clear_on_change(value: RwSignal<String>, errors: Errors, name: String) {
+    Effect::new(move |seen: Option<()>| {
+        value.track();
+        if seen.is_some() && errors.with_untracked(|errors| errors.contains_key(&name)) {
+            errors.update(|errors| {
+                errors.remove(&name);
+                // Le résumé n'a plus lieu d'être quand tout est corrigé.
+                if errors.keys().all(String::is_empty) {
+                    errors.clear();
+                }
+            });
+        }
+    });
+}
+
 /// Résumé affiché en tête du formulaire et annoncé aux lecteurs d'écran.
 #[component]
 pub fn FormError(errors: Errors) -> impl IntoView {
@@ -94,6 +110,7 @@ pub fn TextField(
     list: Option<&'static str>,
     #[prop(default = "off")] autocomplete: &'static str,
 ) -> impl IntoView {
+    clear_on_change(value, errors, name.clone());
     let key = name.clone();
     let invalid = move || errors.with(|errors| errors.contains_key(&key));
     let id = name.clone();
@@ -128,6 +145,7 @@ pub fn Area(
     #[prop(optional)] required: bool,
     #[prop(optional, into)] hint: Option<String>,
 ) -> impl IntoView {
+    clear_on_change(value, errors, name.clone());
     let key = name.clone();
     let invalid = move || errors.with(|errors| errors.contains_key(&key));
     let id = name.clone();
@@ -160,6 +178,7 @@ pub fn Select(
     #[prop(optional)] required: bool,
     #[prop(optional, into)] hint: Option<String>,
 ) -> impl IntoView {
+    clear_on_change(value, errors, name.clone());
     let key = name.clone();
     let invalid = move || errors.with(|errors| errors.contains_key(&key));
     let id = name.clone();

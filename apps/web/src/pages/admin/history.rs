@@ -1,12 +1,12 @@
 use super::Heading;
 use crate::{
-    components::loaded,
+    components::{loaded, url},
     services::{admin, time},
 };
 use leptos::prelude::*;
 
-fn sentence(action: &str, entity: &str) -> String {
-    let action = match action {
+fn action_label(action: &str) -> &str {
+    match action {
         "create" => "Création",
         "update" => "Modification",
         "archive" => "Archivage",
@@ -16,16 +16,18 @@ fn sentence(action: &str, entity: &str) -> String {
         "login" => "Connexion",
         "logout" => "Déconnexion",
         other => other,
-    };
-    let entity = match entity {
+    }
+}
+
+fn entity_label(entity: &str) -> &str {
+    match entity {
         "association" => "association",
         "city" => "ville",
         "suggestion" => "suggestion",
         "report" => "signalement",
         "admin_user" => "compte administrateur",
         other => other,
-    };
-    format!("{action} : {entity}")
+    }
 }
 
 #[component]
@@ -44,14 +46,30 @@ pub fn History() -> impl IntoView {
                         {entries
                             .into_iter()
                             .map(|entry| {
+                                let action = action_label(&entry.action).to_owned();
+                                let kind = entity_label(&entry.entity_type).to_owned();
+                                let page = match (entry.entity_type.as_str(), entry.entity_id) {
+                                    ("association", Some(id)) => {
+                                        Some(url(&format!("/admin/associations/{id}")))
+                                    }
+                                    ("city", _) => Some(url("/admin/villes")),
+                                    _ => None,
+                                };
+                                // Le nom mène à la fiche ; supprimée, il n'en reste que le type.
+                                let what = match (entry.entity_name, page) {
+                                    (Some(name), Some(href)) => {
+                                        view! { <a class="link" href=href>{name}</a> }.into_any()
+                                    }
+                                    _ => kind.into_any(),
+                                };
                                 view! {
                                     <li class="flex flex-wrap justify-between gap-x-6 py-3">
-                                        <span class="font-medium">
-                                            {sentence(&entry.action, &entry.entity_type)}
+                                        <span class="min-w-0">
+                                            {action} " : " {what}
                                         </span>
                                         <span class="text-muted">
                                             {entry.admin_email.unwrap_or_else(|| "Système".into())} ", "
-                                            {time::date_label(entry.created_at)}
+                                            {time::moment_label(entry.created_at)}
                                         </span>
                                     </li>
                                 }

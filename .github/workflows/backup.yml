@@ -1,0 +1,58 @@
+name: Sauvegarde de l'annuaire
+
+# Chaque jour : lit la base, ce qui évite aussi sa mise en pause, et garde une
+# copie datée dans la branche `sauvegarde`. Voir docs/SUPABASE.md.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # Republier le site, et garder cette tâche active (GitHub arrête les tâches
+  # planifiées après 60 jours sans activité).
+  actions: write
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dernière sauvegarde
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Seule une branche absente autorise à en créer une nouvelle.
+          if [ -n "$(git ls-remote --heads origin sauvegarde)" ]; then
+            git fetch --depth 1 origin sauvegarde
+            git worktree add -B sauvegarde copie FETCH_HEAD
+          else
+            git worktree add --orphan -b sauvegarde copie
+          fi
+
+      - name: Lire la base
+        run: node scripts/refresh-directory.mjs copie/annuaire.json
+
+      - name: Garder la copie et mettre le site à jour
+        working-directory: copie
+        run: |
+          git add annuaire.json
+          if git diff --cached --quiet; then
+            echo 'Aucun changement.'
+          else
+            git commit -q -m "Annuaire du $(TZ=Europe/Paris date +%d/%m/%Y)"
+            git push origin sauvegarde
+            gh workflow run deploy-pages.yml --ref main
+          fi
+
+      - name: Garder la tâche active
+        if: always()
+        run: gh workflow enable backup.yml

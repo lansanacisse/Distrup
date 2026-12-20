@@ -178,7 +178,7 @@ test("l'administrateur ne peut ni supprimer une fiche, ni effacer l'historique, 
 
 test('un enregistrement refusé ne laisse rien à moitié', async () => {
   const id = directory.associations[0].id;
-  const bad = { ...DRAFT, slug: 'cop1-nancy', distributions: [{ title: 'X', kind: 'inconnu' }] };
+  const bad = { ...DRAFT, slug: directory.associations[0].slug, distributions: [{ title: 'X', kind: 'inconnu' }] };
   await assert.rejects(admin(() => save(id, bad)), { code: '23514' });
   const { rows } = await db.query('SELECT name FROM associations WHERE id = $1', [id]);
   assert.equal(rows[0].name, directory.associations[0].name);

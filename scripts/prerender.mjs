@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addresses } from './refresh-directory.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'apps/web/dist');
@@ -41,7 +42,7 @@ const pages = [
   ...['', '/associations', '/associations/nouvelle', '/villes', '/historique']
     .map((path) => [`admin${path}`, 'Administration', 'Administration de Distrup.']),
   ...data.associations.filter((a) => a.status === 'published')
-    .map((a) => [`associations/${a.slug}`, a.name, `${a.distributions[0].title}, ${a.distributions[0].schedule}. ${a.city.name}.`]),
+    .map((a) => [`associations/${a.slug}`, a.name, `${[a.distributions[0]?.title, a.distributions[0]?.schedule, a.city.name].filter(Boolean).join(', ')}.`]),
 ];
 
 // Le navigateur calcule l'empreinte des scripts avec des fins de ligne Unix.
@@ -73,14 +74,7 @@ if (shell) {
 }
 // L'annuaire se charge en même temps que l'application : mêmes adresses que
 // dans supabase.rs, sinon le navigateur le demanderait deux fois.
-const code = readFileSync(join(root, 'apps/web/src/services/supabase.rs'), 'utf8').replaceAll('\r\n', '\n');
-const constant = (name) => {
-  const value = code.match(new RegExp(`const ${name}: &str =\\s*"([^"]*)"`))?.[1];
-  if (!value) throw new Error(`constante absente de supabase.rs : ${name}`);
-  return value.replace(/\\\n\s*/g, '');
-};
-const preloads = ['CITIES', 'CATEGORIES', 'ASSOCIATIONS']
-  .map((name) => `${supabase}/rest/v1${constant(name)}&apikey=${constant('KEY')}`)
+const preloads = addresses
   .map((href) => `<link rel="preload" as="fetch" crossorigin href="${escape(href)}" />`)
   .join('\n    ');
 // Pas d'indexation tant que l'annuaire est incomplet.

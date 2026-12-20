@@ -1,9 +1,11 @@
+mod association_image;
 mod card;
 mod distribution;
 mod form;
 mod icon;
 mod map;
 
+pub use association_image::AssociationImage;
 pub use card::{AssociationList, FavoriteButton};
 pub use distribution::{DistributionRow, Register};
 pub use form::{

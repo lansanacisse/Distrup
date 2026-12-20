@@ -490,3 +490,25 @@ test('les traductions couvrent les mêmes textes', () => {
   const keys = (code) => Object.keys(JSON.parse(readFileSync(new URL(`../../apps/web/locales/${code}.json`, import.meta.url), 'utf8')));
   for (const [code] of languages) expect(keys(code)).toEqual(keys('en'));
 });
+
+test('chaque association a son propre logo, servi par le site', async ({ page }) => {
+  const loaded = async (images) => {
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveAttribute('src', /\/public\/logos\//);
+      await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    }
+  };
+  await page.goto('associations');
+  const logos = page.locator('article img[data-logo]');
+  await expect(logos).toHaveCount(8);
+  await loaded(logos);
+  const files = await logos.evaluateAll((all) => new Set(all.map((i) => i.src)).size);
+  expect(files).toBe(5);
+  await page.goto('associations/convives-repas-du-soir');
+  await expect(page.locator('header img[data-logo]')).toBeVisible();
+  await page.goto('');
+  await page.getByRole('button', { name: 'Nancy', exact: true }).click();
+  await expect(page.locator('main li img[data-logo]')).toHaveCount(8);
+  await loaded(page.locator('main li img[data-logo]'));
+});

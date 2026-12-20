@@ -1,4 +1,4 @@
-use super::{DemoBadge, Icon, url};
+use super::{AssociationImage, DemoBadge, Icon, url};
 use crate::i18n::{data, fill, t};
 use crate::services::favorites::Favorites;
 use distrup_shared::Association;
@@ -50,7 +50,9 @@ fn AssociationRow(association: Association) -> impl IntoView {
         .and_then(|d| d.access_conditions.clone());
     let kinds = a.kinds();
     view! {
-        <article class="group relative grid gap-x-8 gap-y-2 py-6 pe-12 md:grid-cols-[1.2fr_1fr]">
+        <article class="group relative flex items-start gap-4 py-6 pe-12 md:items-center md:gap-8">
+            <AssociationImage association=a.clone() class="w-20 md:w-28" />
+            <div class="grid min-w-0 flex-1 gap-x-8 gap-y-2 md:grid-cols-[1.2fr_1fr]">
             <div>
                 <h3 class="text-2xl leading-tight sm:text-3xl">
                     <a
@@ -71,6 +73,7 @@ fn AssociationRow(association: Association) -> impl IntoView {
                         .map(|kind| view! { <span class="tag">{t(kind.label())}</span> })
                         .collect_view()} {a.is_demo.then(|| view! { <DemoBadge /> })}
                 </div>
+            </div>
             </div>
             <div class="absolute top-4 -end-2 z-10">
                 <FavoriteButton id=a.id name=a.name.clone() />

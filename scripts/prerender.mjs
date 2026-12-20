@@ -40,7 +40,8 @@ const pages = [
     .map((a) => [`associations/${a.slug}`, a.name, `${a.distributions[0].title}, ${a.distributions[0].schedule}. ${a.city.name}.`]),
 ];
 
-let template = readFileSync(join(dist, 'index.html'), 'utf8');
+// Le navigateur calcule l'empreinte des scripts avec des fins de ligne Unix.
+let template = readFileSync(join(dist, 'index.html'), 'utf8').replaceAll('\r\n', '\n');
 if (template.includes('Content-Security-Policy')) {
   console.error('Déjà préparé : relancez `trunk build` avant ce script.');
   process.exit(2);

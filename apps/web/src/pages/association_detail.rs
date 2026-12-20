@@ -1,6 +1,9 @@
 use crate::i18n::{data, fill, t};
 use crate::{
-    components::{DemoBadge, FavoriteButton, Icon, MapView, PageTitle, Register, loaded, url},
+    components::{
+        AssociationImage, DemoBadge, FavoriteButton, Icon, MapView, PageTitle, Register, loaded,
+        url,
+    },
     services::{directory::association, map::Marker, time},
 };
 use distrup_shared::{Association, Distribution, OpeningHour, weekday_label};
@@ -44,20 +47,7 @@ fn Sheet(association: Association) -> impl IntoView {
         <PageTitle text=a.name.clone() />
         <header class="mt-6 flex flex-wrap items-start justify-between gap-6">
             <div class="flex items-start gap-5">
-                {a
-                    .logo_url
-                    .clone()
-                    .map(|src| {
-                        view! {
-                            <img
-                                src=src
-                                alt=""
-                                loading="lazy"
-                                referrerpolicy="no-referrer"
-                                class="size-20 rounded-card border border-line bg-paper object-contain"
-                            />
-                        }
-                    })}
+                <AssociationImage association=a.clone() class="w-24 md:w-44" />
                 <div>
                     <h1 class="text-4xl leading-none md:text-7xl">{a.name.clone()}</h1>
                     <div class="mt-3 flex flex-wrap items-center gap-2">

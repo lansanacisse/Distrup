@@ -64,7 +64,7 @@ pub fn Legal() -> impl IntoView {
                 })}
             <Section title="Contenu">
                 <p>
-                    {t("Les noms des associations leur appartiennent. Distrup est indépendant et ne les représente pas.")}
+                    {t("Les noms et les logos des associations leur appartiennent et servent seulement à les identifier. Distrup est indépendant et ne les représente pas. Une association peut demander le retrait de son logo par e-mail.")}
                 </p>
             </Section>
         </div>

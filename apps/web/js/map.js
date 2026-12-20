@@ -22,16 +22,13 @@ function loadLeaflet() {
 const maps = new WeakMap();
 
 // Construit en DOM, jamais en HTML : les textes viennent de la base.
-function popup({ title, text, href }) {
+function popup({ title, text }) {
   const box = document.createElement('div');
   const strong = document.createElement('strong');
   strong.textContent = title;
   const paragraph = document.createElement('p');
   paragraph.textContent = text;
-  const link = document.createElement('a');
-  link.href = href;
-  link.textContent = "Voir l'association";
-  box.append(strong, paragraph, link);
+  box.append(strong, paragraph);
   return box;
 }
 

@@ -16,10 +16,7 @@ pub fn set_csrf(token: Option<String>) {
 }
 
 fn unreachable(_: gloo_net::Error) -> ApiError {
-    ApiError::new(
-        "network",
-        "Impossible de joindre Distrup. Vérifiez votre connexion puis réessayez.",
-    )
+    ApiError::new("network", "Connexion impossible. Réessayez.")
 }
 
 async fn send(base: &str, method: Method, path: &str, body: Option<String>) -> Reply<Response> {

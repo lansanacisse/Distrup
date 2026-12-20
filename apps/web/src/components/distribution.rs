@@ -102,10 +102,23 @@ pub fn DistributionRow(
     distribution: Distribution,
     next: Option<Slot>,
 ) -> impl IntoView {
-    let when = match next {
-        Some(slot) if slot.is_open(time::local_now()) => "Ouvert maintenant".to_owned(),
-        Some(slot) => time::day_label(slot.date),
-        None => "Date à confirmer".to_owned(),
+    // Sans date certaine, le rythme annoncé prend sa place.
+    let (when, schedule) = match next {
+        Some(slot) if slot.is_open(time::local_now()) => (
+            Some("Ouvert maintenant".to_owned()),
+            distribution.schedule.clone(),
+        ),
+        Some(slot) => (
+            Some(time::day_label(slot.date)),
+            distribution.schedule.clone(),
+        ),
+        None => (
+            distribution
+                .schedule
+                .clone()
+                .or_else(|| distribution.frequency.map(|f| f.label().to_owned())),
+            None,
+        ),
     };
     let address = association.full_address();
     let href = url(&format!("/associations/{}", association.slug));
@@ -120,7 +133,7 @@ pub fn DistributionRow(
                 </h3>
                 <p class="font-medium">{distribution.title.clone()}</p>
                 <p>{address}</p>
-                {distribution.schedule.clone().map(|text| view! { <p>{text}</p> })}
+                {schedule.map(|text| view! { <p>{text}</p> })}
                 {distribution
                     .access_conditions
                     .clone()

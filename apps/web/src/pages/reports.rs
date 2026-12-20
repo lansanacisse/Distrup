@@ -1,6 +1,7 @@
 use super::{
     PageHeader,
-    suggestions::{Confirmation, DemoNotice},
+    about::PrivacyLink,
+    suggestions::{Confirmation, FinishByMail},
 };
 use crate::{
     components::{
@@ -9,7 +10,7 @@ use crate::{
     },
     services::{
         directory::{self, all_associations},
-        is_demo,
+        is_demo, mail,
     },
 };
 use distrup_domain::ReportKind;
@@ -19,7 +20,7 @@ use leptos_router::hooks::use_query_map;
 
 #[component]
 pub fn ReportPage() -> impl IntoView {
-    let sent = RwSignal::new(false);
+    let sent = RwSignal::new(None::<String>);
     let all = LocalResource::new(|| all_associations(AssociationQuery::default()));
     let chosen = use_query_map()
         .with_untracked(|query| query.get("association"))
@@ -29,17 +30,20 @@ pub fn ReportPage() -> impl IntoView {
         <PageHeader title="Signaler une erreur" />
         <div class="wrap max-w-3xl">
             {move || {
-                if sent.get() {
+                if let Some(link) = sent.get() {
                     return view! {
-                        <Confirmation title="Merci pour votre signalement">
-                            <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
-                                {if is_demo() {
-                                    "Il est enregistré dans ce navigateur seulement : personne ne l'a reçu."
-                                } else {
-                                    "Nous vérifions avant de corriger la fiche."
-                                }}
-                            </p>
-                            <a class="btn-primary" href=url("/associations")>
+                        <Confirmation title=if is_demo() { "Plus qu'une étape" } else { "Merci pour votre signalement" }>
+                            {if is_demo() {
+                                view! { <FinishByMail link /> }.into_any()
+                            } else {
+                                view! {
+                                    <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
+                                        "Nous allons vérifier."
+                                    </p>
+                                }
+                                    .into_any()
+                            }}
+                            <a class="btn-quiet m-2" href=url("/associations")>
                                 "Retour à l'annuaire"
                             </a>
                         </Confirmation>
@@ -70,7 +74,7 @@ pub fn ReportPage() -> impl IntoView {
 fn ReportForm(
     options: Vec<(String, String)>,
     chosen: String,
-    sent: RwSignal<bool>,
+    sent: RwSignal<Option<String>>,
 ) -> impl IntoView {
     let known = options.iter().any(|(slug, _)| *slug == chosen);
     let association = RwSignal::new(if known { chosen } else { String::new() });
@@ -98,9 +102,22 @@ fn ReportForm(
         };
         errors.update(|errors| errors.clear());
         sending.set(true);
+        let link = mail::compose(
+            &format!("Erreur signalée : {}", input.association),
+            &[
+                ("Fiche", Some(&input.association)),
+                ("À corriger", Some(input.kind.label())),
+                ("Précisions", Some(&input.message)),
+            ],
+        );
         spawn_local(async move {
             match directory::report(input).await {
-                Ok(()) => sent.set(true),
+                Ok(()) => {
+                    if is_demo() {
+                        mail::open(&link);
+                    }
+                    sent.set(Some(link));
+                }
                 Err(error) => set_error(errors, error),
             }
             sending.set(false);
@@ -113,7 +130,6 @@ fn ReportForm(
         .collect();
     view! {
         <form class="card space-y-5 p-5 sm:p-8" novalidate on:submit=submit>
-            <DemoNotice />
             <FormError errors />
             <Select name="association" label="Association" value=association errors options required=true />
             <Select
@@ -131,21 +147,25 @@ fn ReportForm(
                 errors
                 required=true
                 max=MAX_SUGGESTION_TEXT
-                hint="Ce qui est faux, et la bonne information si vous la connaissez."
             />
-            <TextField
-                name="contact_email"
-                label="Votre e-mail"
-                value=email
-                errors
-                kind="email"
-                autocomplete="email"
-                hint="Uniquement si vous acceptez qu'on vous recontacte. Effacé 90 jours après le traitement."
-            />
+            {(!is_demo())
+                .then(|| {
+                    view! {
+                        <TextField
+                            name="contact_email"
+                            label="Votre e-mail"
+                            value=email
+                            errors
+                            kind="email"
+                            autocomplete="email"
+                        />
+                    }
+                })}
             <Honeypot value=nickname />
             <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>
                 {move || if sending.get() { "Envoi…" } else { "Envoyer le signalement" }}
             </button>
+            <PrivacyLink />
         </form>
     }
 }

@@ -128,7 +128,7 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
                 label="Adresse de la page"
                 value=slug
                 errors
-                hint="Laissez vide pour la déduire du nom."
+                hint="Déduite du nom si vide."
             />
             <div class="flex gap-3 sm:col-span-2">
                 <button type="submit" class="btn-primary">

@@ -271,7 +271,7 @@
           "frequency": "biweekly",
           "description": null,
           "schedule": "Toutes les deux semaines, reprise en janvier 2027",
-          "access_conditions": "Inscription en ligne obligatoire. Carte étudiante ou certificat de scolarité. Apportez un sac.",
+          "access_conditions": "Inscription en ligne. Carte étudiante ou certificat de scolarité. Apportez un sac.",
           "registration_url": "https://linktr.ee/cop1nancy",
           "products": []
         }
@@ -320,7 +320,7 @@
           "frequency": "weekly",
           "description": null,
           "schedule": "Mardi et mercredi, 17h - 19h30",
-          "access_conditions": "Étudiants. Inscription sur place ou au 100 avenue du Général Leclerc, à Nancy.",
+          "access_conditions": "Réservé aux étudiants. Inscription sur place ou 100 avenue du Général Leclerc.",
           "registration_url": "https://www.secourspopulaire.fr/54/",
           "products": []
         }
@@ -753,7 +753,7 @@
           "frequency": "biweekly",
           "description": null,
           "schedule": "Un dimanche sur deux",
-          "access_conditions": "Demandez la date et l'heure à l'association.",
+          "access_conditions": "Contactez l'association pour la date.",
           "registration_url": null,
           "products": []
         }

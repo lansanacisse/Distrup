@@ -1,5 +1,5 @@
 use crate::{
-    components::{DistributionRow, url},
+    components::DistributionRow,
     services::{
         directory::{all_associations, cities},
         local, time,
@@ -24,13 +24,10 @@ pub fn Home() -> impl IntoView {
             <CityDistributions city />
         </section>
 
-        <p class="wrap pt-6 text-muted">
-            "Besoin d'aide aujourd'hui ? Contactez le service social de votre Crous."
-        </p>
     }
 }
 
-/// Retient la ville choisie, ici et dans les réglages.
+/// Retient la ville choisie sur l'appareil.
 fn choose(city: RwSignal<Option<(String, String)>>, chosen: &City) {
     local::remember_city(&chosen.slug, &chosen.name);
     city.set(Some((chosen.slug.clone(), chosen.name.clone())));
@@ -74,11 +71,10 @@ fn CityDistributions(city: RwSignal<Option<(String, String)>>) -> impl IntoView 
                     None => "Où êtes-vous ?".to_owned(),
                 }}
             </h2>
-            // Sur téléphone, l'onglet Réglages suffit.
             <Show when=move || slug.get().is_some()>
-                <a class="link mt-3 inline-block max-md:hidden" href=url("/reglages")>
+                <button type="button" class="link min-h-11" on:click=move |_| city.set(None)>
                     "Changer de ville"
-                </a>
+                </button>
             </Show>
             {move || {
                 if slug.get().is_none() {
@@ -87,7 +83,7 @@ fn CityDistributions(city: RwSignal<Option<(String, String)>>) -> impl IntoView 
                 match found.get() {
                     None => view! { <p class="py-6">"Chargement…"</p> }.into_any(),
                     Some(Err(_)) => {
-                        view! { <p class="py-6">"Distributions indisponibles pour le moment."</p> }
+                        view! { <p class="py-6">"Distributions indisponibles."</p> }
                             .into_any()
                     }
                     Some(Ok(associations)) => view! { <Upcoming associations /> }.into_any(),
@@ -146,7 +142,7 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
     });
     if rows.is_empty() {
         return view! {
-            <p class="py-6 text-lg">"Aucune distribution annoncée dans cette ville pour le moment."</p>
+            <p class="py-6 text-lg">"Aucune distribution annoncée."</p>
         }
         .into_any();
     }
@@ -166,7 +162,7 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
                 .collect_view()}
         </ul>
         <p class="mt-2 text-sm">
-            "Horaires habituels : appelez avant de vous déplacer."
+            "Appelez avant de vous déplacer."
         </p>
     }
     .into_any()

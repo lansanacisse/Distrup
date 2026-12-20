@@ -9,7 +9,6 @@ pub struct Marker {
     pub longitude: f64,
     pub title: String,
     pub text: String,
-    pub href: String,
 }
 
 #[wasm_bindgen(module = "/js/map.js")]

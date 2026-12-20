@@ -26,10 +26,6 @@ fn Sheet(association: Association) -> impl IntoView {
     let a = association;
     let address = a.full_address();
     let association = a.clone();
-    let directions = format!(
-        "https://www.openstreetmap.org/search?query={}",
-        String::from(js_sys::encode_uri_component(&address))
-    );
     let marker = a
         .latitude
         .zip(a.longitude)
@@ -38,7 +34,6 @@ fn Sheet(association: Association) -> impl IntoView {
             longitude,
             title: a.name.clone(),
             text: address.clone(),
-            href: directions.clone(),
         });
     let encoded = marker.map(|marker| StoredValue::new_local(marker));
     let report = url(&format!("/signaler?association={}", a.slug));
@@ -90,7 +85,7 @@ fn Sheet(association: Association) -> impl IntoView {
                     {if a.distributions.is_empty() {
                         view! {
                             <p class="mt-3 text-muted">
-                                "Contactez l'association avant de vous déplacer."
+                                "Contactez l'association."
                             </p>
                         }
                             .into_any()
@@ -118,9 +113,6 @@ fn Sheet(association: Association) -> impl IntoView {
                             "Adresse"
                         </h2>
                         <p class="mt-1">{address}</p>
-                        <a class="link" href=directions target="_blank" rel="noopener noreferrer">
-                            "Ouvrir dans OpenStreetMap"
-                        </a>
                     </div>
                     // Déjà écrits dans les distributions, sauf fiche incomplète.
                     {a
@@ -186,15 +178,16 @@ fn DistributionCard(association: Association, distribution: Distribution) -> imp
                     })
                     .collect_view()}
             </dl>
-            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {date
+                .map(|date| {
+                    view! {
+                        <p class="mt-4 text-muted">
+                            {format!("Prochaine : {}", time::day_label(date).to_lowercase())}
+                        </p>
+                    }
+                })}
+            <div class="mt-4">
                 <Register association distribution />
-                <p class="text-muted">
-                    {date
-                        .map_or_else(
-                            || "Date à confirmer".to_owned(),
-                            |date| format!("Prochaine : {}", time::day_label(date).to_lowercase()),
-                        )}
-                </p>
             </div>
         </article>
     }
@@ -210,7 +203,7 @@ fn Hours(hours: Vec<OpeningHour>) -> impl IntoView {
                 "Horaires"
             </h2>
             {if hours.is_empty() {
-                view! { <p class="mt-1 text-muted">"À confirmer auprès de l'association."</p> }
+                view! { <p class="mt-1 text-muted">"Non précisés."</p> }
                     .into_any()
             } else {
                 view! {
@@ -257,7 +250,7 @@ fn Contact(association: Association) -> impl IntoView {
             .map(|email| ("mail", format!("mailto:{email}"), email)),
         a.website
             .filter(|url| distrup_domain::validation::is_web_url(url))
-            .map(|site| ("globe", site, "Site de l'association".to_owned())),
+            .map(|site| ("globe", site, "Site internet".to_owned())),
     ];
     if rows.iter().all(Option::is_none) {
         return ().into_any();

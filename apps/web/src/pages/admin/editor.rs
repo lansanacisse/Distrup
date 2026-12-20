@@ -299,14 +299,13 @@ fn Editor(
                     errors
                     options=status_options
                     required=true
-                    hint="Seules les fiches publiées sont visibles sur le site."
                 />
                 <TextField
                     name="slug"
                     label="Adresse de la page"
                     value=slug
                     errors
-                    hint="Laissez vide pour la déduire du nom."
+                    hint="Déduite du nom si vide."
                 />
                 <label class="flex min-h-11 items-center gap-3 sm:col-span-2">
                     <input type="checkbox" class="size-5 accent-plum" bind:checked=mark_verified />

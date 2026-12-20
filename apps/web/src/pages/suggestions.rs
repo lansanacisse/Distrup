@@ -1,10 +1,10 @@
-use super::{PageHeader, about::CONTACT};
+use super::{PageHeader, about::PrivacyLink};
 use crate::{
     components::{
         Area, Errors, FormError, Honeypot, Icon, PageTitle, TextField, set_error, set_errors,
         text_opt,
     },
-    services::{directory, is_demo, local, time},
+    services::{directory, is_demo, local, mail, time},
 };
 use distrup_shared::{
     Form, MAX_ADDRESS, MAX_CITY, MAX_NAME, MAX_SCHEDULE, MAX_SUGGESTION_TEXT, Suggestion,
@@ -14,16 +14,13 @@ use leptos::{prelude::*, task::spawn_local};
 
 #[component]
 pub fn Suggest() -> impl IntoView {
-    let sent = RwSignal::new(None::<String>);
+    let sent = RwSignal::new(None::<(String, String)>);
     view! {
         <PageTitle text="Proposer une association" />
-        <PageHeader
-            title="Proposer une association"
-            text="Une structure existante, aux distributions gratuites."
-        />
+        <PageHeader title="Proposer une association" />
         <div class="wrap max-w-3xl">
             {move || match sent.get() {
-                Some(name) => view! { <Thanks name on_again=move || sent.set(None) /> }.into_any(),
+                Some((name, link)) => view! { <Thanks name link on_again=move || sent.set(None) /> }.into_any(),
                 None => view! { <SuggestForm sent /> }.into_any(),
             }}
             {is_demo().then(|| view! { <LocalSuggestions sent /> })}
@@ -31,19 +28,18 @@ pub fn Suggest() -> impl IntoView {
     }
 }
 
-/// Dit clairement où part l'envoi, pour ne pas laisser croire qu'une
-/// version sans serveur transmet quoi que ce soit.
+/// Sans serveur, l'envoi se termine dans la messagerie de la personne.
 #[component]
-pub fn DemoNotice() -> impl IntoView {
-    is_demo().then(|| {
-        view! {
-            <p class="rounded-lg bg-mirabelle px-4 py-3 text-plum">
-                <strong>"Envoi pas encore actif : "</strong>
-                "personne ne reçoit ce formulaire. Écrivez à "
-                <a class="underline" href=format!("mailto:{CONTACT}")>{CONTACT}</a> "."
-            </p>
-        }
-    })
+pub fn FinishByMail(link: String) -> impl IntoView {
+    view! {
+        <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
+            "Envoyez l'e-mail préparé."
+            <span class="block font-medium text-plum">{mail::CONTACT}</span>
+        </p>
+        <a class="btn-primary" href=link>
+            "Ouvrir l'e-mail"
+        </a>
+    }
 }
 
 #[component]
@@ -60,27 +56,28 @@ pub fn Confirmation(#[prop(into)] title: String, children: Children) -> impl Int
 }
 
 #[component]
-fn Thanks(name: String, on_again: impl Fn() + Send + 'static) -> impl IntoView {
+fn Thanks(name: String, link: String, on_again: impl Fn() + Send + 'static) -> impl IntoView {
     view! {
-        <Confirmation title="Merci pour votre proposition">
-            <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
-                {if is_demo() {
-                    format!(
-                        "« {name} » est enregistrée dans ce navigateur seulement : personne ne l'a reçue.",
-                    )
-                } else {
-                    format!("« {name} » sera vérifiée avant d'être publiée.")
-                }}
-            </p>
-            <button type="button" class="btn-primary" on:click=move |_| on_again()>
-                "Proposer une autre association"
+        <Confirmation title=if is_demo() { "Plus qu'une étape" } else { "Merci pour votre proposition" }>
+            {if is_demo() {
+                view! { <FinishByMail link /> }.into_any()
+            } else {
+                view! {
+                    <p class="mx-auto mt-2 mb-6 max-w-md text-muted">
+                        {format!("« {name} » sera vérifiée.")}
+                    </p>
+                }
+                    .into_any()
+            }}
+            <button type="button" class="btn-quiet m-2" on:click=move |_| on_again()>
+                "Nouvelle proposition"
             </button>
         </Confirmation>
     }
 }
 
 #[component]
-fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
+fn SuggestForm(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
     let field = || RwSignal::new(String::new());
     let (name, city, address, schedule) = (field(), field(), field(), field());
     let (description, website, email) = (field(), field(), field());
@@ -113,8 +110,25 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
         sending.set(true);
         spawn_local(async move {
             let title = input.name.clone();
+            let link = mail::compose(
+                &format!("Proposition : {title}"),
+                &[
+                    ("Nom", Some(&input.name)),
+                    ("Ville", Some(&input.city)),
+                    ("Lien pour vérifier", Some(&input.source_url)),
+                    ("Adresse", input.address.as_deref()),
+                    ("Horaires", input.schedule.as_deref()),
+                    ("Description", input.description.as_deref()),
+                    ("Site internet", input.website.as_deref()),
+                ],
+            );
             match directory::suggest(input).await {
-                Ok(()) => sent.set(Some(title)),
+                Ok(()) => {
+                    if is_demo() {
+                        mail::open(&link);
+                    }
+                    sent.set(Some((title, link)));
+                }
                 Err(error) => set_error(errors, error),
             }
             sending.set(false);
@@ -123,7 +137,6 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
 
     view! {
         <form class="card space-y-5 p-5 sm:p-8" novalidate on:submit=submit>
-            <DemoNotice />
             <FormError errors />
             <TextField name="name" label="Nom de l'association" value=name errors required=true max=MAX_NAME />
             <TextField name="city" label="Ville" value=city errors required=true max=MAX_CITY list="villes" />
@@ -145,7 +158,6 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
                 errors
                 required=true
                 kind="url"
-                hint="Site, page Instagram ou article"
                 placeholder="https://"
             />
             <TextField name="address" label="Adresse" value=address errors max=MAX_ADDRESS />
@@ -163,29 +175,34 @@ fn SuggestForm(sent: RwSignal<Option<String>>) -> impl IntoView {
                 value=description
                 errors
                 max=MAX_SUGGESTION_TEXT
-                hint="Type d'aide, public, conditions d'accès…"
             />
             <TextField name="website" label="Site internet" value=website errors kind="url" placeholder="https://" />
-            <TextField
-                name="contact_email"
-                label="Votre e-mail"
-                value=email
-                errors
-                kind="email"
-                autocomplete="email"
-                hint="Facultatif. Effacé 90 jours après le traitement."
-            />
+            // Par e-mail, l'adresse est déjà connue.
+            {(!is_demo())
+                .then(|| {
+                    view! {
+                        <TextField
+                            name="contact_email"
+                            label="Votre e-mail"
+                            value=email
+                            errors
+                            kind="email"
+                            autocomplete="email"
+                        />
+                    }
+                })}
             <Honeypot value=nickname />
             <button type="submit" class="btn-primary w-full sm:w-auto" disabled=move || sending.get()>
                 {move || if sending.get() { "Envoi…" } else { "Envoyer la proposition" }}
             </button>
+            <PrivacyLink />
         </form>
     }
 }
 
 /// Propositions faites pendant la démonstration, effaçables par le visiteur.
 #[component]
-fn LocalSuggestions(sent: RwSignal<Option<String>>) -> impl IntoView {
+fn LocalSuggestions(sent: RwSignal<Option<(String, String)>>) -> impl IntoView {
     let list = RwSignal::new(local::suggestions());
     Effect::new(move || {
         sent.track();
@@ -199,7 +216,7 @@ fn LocalSuggestions(sent: RwSignal<Option<String>>) -> impl IntoView {
         <Show when=move || !list.get().is_empty()>
             <section class="mt-10" aria-labelledby="locales">
                 <h2 id="locales" class="text-2xl">
-                    "Vos propositions d'essai"
+                    "Vos propositions"
                 </h2>
                 <ul class="mt-4 space-y-2">
                     <For each=move || list.get() key=|s| s.id let:suggestion>

@@ -1,3 +1,4 @@
+use crate::i18n::{fill, t};
 use crate::{
     components::DistributionRow,
     services::{
@@ -14,10 +15,10 @@ pub fn Home() -> impl IntoView {
     // Ville de la personne, gardée sur son appareil.
     let city = RwSignal::new(local::last_city());
     view! {
-        <Title text="Distrup, l'aide alimentaire étudiante" />
+        <Title text=t("Distrup, l'aide alimentaire étudiante") />
         <section class="wrap pt-6 pb-8 md:pt-20 md:pb-12">
             <h1 class="max-w-4xl text-4xl leading-none md:text-7xl lg:text-8xl">
-                "Un repas, un colis, tout près de votre campus"
+                {t("Un repas, un colis, tout près de votre campus")}
             </h1>
         </section>
         <section class="md:wrap">
@@ -35,9 +36,9 @@ fn choose(city: RwSignal<Option<(String, String)>>, chosen: &City) {
 
 pub fn count_label(count: i64) -> String {
     match count {
-        0 => "Aucune association".into(),
-        1 => "1 association".into(),
-        n => format!("{n} associations"),
+        0 => t("Aucune association").into(),
+        1 => t("1 association").into(),
+        n => fill("{} associations", &[&n.to_string()]),
     }
 }
 
@@ -63,27 +64,22 @@ fn CityDistributions(city: RwSignal<Option<(String, String)>>) -> impl IntoView 
         <section
             aria-labelledby="distributions"
             aria-live="polite"
-            class="bg-mirabelle px-4 py-6 sm:px-6 md:rounded-3xl md:p-10"
+            class="bg-panel px-4 py-6 sm:px-6 md:rounded-3xl md:p-10"
         >
             <h2 id="distributions" class="text-3xl md:text-5xl">
                 {move || match city.get() {
-                    Some((_, name)) => format!("Prochaines distributions à {name}"),
-                    None => "Où êtes-vous ?".to_owned(),
+                    Some((_, name)) => fill("Prochaines distributions à {}", &[&name]),
+                    None => t("Où êtes-vous ?").to_owned(),
                 }}
             </h2>
-            <Show when=move || slug.get().is_some()>
-                <button type="button" class="link min-h-11" on:click=move |_| city.set(None)>
-                    "Changer de ville"
-                </button>
-            </Show>
             {move || {
                 if slug.get().is_none() {
                     return view! { <CityChoice city /> }.into_any();
                 }
                 match found.get() {
-                    None => view! { <p class="py-6">"Chargement…"</p> }.into_any(),
+                    None => view! { <p class="py-6">{t("Chargement…")}</p> }.into_any(),
                     Some(Err(_)) => {
-                        view! { <p class="py-6">"Distributions indisponibles."</p> }
+                        view! { <p class="py-6">{t("Distributions indisponibles.")}</p> }
                             .into_any()
                     }
                     Some(Ok(associations)) => view! { <Upcoming associations /> }.into_any(),
@@ -109,7 +105,7 @@ fn CityChoice(city: RwSignal<Option<(String, String)>>) -> impl IntoView {
                         view! {
                             <button
                                 type="button"
-                                class="btn bg-white hover:bg-mist"
+                                class="btn bg-paper hover:bg-mist"
                                 on:click=move |_| choose(city, &c)
                             >
                                 {name}
@@ -142,7 +138,7 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
     });
     if rows.is_empty() {
         return view! {
-            <p class="py-6 text-lg">"Aucune distribution annoncée."</p>
+            <p class="py-6 text-lg">{t("Aucune distribution annoncée.")}</p>
         }
         .into_any();
     }
@@ -162,7 +158,7 @@ fn Upcoming(associations: Vec<Association>) -> impl IntoView {
                 .collect_view()}
         </ul>
         <p class="mt-2 text-sm">
-            "Appelez avant de vous déplacer."
+            {t("Appelez avant de vous déplacer.")}
         </p>
     }
     .into_any()

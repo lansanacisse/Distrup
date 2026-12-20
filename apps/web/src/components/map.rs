@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::services::map::{self, Marker};
 use leptos::{html::Div, prelude::*, task::spawn_local};
 use send_wrapper::SendWrapper;
@@ -34,10 +35,10 @@ pub fn MapView(
         <div class=format!(
             "relative isolate overflow-hidden rounded-card border border-line bg-mist {size}",
         )>
-            <div node_ref=node class="h-full" role="region" aria-label="Carte interactive"></div>
+            <div node_ref=node class="h-full" role="region" aria-label=t("Carte interactive")></div>
             <Show when=move || failed.get()>
                 <p role="status" class="absolute inset-0 grid place-items-center bg-mist p-6 text-center text-muted">
-                    "Carte indisponible."
+                    {t("Carte indisponible.")}
                 </p>
             </Show>
         </div>

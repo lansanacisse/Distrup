@@ -27,6 +27,7 @@ function popup({ title, text }) {
   const strong = document.createElement('strong');
   strong.textContent = title;
   const paragraph = document.createElement('p');
+  paragraph.dir = 'auto';
   paragraph.textContent = text;
   box.append(strong, paragraph);
   return box;

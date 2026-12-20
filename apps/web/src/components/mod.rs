@@ -9,9 +9,10 @@ pub use distribution::{DistributionRow, Register};
 pub use form::{
     Area, Errors, FormError, Honeypot, Select, TextField, set_error, set_errors, text_opt,
 };
-pub use icon::Icon;
+pub use icon::{Icon, SolidIcon};
 pub use map::MapView;
 
+use crate::i18n::{data, fill, t};
 use crate::services::Reply;
 use distrup_shared::ApiError;
 use leptos::prelude::*;
@@ -62,7 +63,7 @@ where
     move || match resource.get() {
         None => view! {
             <p role="status" class="py-12 text-center text-muted">
-                "Chargement…"
+                {t("Chargement…")}
             </p>
         }
         .into_any(),
@@ -78,25 +79,25 @@ where
 pub fn ErrorState(error: ApiError, on_retry: impl Fn() + 'static) -> impl IntoView {
     let missing = error.code == "not_found";
     let title = if missing {
-        "Page introuvable"
+        t("Page introuvable")
     } else {
-        "Le chargement a échoué"
+        t("Le chargement a échoué")
     };
     view! {
         <div role="alert" class="mx-auto max-w-md py-16 text-center">
             <h1 class="text-2xl">{title}</h1>
-            <p class="mt-2 mb-6 text-muted">{error.message}</p>
+            <p class="mt-2 mb-6 text-muted">{data(&error.message)}</p>
             {if missing {
                 view! {
                     <a class="btn-primary" href=url("/associations")>
-                        "Voir l'annuaire"
+                        {t("Voir l'annuaire")}
                     </a>
                 }
                     .into_any()
             } else {
                 view! {
                     <button class="btn-primary" on:click=move |_| on_retry()>
-                        "Réessayer"
+                        {t("Réessayer")}
                     </button>
                 }
                     .into_any()
@@ -147,23 +148,23 @@ pub fn Pager(number: u32, pages: u32, #[prop(into)] on_change: Callback<u32>) ->
     let (first, last) = (number <= 1, number >= pages);
     (pages > 1).then(|| {
         view! {
-            <nav aria-label="Pages" class="mt-8 flex items-center justify-center gap-4">
+            <nav aria-label=t("Pages") class="mt-8 flex items-center justify-center gap-4">
                 <button
                     type="button"
                     class="btn-quiet"
                     disabled=first
                     on:click=move |_| on_change.run(number - 1)
                 >
-                    "Précédent"
+                    {t("Précédent")}
                 </button>
-                <span class="text-muted">{format!("Page {number} sur {pages}")}</span>
+                <span class="text-muted">{fill("Page {} sur {}", &[&number.to_string(), &pages.to_string()])}</span>
                 <button
                     type="button"
                     class="btn-quiet"
                     disabled=last
                     on:click=move |_| on_change.run(number + 1)
                 >
-                    "Suivant"
+                    {t("Suivant")}
                 </button>
             </nav>
         }
@@ -175,15 +176,15 @@ pub fn Pager(number: u32, pages: u32, #[prop(into)] on_change: Callback<u32>) ->
 pub fn DemoBadge() -> impl IntoView {
     view! {
         <span class="inline-flex rounded-full border border-line px-3 py-0.5 text-sm text-muted">
-            "Fiche fictive"
+            {t("Fiche fictive")}
         </span>
     }
 }
 
 #[component]
 pub fn Logo(#[prop(optional)] inverted: bool) -> impl IntoView {
-    let text = if inverted { "text-white" } else { "text-plum" };
-    let part = if inverted { "fill-white" } else { "fill-plum" };
+    let text = if inverted { "text-white" } else { "text-ink" };
+    let part = if inverted { "fill-white" } else { "fill-ink" };
     view! {
         <span class="inline-flex items-center gap-2">
             // Un disque dont une part est partagée.

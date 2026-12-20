@@ -101,7 +101,7 @@ fn Row(association: Association) -> impl IntoView {
         <li>
             <a
                 href=url(&format!("/admin/associations/{}", association.id))
-                class="flex items-center justify-between gap-4 px-2 py-3 hover:bg-white"
+                class="flex items-center justify-between gap-4 px-2 py-3 hover:bg-paper"
             >
                 <span class="min-w-0">
                     <span class="block truncate font-semibold">{association.name}</span>

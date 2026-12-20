@@ -1,4 +1,5 @@
 use super::url;
+use crate::i18n::{data, fill, t};
 use crate::services::{
     registrations::{Registration, Registrations},
     time,
@@ -12,15 +13,15 @@ use leptos::prelude::*;
 #[component]
 pub fn Register(association: Association, distribution: Distribution) -> impl IntoView {
     let registrations = Registrations::expect();
-    let name = format!("{}, {}", distribution.title, association.name);
+    let name = format!("{}, {}", data(&distribution.title), association.name);
     let link = distribution
         .registration_url
         .filter(|link| is_web_url(link));
     // Sans formulaire en ligne, le lien est la page générale de l'association.
     let action = if link == association.website {
-        "Comment s'inscrire"
+        t("Comment s'inscrire")
     } else {
-        "M'inscrire"
+        t("M'inscrire")
     };
     let registration = StoredValue::new(Registration {
         association: association.id,
@@ -35,15 +36,15 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
                 if confirmed.get() {
                     return view! {
                         <p role="status" class="font-medium">
-                            "Inscription faite"
+                            {t("Inscription faite")}
                         </p>
                         <button
                             type="button"
                             class="btn-quiet"
-                            aria-label=format!("Retirer de mes inscriptions : {name}")
+                            aria-label=fill("Retirer de mes inscriptions : {}", &[&name])
                             on:click=move |_| registration.with_value(|r| registrations.remove(r))
                         >
-                            "Retirer"
+                            {t("Retirer")}
                         </button>
                     }
                         .into_any();
@@ -56,7 +57,7 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
                                 href=link
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label=format!("{action} : {name} (nouvel onglet)")
+                                aria-label=fill("{} : {} (nouvel onglet)", &[action, &name])
                                 on:click=move |_| registration.with_value(|r| registrations.start(r))
                             >
                                 {action}
@@ -70,21 +71,21 @@ pub fn Register(association: Association, distribution: Distribution) -> impl In
                     (pending.get() && !confirmed.get())
                         .then(|| {
                             view! {
-                                <p class="font-medium">"Votre inscription est faite ?"</p>
+                                <p class="font-medium">{t("Votre inscription est faite ?")}</p>
                                 <div class="mt-2 flex flex-wrap gap-2">
                                     <button
                                         type="button"
                                         class="btn-primary"
                                         on:click=move |_| answer(true)
                                     >
-                                        "Oui"
+                                        {t("Oui")}
                                     </button>
                                     <button
                                         type="button"
                                         class="btn-quiet"
                                         on:click=move |_| answer(false)
                                     >
-                                        "Pas encore"
+                                        {t("Pas encore")}
                                     </button>
                                 </div>
                             }
@@ -105,25 +106,26 @@ pub fn DistributionRow(
     // Sans date certaine, le rythme annoncé prend sa place.
     let (when, schedule) = match next {
         Some(slot) if slot.is_open(time::local_now()) => (
-            Some("Ouvert maintenant".to_owned()),
-            distribution.schedule.clone(),
+            Some(t("Ouvert maintenant").to_owned()),
+            distribution.schedule.as_deref().map(data),
         ),
         Some(slot) => (
             Some(time::day_label(slot.date)),
-            distribution.schedule.clone(),
+            distribution.schedule.as_deref().map(data),
         ),
         None => (
             distribution
                 .schedule
-                .clone()
-                .or_else(|| distribution.frequency.map(|f| f.label().to_owned())),
+                .as_deref()
+                .map(data)
+                .or_else(|| distribution.frequency.map(|f| t(f.label()).to_owned())),
             None,
         ),
     };
     let address = association.full_address();
     let href = url(&format!("/associations/{}", association.slug));
     view! {
-        <li class="grid items-center gap-x-10 gap-y-3 border-b border-plum/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
+        <li class="grid items-center gap-x-10 gap-y-3 border-b border-ink/20 py-5 last:border-0 lg:grid-cols-[14rem_1fr_auto]">
             <p class="text-lg font-medium md:text-2xl">{when}</p>
             <div class="max-lg:-mt-2">
                 <h3 class="text-xl md:text-2xl">
@@ -131,13 +133,13 @@ pub fn DistributionRow(
                         {association.name.clone()}
                     </a>
                 </h3>
-                <p class="font-medium">{distribution.title.clone()}</p>
-                <p>{address}</p>
+                <p class="font-medium">{data(&distribution.title)}</p>
+                <p><bdi>{address}</bdi></p>
                 {schedule.map(|text| view! { <p>{text}</p> })}
                 {distribution
                     .access_conditions
                     .clone()
-                    .map(|text| view! { <p class="mt-1">{text}</p> })}
+                    .map(|text| view! { <p class="mt-1">{data(&text)}</p> })}
             </div>
             <Register association distribution />
         </li>

@@ -56,3 +56,60 @@ pub fn Icon(name: &'static str, #[prop(default = "size-5")] class: &'static str)
         </svg>
     }
 }
+
+/// Icônes pleines des listes. `detail` est dessiné en blanc par-dessus.
+#[component]
+pub fn SolidIcon(
+    name: &'static str,
+    #[prop(default = "size-5")] class: &'static str,
+) -> impl IntoView {
+    let (path, detail, filled) = match name {
+        "sliders" => ("M4 7h8M18 7h2M4 17h2M12 17h8M15 4v6M9 14v6", "", false),
+        "help" => ("M8 8a4 4 0 1 1 6 3.5c-1.3.8-2 1.6-2 3M12 20h.01", "", false),
+        "flag" => ("M5 3h14l-3.5 5L19 13H5ZM5 3v19", "", true),
+        "shield" => (
+            "M12 2.5 20 5.5V12c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V5.5Z",
+            "",
+            true,
+        ),
+        "file" => ("M6 3h8l5 5v13H6Z", "M9.5 12h6M9.5 16h6", true),
+        "heart" => (
+            "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z",
+            "",
+            true,
+        ),
+        "info" => (
+            "M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19Z",
+            "M12 16.5v-5M12 8h.01",
+            true,
+        ),
+        "key" => (
+            "M15.5 7.5 19 4M21 2l-9.6 9.6M7.5 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z",
+            "",
+            false,
+        ),
+        "share" => (
+            "M18 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM18 21.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 12l12-7M6 12l12 7",
+            "",
+            true,
+        ),
+        "plus" => ("M12 4v16M4 12h16", "", false),
+        "next" => ("M9 5l7 7-7 7", "", false),
+        _ => ("", "", false),
+    };
+    view! {
+        <svg
+            class=format!("shrink-0 {class}")
+            viewBox="0 0 24 24"
+            fill=if filled { "currentColor" } else { "none" }
+            stroke="currentColor"
+            stroke-width=if filled { "2" } else { "3" }
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d=path />
+            <path d=detail class="stroke-paper" />
+        </svg>
+    }
+}

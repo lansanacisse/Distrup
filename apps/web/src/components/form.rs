@@ -1,5 +1,6 @@
 //! Champs de formulaire accessibles : libellé, aide et erreur reliés.
 
+use crate::i18n::{data, t};
 use distrup_shared::ApiError;
 use leptos::prelude::*;
 use std::collections::BTreeMap;
@@ -34,13 +35,13 @@ pub fn FormError(errors: Errors) -> impl IntoView {
                                 errors
                                     .get("")
                                     .cloned()
-                                    .unwrap_or_else(|| "Certains champs sont à corriger.".into())
+                                    .unwrap_or_else(|| "Certains champs sont à corriger.".to_owned())
                             })
                     })
                     .map(|message| {
                         view! {
                             <p class="rounded-lg bg-mirabelle px-4 py-3 font-medium text-plum">
-                                {message}
+                                {data(&message)}
                             </p>
                         }
                     })
@@ -59,18 +60,18 @@ fn Wrapper(
     children: Children,
 ) -> impl IntoView {
     let key = name.clone();
-    let error = move || errors.with(|errors| errors.get(&key).cloned());
+    let error = move || errors.with(|errors| errors.get(&key).map(|text| data(text)));
     let id = name.clone();
     view! {
         <div>
             <label for=name class="mb-1.5 block font-semibold">
-                {label}
+                {t(label)}
                 {(!required)
-                    .then(|| view! { <span class="font-normal text-muted">" (facultatif)"</span> })}
+                    .then(|| view! { <span class="font-normal text-muted">{t(" (facultatif)")}</span> })}
             </label>
             {hint.filter(|hint| !hint.is_empty()).map(|hint| view! { <p class="mb-1.5 text-sm text-muted">{hint}</p> })}
             {children()}
-            <p id=format!("{id}-erreur") class="mt-1.5 text-sm font-medium text-plum empty:hidden">
+            <p id=format!("{id}-erreur") class="mt-1.5 text-sm font-medium text-ink empty:hidden">
                 {error}
             </p>
         </div>
@@ -193,9 +194,9 @@ pub fn Select(
 #[component]
 pub fn Honeypot(value: RwSignal<String>) -> impl IntoView {
     view! {
-        <div class="absolute -left-[9999px]" aria-hidden="true">
+        <div class="absolute -start-[9999px]" aria-hidden="true">
             <label>
-                "Ne pas remplir"
+                {t("Ne pas remplir")}
                 <input type="text" name="nickname" tabindex="-1" autocomplete="off" bind:value=value />
             </label>
         </div>

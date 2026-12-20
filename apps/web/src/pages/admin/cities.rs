@@ -109,7 +109,7 @@ fn CityForm(city: Option<City>, saved: Callback<()>, close: Callback<()>) -> imp
         }
     };
     view! {
-        <form class="card mb-8 grid gap-5 bg-white p-5 sm:grid-cols-2" novalidate on:submit=submit>
+        <form class="card mb-8 grid gap-5 bg-paper p-5 sm:grid-cols-2" novalidate on:submit=submit>
             <h2 class="text-xl sm:col-span-2">{title}</h2>
             <div class="sm:col-span-2">
                 <FormError errors />

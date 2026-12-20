@@ -203,7 +203,7 @@ fn Editor(
     let error_at = move |key: &'static str| {
         move || {
             errors.with(|errors| errors.get(key).cloned()).map(
-                |message| view! { <p class="font-medium text-plum sm:col-span-2">{message}</p> },
+                |message| view! { <p class="font-medium text-ink sm:col-span-2">{message}</p> },
             )
         }
     };
@@ -450,7 +450,7 @@ fn DistributionFields(
         let labels = Frequency::ALL.iter();
         frequencies.extend(labels.map(|f| (f.to_string(), f.label().to_owned())));
         view! {
-            <div class="grid gap-5 rounded-card bg-white p-5 sm:grid-cols-2">
+            <div class="grid gap-5 rounded-card bg-paper p-5 sm:grid-cols-2">
                 <TextField name=key("title") label="Titre" value=d.title errors required=true />
                 <Select
                     name=key("kind")

@@ -1,4 +1,5 @@
 use super::PageHeader;
+use crate::i18n::t;
 use crate::{
     components::{AssociationList, EmptyState, PageTitle, Sticker, loaded, url},
     services::{directory::all_associations, favorites::Favorites},
@@ -28,8 +29,8 @@ pub fn FavoritesPage() -> impl IntoView {
         }
     });
     view! {
-        <PageTitle text="Favoris" />
-        <PageHeader title="Favoris" />
+        <PageTitle text=t("Favoris") />
+        <PageHeader title=t("Favoris") />
         <div class="wrap">
             {loaded(
                 found,
@@ -37,10 +38,10 @@ pub fn FavoritesPage() -> impl IntoView {
                     if associations.is_empty() {
                         view! {
                             <EmptyState
-                                sticker=Sticker::Favorites title="Aucun favori"
+                                sticker=Sticker::Favorites title=t("Aucun favori")
                             >
                                 <a class="btn-primary" href=url("/associations")>
-                                    "Parcourir l'annuaire"
+                                    {t("Parcourir l'annuaire")}
                                 </a>
                             </EmptyState>
                         }

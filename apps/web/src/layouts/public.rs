@@ -1,3 +1,4 @@
+use crate::i18n::{self, t};
 use crate::{
     components::{Icon, Logo, base_path, url},
     services::{favorites::Favorites, registrations::Registrations},
@@ -23,6 +24,7 @@ const TABS: [(&str, &str, &str); 5] = [
 
 #[component]
 pub fn PublicLayout() -> impl IntoView {
+    i18n::mark_document();
     let main = NodeRef::<Main>::new();
     let pathname = use_location().pathname;
     // À chaque changement de page, le focus suit : un lecteur d'écran annonce
@@ -40,7 +42,7 @@ pub fn PublicLayout() -> impl IntoView {
     view! {
         <a
             href="#contenu"
-            class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-lg focus:bg-white focus:p-3"
+            class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-lg focus:bg-paper focus:p-3"
             on:click=move |ev| {
                 ev.prevent_default();
                 if let Some(main) = main.get_untracked() {
@@ -48,7 +50,7 @@ pub fn PublicLayout() -> impl IntoView {
                 }
             }
         >
-            "Aller au contenu"
+            {t("Aller au contenu")}
         </a>
         <div class="flex min-h-dvh flex-col">
             <Header />
@@ -82,13 +84,13 @@ fn Header() -> impl IntoView {
     let favorites = Favorites::expect();
     let pathname = use_location().pathname;
     view! {
-        <header class="border-b border-line bg-white max-md:sticky max-md:top-0 max-md:z-30">
+        <header class="border-b border-line bg-paper max-md:sticky max-md:top-0 max-md:z-30">
             <div class="wrap flex items-center justify-between gap-4 py-2 md:py-4">
-                <a href=url("/") aria-label="Distrup, accueil" class="rounded-full">
+                <a href=url("/") aria-label=t("Distrup, accueil") class="rounded-full">
                     <Logo />
                 </a>
                 <nav
-                    aria-label="Navigation principale"
+                    aria-label=t("Navigation principale")
                     class="flex items-center gap-1 max-md:hidden"
                 >
                     {LINKS
@@ -100,7 +102,7 @@ fn Header() -> impl IntoView {
                                     class=("max-lg:hidden", path == "/a-propos")
                                     class="rounded-full px-3 py-2.5 font-medium whitespace-nowrap hover:bg-mist aria-[current]:underline aria-[current]:decoration-mirabelle aria-[current]:decoration-4 aria-[current]:underline-offset-8 lg:px-4"
                                 >
-                                    {label}
+                                    {t(label)}
                                 </a>
                             }
                         })
@@ -111,13 +113,13 @@ fn Header() -> impl IntoView {
                         class="flex items-center gap-2 rounded-full px-3 py-2.5 font-medium hover:bg-mist lg:px-4 aria-[current]:[&_svg]:fill-current"
                     >
                         <Icon name="heart" />
-                        "Favoris"
-                        <Count value=Signal::derive(move || favorites.count()) class="bg-mirabelle" />
+                        {t("Favoris")}
+                        <Count value=Signal::derive(move || favorites.count()) class="bg-mirabelle text-plum" />
                     </a>
                 </nav>
                 <a href=url("/proposer") class="btn-primary max-md:px-4 max-md:py-2">
                     <span>
-                        "Proposer" <span class="max-lg:sr-only">" une association"</span>
+                        {t("Proposer")} <span class="max-lg:sr-only">{t(" une association")}</span>
                     </span>
                 </a>
             </div>
@@ -136,10 +138,12 @@ fn TabBar() -> impl IntoView {
             "/associations" => now.starts_with(path),
             "/reglages" => [
                 path,
+                "/configuration",
                 "/aide",
                 "/signaler",
                 "/confidentialite",
                 "/mentions-legales",
+                "/soutenir",
                 "/a-propos",
             ]
             .iter()
@@ -149,7 +153,7 @@ fn TabBar() -> impl IntoView {
     };
     view! {
         <nav
-            aria-label="Onglets"
+            aria-label=t("Onglets")
             class="fixed inset-x-0 bottom-0 z-40 bg-plum pb-[env(safe-area-inset-bottom)] md:hidden"
         >
             <ul class="grid grid-cols-5 p-2">
@@ -164,14 +168,14 @@ fn TabBar() -> impl IntoView {
                                     class=("[&_svg]:fill-none!", matches!(path, "/reglages" | "/inscriptions"))
                                 >
                                     <Icon name=icon class="size-6" />
-                                    {label}
+                                    {t(label)}
                                     <Count
                                         value=Signal::derive(move || match path {
                                             "/favoris" => favorites.count(),
                                             "/inscriptions" => registrations.count(),
                                             _ => 0,
                                         })
-                                        class="absolute top-0.5 left-1/2 ml-2 bg-white text-plum"
+                                        class="absolute top-0.5 start-1/2 ms-2 bg-white text-plum"
                                     />
                                 </a>
                             </li>
@@ -190,10 +194,12 @@ fn Footer() -> impl IntoView {
     let links = [
         // Absente du menu sur tablette, faute de place.
         ("/a-propos", "À propos"),
+        ("/configuration", "Configurer l'application"),
         ("/aide", "Aide"),
         ("/signaler", "Signaler une erreur"),
         ("/confidentialite", "Confidentialité"),
         ("/mentions-legales", "Mentions légales"),
+        ("/soutenir", "Soutien et dons"),
         ("/admin", "Administration"),
     ];
     view! {
@@ -209,7 +215,7 @@ fn Footer() -> impl IntoView {
                                         class="inline-flex min-h-11 items-center text-white/80 hover:text-white hover:underline focus-visible:outline-mirabelle"
                                         href=url(path)
                                     >
-                                        {label}
+                                        {t(label)}
                                     </a>
                                 </li>
                             }

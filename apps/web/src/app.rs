@@ -2,8 +2,8 @@ use crate::{
     components::base_path,
     layouts::{AdminLayout, PublicLayout},
     pages::{
-        NotFound, about, admin, association_detail, associations, favorites, home, registrations,
-        reports, suggestions,
+        NotFound, about, admin, association_detail, associations, configuration, favorites, home,
+        registrations, reports, settings, suggestions, support,
     },
     services::{
         favorites::{BrowserStore, Favorites},
@@ -49,8 +49,10 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("signaler") view=reports::ReportPage />
                     <Route path=path!("a-propos") view=about::About />
                     <Route path=path!("aide") view=about::Help />
-                    <Route path=path!("reglages") view=about::Settings />
+                    <Route path=path!("reglages") view=settings::Settings />
+                    <Route path=path!("configuration") view=configuration::Configuration />
                     <Route path=path!("confidentialite") view=about::Privacy />
+                    <Route path=path!("soutenir") view=support::Support />
                     <Route path=path!("mentions-legales") view=about::Legal />
                     <Route path=path!("*any") view=NotFound />
                 </ParentRoute>

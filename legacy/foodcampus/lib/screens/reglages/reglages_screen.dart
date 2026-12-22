@@ -119,7 +119,7 @@ class _ReglagesScreenState extends State<ReglagesScreen> {
               _SettingsTile(
                 icon:  Icons.code,
                 label: 'Code source',
-                onTap: () => _openExternal('https://github.com/tandian7/Distrup'),
+                onTap: () => _openExternal('https://github.com/lansanacisse/Distrup'),
               ),
               _SettingsTile(
                 icon:      Icons.favorite_outline,

@@ -98,17 +98,15 @@ crates/shared      types et formulaires échangés entre le site et l'API
 crates/config      variables d'environnement
 crates/database    migrations et requêtes SQL
 crates/api         serveur Axum
-crates/importer    reprise des données Firestore
 fixtures/          annuaire réel du site, associations fictives de test
 migrations/        schéma PostgreSQL
 scripts/           préparation et service du site statique
 tests/e2e/         parcours Playwright
-legacy/foodcampus/ ancienne application Flutter et Firebase
 ```
 
 ## Documentation
 
-[Audit de l'existant](docs/AUDIT_EXISTANT.md) · [Architecture](docs/ARCHITECTURE.md) · [Base de données](docs/DATABASE.md) · [API](docs/API.md) · [Sécurité](docs/SECURITY.md) · [Déploiement](docs/DEPLOYMENT.md) · [GitHub Pages](docs/GITHUB_PAGES.md) · [Migration Firebase](docs/MIGRATION_FIREBASE_POSTGRESQL.md) · [Feuille de route](docs/ROADMAP.md)
+[Architecture](docs/ARCHITECTURE.md) · [Base de données](docs/DATABASE.md) · [API](docs/API.md) · [Sécurité](docs/SECURITY.md) · [Déploiement](docs/DEPLOYMENT.md) · [GitHub Pages](docs/GITHUB_PAGES.md) · [Feuille de route](docs/ROADMAP.md)
 
 ## Licence
 

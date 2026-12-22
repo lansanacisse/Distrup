@@ -30,7 +30,7 @@ Le site est statique et parle directement à [Supabase](SUPABASE.md) : ce sont l
 | Adresse IP | limiter les abus | mémoire de l'API, non enregistrée |
 | E-mail des administrateurs | connexion | durée du compte |
 
-Pas de compte visiteur, de publicité ni de mesure d'audience. L'annuaire vient de Supabase et les cartes d'OpenStreetMap, ce que la page de confidentialité indique. L'identifiant anonyme des anciennes suggestions Firestore n'est pas repris.
+Pas de compte visiteur, de publicité ni de mesure d'audience. L'annuaire vient de Supabase et les cartes d'OpenStreetMap, ce que la page de confidentialité indique.
 
 ## À faire avant une mise en ligne réelle
 

@@ -9,7 +9,7 @@
 *.pem
 *.key
 
-# Données exportées de Firestore (peuvent contenir des suggestions d'utilisateurs)
+# Exports de données (peuvent contenir des suggestions d'utilisateurs)
 /exports/
 
 # Tests de bout en bout

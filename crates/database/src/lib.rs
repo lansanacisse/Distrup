@@ -9,7 +9,6 @@ pub mod repositories {
     pub mod associations;
     pub mod audit;
     pub mod cities;
-    pub mod legacy;
     pub mod reports;
     pub mod suggestions;
 }

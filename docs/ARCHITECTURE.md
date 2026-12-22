@@ -9,8 +9,6 @@ flowchart LR
   web -- "DISTRUP_API_URL" --> caddy[Caddy]
   caddy --> api["crates/api<br/>Axum"]
   api --> db[("PostgreSQL")]
-  importer["crates/importer"] --> db
-  firestore[("Firestore")] -. "export.js, lecture seule" .-> importer
 ```
 
 ## Dépendances entre crates

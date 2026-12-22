@@ -11,7 +11,11 @@ use crate::{
         text_opt, url,
     },
     layouts::Notice,
-    services::{admin, directory, leave::set_unsaved, not_found},
+    services::{
+        admin, directory,
+        leave::{self, set_unsaved},
+        not_found,
+    },
 };
 use distrup_domain::{AssociationStatus, DistributionKind, Frequency};
 use distrup_shared::{
@@ -229,9 +233,7 @@ fn Editor(
         hours.with(|list| all.extend(list.iter().map(|hour| hour.content())));
         all
     });
-    let start = content.get_untracked();
-    Effect::new(move || set_unsaved(content.with(|now| *now != start)));
-    on_cleanup(|| set_unsaved(false));
+    leave::watch(content);
 
     let read = move || -> Result<AssociationInput, BTreeMap<String, String>> {
         let mut bad = BTreeMap::new();

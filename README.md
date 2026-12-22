@@ -4,7 +4,7 @@ L'aide alimentaire étudiante, accessible en un instant.
 
 Les associations qui distribuent de la nourriture aux étudiants existent, mais elles sont dispersées et souvent méconnues. Distrup les recense : où, quand, à quelles conditions. Le site ne les remplace pas, il les rend visibles. Il s'appuie uniquement sur des structures existantes dont les distributions sont gratuites.
 
-**Démo en ligne :** <https://tandian7.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Elle présente de vraies structures de Nancy, enregistrées dans [Supabase](docs/SUPABASE.md).
+**Démo en ligne :** <https://lansanacisse.github.io/Distrup/>, publiée à chaque fusion dans `main` ([détails](docs/GITHUB_PAGES.md)). Elle présente de vraies structures de Nancy, enregistrées dans [Supabase](docs/SUPABASE.md).
 
 ## Fonctionnalités
 

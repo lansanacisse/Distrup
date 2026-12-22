@@ -4,7 +4,7 @@ Le workflow [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) construi
 
 ## Publier
 
-Le dépôt est public et Pages est activé avec la source **GitHub Actions** (**Settings > Pages**). Il suffit de fusionner dans `main`, ou de lancer le workflow à la main depuis l'onglet **Actions**. L'adresse est <https://tandian7.github.io/Distrup/>.
+Le dépôt est public et Pages est activé avec la source **GitHub Actions** (**Settings > Pages**). Il suffit de fusionner dans `main`, ou de lancer le workflow à la main depuis l'onglet **Actions**. L'adresse est <https://lansanacisse.github.io/Distrup/>.
 
 Si le dépôt redevient privé, Pages exige une offre GitHub payante et le site reste visible par tous.
 

@@ -9,9 +9,6 @@
 *.pem
 *.key
 
-# Données exportées de Firestore (peuvent contenir des suggestions d'utilisateurs)
-/exports/
-
 # Tests de bout en bout
 /tests/e2e/node_modules/
 /tests/e2e/test-results/

@@ -34,14 +34,6 @@ git pull && docker compose up -d --build
 
 Les migrations s'appliquent au démarrage de l'API. Elles ne se défont pas seules : revenir en arrière après un changement de schéma demande de restaurer la sauvegarde.
 
-## Reprendre les données de foodCampus
-
-Voir [la migration](MIGRATION_FIREBASE_POSTGRESQL.md). L'image `api` contient l'importeur :
-
-```bash
-docker compose run --rm -v ./exports:/exports:ro --entrypoint distrup-import api /exports/firestore.json --dry-run
-```
-
 ## Reste à faire
 
 Aucun serveur n'est encore choisi. Il faudra automatiser la sauvegarde hors du serveur et surveiller `/health`.

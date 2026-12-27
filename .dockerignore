@@ -1,7 +1,5 @@
 .git
 .github
-legacy
-exports
 docs
 target
 apps/web/dist

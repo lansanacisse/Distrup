@@ -6,8 +6,8 @@ WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked -p distrup-api -p distrup-importer \
-    && cp target/release/distrup-api target/release/distrup-import /usr/local/bin/
+    cargo build --release --locked -p distrup-api \
+    && cp target/release/distrup-api /usr/local/bin/
 
 FROM rust:1-slim-trixie AS web-build
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -39,7 +39,7 @@ COPY --from=web-shell /src/apps/web/dist /srv
 
 FROM debian:trixie-slim AS api
 RUN useradd --system --no-create-home distrup
-COPY --from=api-build /usr/local/bin/distrup-api /usr/local/bin/distrup-import /usr/local/bin/
+COPY --from=api-build /usr/local/bin/distrup-api /usr/local/bin/
 USER distrup
 ENV BIND_ADDR=0.0.0.0:3000
 EXPOSE 3000

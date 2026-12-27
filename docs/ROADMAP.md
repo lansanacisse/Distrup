@@ -4,7 +4,6 @@
 
 - [ ] Choisir la licence du code
 - [ ] Publier la démonstration ([marche à suivre](GITHUB_PAGES.md))
-- [ ] Exporter Firestore et importer en attente
 - [ ] Vérifier les fiches de Nancy auprès des associations
 - [ ] Choisir un serveur, un domaine et des sauvegardes
 - [ ] Rédiger les mentions légales

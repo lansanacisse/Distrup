@@ -31,7 +31,6 @@ erDiagram
 - **Distributions, horaires et points de collecte** sont remplacés en bloc avec leur fiche, dans une transaction. Leurs identifiants changent donc à chaque enregistrement.
 - **`search_text`** contient le nom et la description sans accents, calculés par le même code que la recherche de la démonstration.
 - **`is_demo`** marque les fiches fictives, que le site signale toujours.
-- **`legacy_refs`** relie chaque document Firestore à la ligne créée, ce qui rend l'import rejouable.
 
 ## Modifier le schéma
 
